@@ -143,8 +143,6 @@ model Movie {
   ratings       Rating[]
   reviews       Review[]
   watchHistory  WatchHistoryEntry[]
-  watchlist     WatchlistEntry[]
-  favorites     FavoriteEntry[]
   
   // Streaming & Availability
   streamingPlatforms StreamingAvailability[]
@@ -209,8 +207,6 @@ model TVShow {
   ratings       Rating[]
   reviews       Review[]
   watchHistory  WatchHistoryEntry[]
-  watchlist     WatchlistEntry[]
-  favorites     FavoriteEntry[]
   
   // Streaming & Availability
   streamingPlatforms StreamingAvailability[]
@@ -489,35 +485,27 @@ model WatchHistoryEntry {
 }
 
 model WatchlistEntry {
-  id        String @id @default(auto()) @map("_id") @db.ObjectId
-  userId    String @db.ObjectId
-  movieId   String? @db.ObjectId
-  tvShowId  String? @db.ObjectId
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String   @unique @db.ObjectId
+  movieIds  String[] @db.ObjectId
+  tvShowIds String[] @db.ObjectId
   
-  user      User    @relation(fields: [userId], references: [id])
-  movie     Movie?  @relation(fields: [movieId], references: [id])
-  tvShow    TVShow? @relation(fields: [tvShowId], references: [id])
+  user      User     @relation(fields: [userId], references: [id])
   
   createdAt DateTime @default(now())
-  
-  @@unique([userId, movieId])
-  @@unique([userId, tvShowId])
+  updatedAt DateTime @updatedAt
 }
 
 model FavoriteEntry {
-  id        String @id @default(auto()) @map("_id") @db.ObjectId
-  userId    String @db.ObjectId
-  movieId   String? @db.ObjectId
-  tvShowId  String? @db.ObjectId
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String   @unique @db.ObjectId
+  movieIds  String[] @db.ObjectId
+  tvShowIds String[] @db.ObjectId
   
-  user      User    @relation(fields: [userId], references: [id])
-  movie     Movie?  @relation(fields: [movieId], references: [id])
-  tvShow    TVShow? @relation(fields: [tvShowId], references: [id])
+  user      User     @relation(fields: [userId], references: [id])
   
   createdAt DateTime @default(now())
-  
-  @@unique([userId, movieId])
-  @@unique([userId, tvShowId])
+  updatedAt DateTime @updatedAt
 }
 
 // ===== STREAMING & AVAILABILITY =====

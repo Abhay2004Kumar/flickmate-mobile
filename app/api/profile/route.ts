@@ -52,16 +52,16 @@ export async function GET(request: NextRequest) {
     // Get more detailed counts for movies vs TV shows
     const [movieWatchlistCount, tvWatchlistCount, movieFavoritesCount, tvFavoritesCount] = await Promise.all([
       prisma.watchlistEntry.count({
-        where: { userId: userId, movieId: { not: null } }
+        where: { userId: userId, movieIds: { isEmpty: false } }
       }),
       prisma.watchlistEntry.count({
-        where: { userId: userId, tvShowId: { not: null } }
+        where: { userId: userId, tvShowIds: { isEmpty: false } }
       }),
       prisma.favoriteEntry.count({
-        where: { userId: userId, movieId: { not: null } }
+        where: { userId: userId, movieIds: { isEmpty: false } }
       }),
       prisma.favoriteEntry.count({
-        where: { userId: userId, tvShowId: { not: null } }
+        where: { userId: userId, tvShowIds: { isEmpty: false } }
       })
     ])
 
@@ -151,10 +151,10 @@ export async function PUT(request: NextRequest) {
     // Get more detailed counts for movies vs TV shows
     const [movieFavoritesCount, tvFavoritesCount] = await Promise.all([
       prisma.favoriteEntry.count({
-        where: { userId: userId, movieId: { not: null } }
+        where: { userId: userId, movieIds: { isEmpty: false } }
       }),
       prisma.favoriteEntry.count({
-        where: { userId: userId, tvShowId: { not: null } }
+        where: { userId: userId, tvShowIds: { isEmpty: false } }
       })
     ])
 

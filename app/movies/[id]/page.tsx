@@ -80,12 +80,20 @@ export default function MovieDetailPage() {
   const [isFavorite, setIsFavorite] = useState(false)
   const [showTrailer, setShowTrailer] = useState(false)
   const [trailerKey, setTrailerKey] = useState<string | null>(null)
+  const [notification, setNotification] = useState<{message: string, type: 'success' | 'error'} | null>(null)
 
   useEffect(() => {
     if (id) {
       fetchMovieDetails(id as string)
     }
   }, [id])
+
+  useEffect(() => {
+    if (movie && session) {
+      checkWatchlistStatus()
+      checkFavoritesStatus()
+    }
+  }, [movie, session])
 
   const fetchMovieDetails = async (movieId: string) => {
     try {
@@ -101,6 +109,76 @@ export default function MovieDetailPage() {
       console.error('Failed to fetch movie details:', error)
     } finally {
       setLoading(false)
+    }
+  }
+
+  const checkWatchlistStatus = async () => {
+    if (!movie || !session) return
+    
+    try {
+      const response = await fetch('/api/watchlist')
+      const data = await response.json()
+      
+      if (data.success) {
+        console.log('=== WATCHLIST STATUS DEBUG ===')
+        console.log('Movie object:', movie)
+        console.log('Movie ID (raw):', movie.id, 'Type:', typeof movie.id)
+        console.log('Watchlist data:', data.data)
+        console.log('Watchlist items count:', data.data.length)
+        
+        data.data.forEach((item: any, index: number) => {
+          console.log(`Item ${index}:`, {
+            id: item.id,
+            idType: typeof item.id,
+            title: item.title,
+            media_type: item.media_type,
+            movieIdMatch: Number(item.id) === Number(movie.id),
+            movieIdRawMatch: item.id === movie.id,
+            mediaTypeMatch: item.media_type === 'movie'
+          })
+        })
+        
+        const isInList = data.data.some((item: any) => {
+          const idMatch = Number(item.id) === Number(movie.id)
+          const mediaTypeMatch = item.media_type === 'movie'
+          console.log(`Checking item ${item.id}: idMatch=${idMatch}, mediaTypeMatch=${mediaTypeMatch}`)
+          return idMatch && mediaTypeMatch
+        })
+        
+        console.log('Final result - Movie ID:', movie.id, 'Found in watchlist:', isInList)
+        console.log('=== END WATCHLIST DEBUG ===')
+        setIsInWatchlist(isInList)
+      }
+    } catch (error) {
+      console.error('Failed to check watchlist status:', error)
+    }
+  }
+
+  const checkFavoritesStatus = async () => {
+    if (!movie || !session) return
+    
+    try {
+      const response = await fetch('/api/favorites')
+      const data = await response.json()
+      
+      if (data.success) {
+        console.log('=== FAVORITES STATUS DEBUG ===')
+        console.log('Movie ID:', movie.id, 'Type:', typeof movie.id)
+        console.log('Favorites data count:', data.data.length)
+        
+        const isInList = data.data.some((item: any) => {
+          const idMatch = Number(item.id) === Number(movie.id)
+          const mediaTypeMatch = item.media_type === 'movie'
+          console.log(`Checking favorites item ${item.id}: idMatch=${idMatch}, mediaTypeMatch=${mediaTypeMatch}`)
+          return idMatch && mediaTypeMatch
+        })
+        
+        console.log('Favorites result - Found:', isInList)
+        console.log('=== END FAVORITES DEBUG ===')
+        setIsFavorite(isInList)
+      }
+    } catch (error) {
+      console.error('Failed to check favorites status:', error)
     }
   }
 
@@ -137,8 +215,61 @@ export default function MovieDetailPage() {
       router.push('/auth/signin')
       return
     }
-    // TODO: Implement watchlist API
-    setIsInWatchlist(!isInWatchlist)
+
+    if (!movie) return
+
+    try {
+      if (isInWatchlist) {
+        // Remove from watchlist
+        const response = await fetch(`/api/watchlist?movieId=${movie.id}`, {
+          method: 'DELETE',
+        })
+        
+        const data = await response.json()
+        
+        if (response.ok && data.success) {
+          setIsInWatchlist(false)
+          setNotification({message: 'Removed from watchlist', type: 'success'})
+          // Refresh status to make sure it's in sync
+          checkWatchlistStatus()
+        } else {
+          console.error('Failed to remove from watchlist:', data.error)
+          setNotification({message: data.error || 'Failed to remove from watchlist', type: 'error'})
+        }
+      } else {
+        // Add to watchlist
+        const response = await fetch('/api/watchlist', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            movieId: movie.id,
+            mediaType: 'movie'
+          })
+        })
+        
+        const data = await response.json()
+        
+        if (response.ok && data.success) {
+          setIsInWatchlist(true)
+          setNotification({message: 'Added to watchlist', type: 'success'})
+          // Refresh status to make sure it's in sync
+          checkWatchlistStatus()
+        } else if (response.status === 409 || data.alreadyExists) {
+          // Handle "already in watchlist" case
+          setIsInWatchlist(true)
+          setNotification({message: 'Already in watchlist', type: 'success'})
+          checkWatchlistStatus()
+        } else {
+          console.error('Failed to add to watchlist:', data.error)
+          setNotification({message: data.error || 'Failed to add to watchlist', type: 'error'})
+        }
+      }
+    } catch (error) {
+      console.error('Watchlist toggle error:', error)
+      setNotification({message: 'Network error. Please try again.', type: 'error'})
+    }
   }
 
   const handleFavoriteToggle = async () => {
@@ -146,9 +277,69 @@ export default function MovieDetailPage() {
       router.push('/auth/signin')
       return
     }
-    // TODO: Implement favorites API
-    setIsFavorite(!isFavorite)
+
+    if (!movie) return
+
+    try {
+      if (isFavorite) {
+        // Remove from favorites
+        const response = await fetch(`/api/favorites?movieId=${movie.id}`, {
+          method: 'DELETE',
+        })
+        
+        const data = await response.json()
+        
+        if (response.ok && data.success) {
+          setIsFavorite(false)
+          setNotification({message: 'Removed from favorites', type: 'success'})
+          checkFavoritesStatus()
+        } else {
+          console.error('Failed to remove from favorites:', data.error)
+          setNotification({message: data.error || 'Failed to remove from favorites', type: 'error'})
+        }
+      } else {
+        // Add to favorites
+        const response = await fetch('/api/favorites', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            movieId: movie.id,
+            mediaType: 'movie'
+          })
+        })
+        
+        const data = await response.json()
+        
+        if (response.ok && data.success) {
+          setIsFavorite(true)
+          setNotification({message: 'Added to favorites', type: 'success'})
+          checkFavoritesStatus()
+        } else if (response.status === 409 || data.alreadyExists) {
+          // Handle "already in favorites" case
+          setIsFavorite(true)
+          setNotification({message: 'Already in favorites', type: 'success'})
+          checkFavoritesStatus()
+        } else {
+          console.error('Failed to add to favorites:', data.error)
+          setNotification({message: data.error || 'Failed to add to favorites', type: 'error'})
+        }
+      }
+    } catch (error) {
+      console.error('Favorites toggle error:', error)
+      setNotification({message: 'Network error. Please try again.', type: 'error'})
+    }
   }
+
+  useEffect(() => {
+    if (notification) {
+      const timer = setTimeout(() => {
+        setNotification(null)
+      }, 3000)
+      return () => clearTimeout(timer)
+    }
+  }, [notification])
 
   const handleShare = async () => {
     if (navigator.share && movie) {
@@ -226,6 +417,25 @@ export default function MovieDetailPage() {
 
   return (
     <>
+      {/* Notification Toast */}
+      {notification && (
+        <div className={`fixed top-24 right-4 z-50 px-4 py-3 rounded-lg shadow-lg transition-all duration-300 ${
+          notification.type === 'success' 
+            ? 'bg-green-600 text-white' 
+            : 'bg-red-600 text-white'
+        }`}>
+          <div className="flex items-center space-x-2">
+            <span>{notification.message}</span>
+            <button 
+              onClick={() => setNotification(null)}
+              className="ml-2 hover:bg-white/20 rounded p-1"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      )}
+      
       {/* Navigation Header */}
       <nav className="fixed top-0 left-0 right-0 z-50 backdrop-blur-md bg-black/20 border-b border-white/10">
         <div className="container mx-auto px-4 py-4 flex items-center justify-between">

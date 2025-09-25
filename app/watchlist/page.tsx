@@ -426,19 +426,18 @@ export default function WatchlistPage() {
         ) : (
           <div className={viewMode === 'grid' ? 'grid md:grid-cols-2 lg:grid-cols-4 gap-6' : 'space-y-4'}>
             {filteredWatchlist.map((item) => (
-              <Card key={item.id} className={`bg-black/20 border-white/10 backdrop-blur-sm hover:bg-black/30 transition-all duration-300 overflow-hidden group ${viewMode === 'list' ? 'p-0' : ''}`}>
+              <Card key={item.id} className={`bg-black/20 border-white/10 backdrop-blur-sm hover:bg-black/30 transition-all duration-300 overflow-hidden group ${viewMode === 'list' ? 'p-0' : 'p-0'}`}>
                 {viewMode === 'grid' ? (
                   <>
-                    <div className="aspect-[2/3] relative overflow-hidden p-0 m-0">
+                    <div className="aspect-[2/3] relative overflow-hidden">
                       {item.poster_path ? (
                         <img
                           src={getImageUrl(item.poster_path) || ''}
                           alt={item.title || item.name}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 block p-0 m-0 border-0"
-                          style={{ margin: 0, padding: 0 }}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                         />
                       ) : (
-                        <div className="w-full h-full bg-gradient-to-br from-purple-500/20 to-pink-500/20 flex items-center justify-center p-0 m-0">
+                        <div className="w-full h-full bg-gradient-to-br from-purple-500/20 to-pink-500/20 flex items-center justify-center">
                           {item.media_type === 'tv' ? <Tv className="w-16 h-16 text-white/50" /> : <Film className="w-16 h-16 text-white/50" />}
                         </div>
                       )}
