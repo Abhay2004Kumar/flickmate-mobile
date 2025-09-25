@@ -1,0 +1,206 @@
+import { NextRequest, NextResponse } from 'next/server'
+import { tmdbSearch } from '@/lib/tmdb'
+import { getImageUrl } from '@/lib/tmdb'
+
+export async function GET(request: NextRequest) {
+  try {
+    const { searchParams } = new URL(request.url)
+    const query = searchParams.get('q') || searchParams.get('query')
+    const page = parseInt(searchParams.get('page') || '1')
+    const type = searchParams.get('type') || 'multi' // multi, movie, tv, person
+    
+    // Advanced filters
+    const genre = searchParams.get('genre')
+    const yearMin = searchParams.get('year_min')
+    const yearMax = searchParams.get('year_max')
+    const ratingMin = searchParams.get('rating_min')
+    const ratingMax = searchParams.get('rating_max')
+    const sortBy = searchParams.get('sort_by') || 'popularity.desc'
+
+    if (!query || query.trim().length === 0) {
+      return NextResponse.json(
+        { success: false, error: 'Query parameter is required' },
+        { status: 400 }
+      )
+    }
+
+    let data
+    
+    switch (type) {
+      case 'movie':
+        const { tmdbMovies } = await import('@/lib/tmdb')
+        data = await tmdbMovies.search(query, page)
+        break
+      case 'tv':
+        const { tmdbTV } = await import('@/lib/tmdb')
+        data = await tmdbTV.search(query, page)
+        break
+      case 'person':
+        const { tmdbPeople } = await import('@/lib/tmdb')
+        data = await tmdbPeople.search(query, page)
+        break
+      case 'multi':
+      default:
+        data = await tmdbSearch.multi(query, page)
+    }
+
+    // Apply filters to results
+    let filteredResults = data.results || []
+    
+    if (filteredResults.length > 0) {
+      // Filter by genre
+      if (genre && type !== 'person') {
+        filteredResults = filteredResults.filter((item: any) => 
+          item.genre_ids && item.genre_ids.includes(parseInt(genre))
+        )
+      }
+      
+      // Filter by year range
+      if ((yearMin || yearMax) && type !== 'person') {
+        filteredResults = filteredResults.filter((item: any) => {
+          const releaseYear = item.release_date 
+            ? new Date(item.release_date).getFullYear()
+            : item.first_air_date 
+            ? new Date(item.first_air_date).getFullYear()
+            : null
+          
+          if (!releaseYear) return false
+          
+          const minYear = yearMin ? parseInt(yearMin) : 1900
+          const maxYear = yearMax ? parseInt(yearMax) : new Date().getFullYear()
+          
+          return releaseYear >= minYear && releaseYear <= maxYear
+        })
+      }
+      
+      // Filter by rating range
+      if ((ratingMin || ratingMax) && type !== 'person') {
+        filteredResults = filteredResults.filter((item: any) => {
+          const rating = item.vote_average || 0
+          const minRating = ratingMin ? parseFloat(ratingMin) : 0
+          const maxRating = ratingMax ? parseFloat(ratingMax) : 10
+          
+          return rating >= minRating && rating <= maxRating
+        })
+      }
+      
+      // Sort results
+      if (sortBy && type !== 'person') {
+        filteredResults.sort((a: any, b: any) => {
+          const [field, order] = sortBy.split('.')
+          
+          let aValue, bValue
+          
+          switch (field) {
+            case 'popularity':
+              aValue = a.popularity || 0
+              bValue = b.popularity || 0
+              break
+            case 'vote_average':
+              aValue = a.vote_average || 0
+              bValue = b.vote_average || 0
+              break
+            case 'release_date':
+              aValue = new Date(a.release_date || a.first_air_date || '1900-01-01').getTime()
+              bValue = new Date(b.release_date || b.first_air_date || '1900-01-01').getTime()
+              break
+            default:
+              return 0
+          }
+          
+          return order === 'desc' ? bValue - aValue : aValue - bValue
+        })
+      }
+    }
+
+    // Transform results based on media type
+    const transformedResults = filteredResults?.map((item: any) => {
+      const baseItem = {
+        id: item.id,
+        tmdbId: item.id,
+        media_type: item.media_type || type,
+        popularity: item.popularity || 0,
+        adult: item.adult || false
+      }
+
+      // Handle different media types
+      switch (item.media_type || type) {
+        case 'movie':
+          return {
+            ...baseItem,
+            title: item.title,
+            originalTitle: item.original_title,
+            overview: item.overview,
+            releaseDate: item.release_date,
+            posterPath: item.poster_path,
+            backdropPath: item.backdrop_path,
+            posterUrl: getImageUrl(item.poster_path, 'poster', 'medium'),
+            backdropUrl: getImageUrl(item.backdrop_path, 'backdrop', 'medium'),
+            averageRating: item.vote_average || 0,
+            totalRatings: item.vote_count || 0,
+            genreIds: item.genre_ids || []
+          }
+        
+        case 'tv':
+          return {
+            ...baseItem,
+            name: item.name,
+            originalName: item.original_name,
+            overview: item.overview,
+            firstAirDate: item.first_air_date,
+            posterPath: item.poster_path,
+            backdropPath: item.backdrop_path,
+            posterUrl: getImageUrl(item.poster_path, 'poster', 'medium'),
+            backdropUrl: getImageUrl(item.backdrop_path, 'backdrop', 'medium'),
+            averageRating: item.vote_average || 0,
+            totalRatings: item.vote_count || 0,
+            genreIds: item.genre_ids || [],
+            originCountry: item.origin_country || []
+          }
+        
+        case 'person':
+          return {
+            ...baseItem,
+            name: item.name,
+            profilePath: item.profile_path,
+            profileUrl: getImageUrl(item.profile_path, 'profile', 'medium'),
+            knownForDepartment: item.known_for_department,
+            knownFor: item.known_for?.slice(0, 3)?.map((knownItem: any) => ({
+              tmdbId: knownItem.id,
+              mediaType: knownItem.media_type,
+              title: knownItem.title || knownItem.name,
+              posterPath: knownItem.poster_path,
+              posterUrl: getImageUrl(knownItem.poster_path, 'poster', 'small'),
+              releaseDate: knownItem.release_date || knownItem.first_air_date
+            })) || []
+          }
+        
+        default:
+          return baseItem
+      }
+    }) || []
+
+    return NextResponse.json({
+      success: true,
+      data: {
+        results: transformedResults,
+        query,
+        page: data.page,
+        total_pages: data.total_pages,
+        total_results: filteredResults.length,
+        original_total: data.total_results
+      }
+    })
+
+  } catch (error) {
+    console.error('Search API error:', error)
+    return NextResponse.json(
+      { 
+        success: false, 
+        error: 'Search failed',
+        message: error instanceof Error ? error.message : 'Unknown error'
+      },
+      { status: 500 }
+    )
+  }
+}

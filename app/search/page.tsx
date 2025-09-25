@@ -1,0 +1,510 @@
+'use client'
+
+import { useState, useEffect, useCallback } from 'react'
+import { useSearchParams, useRouter } from 'next/navigation'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Card, CardContent } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Slider } from '@/components/ui/slider'
+import { Separator } from '@/components/ui/separator'
+import { Search, Filter, Star, Calendar, Film, Tv, Users, SlidersHorizontal, Grid, List } from 'lucide-react'
+import Link from 'next/link'
+import SmartSearchWidget from '@/components/smart-search-widget'
+
+interface SearchResult {
+  id: number
+  title?: string
+  name?: string
+  media_type: 'movie' | 'tv' | 'person'
+  poster_path?: string
+  profile_path?: string
+  vote_average?: number
+  release_date?: string
+  first_air_date?: string
+  overview?: string
+  genre_ids?: number[]
+  known_for_department?: string
+}
+
+interface SearchResponse {
+  success: boolean
+  data: {
+    results: SearchResult[]
+    total_results: number
+    total_pages: number
+  }
+}
+
+const genres = [
+  { id: 28, name: 'Action' },
+  { id: 12, name: 'Adventure' },
+  { id: 16, name: 'Animation' },
+  { id: 35, name: 'Comedy' },
+  { id: 80, name: 'Crime' },
+  { id: 99, name: 'Documentary' },
+  { id: 18, name: 'Drama' },
+  { id: 10751, name: 'Family' },
+  { id: 14, name: 'Fantasy' },
+  { id: 36, name: 'History' },
+  { id: 27, name: 'Horror' },
+  { id: 10402, name: 'Music' },
+  { id: 9648, name: 'Mystery' },
+  { id: 10749, name: 'Romance' },
+  { id: 878, name: 'Science Fiction' },
+  { id: 10770, name: 'TV Movie' },
+  { id: 53, name: 'Thriller' },
+  { id: 10752, name: 'War' },
+  { id: 37, name: 'Western' }
+]
+
+const sortOptions = [
+  { value: 'popularity.desc', label: 'Most Popular' },
+  { value: 'popularity.asc', label: 'Least Popular' },
+  { value: 'vote_average.desc', label: 'Highest Rated' },
+  { value: 'vote_average.asc', label: 'Lowest Rated' },
+  { value: 'release_date.desc', label: 'Newest' },
+  { value: 'release_date.asc', label: 'Oldest' }
+]
+
+export default function SearchPage() {
+  const searchParams = useSearchParams()
+  const router = useRouter()
+  const [searchQuery, setSearchQuery] = useState(searchParams?.get('q') || '')
+  const [results, setResults] = useState<SearchResult[]>([])
+  const [loading, setLoading] = useState(false)
+  const [totalResults, setTotalResults] = useState(0)
+  const [currentPage, setCurrentPage] = useState(1)
+  const [totalPages, setTotalPages] = useState(0)
+  
+  // Filters
+  const [selectedType, setSelectedType] = useState<'all' | 'movie' | 'tv' | 'person'>('all')
+  const [selectedGenre, setSelectedGenre] = useState<string>('')
+  const [yearRange, setYearRange] = useState<number[]>([1900, new Date().getFullYear()])
+  const [ratingRange, setRatingRange] = useState<number[]>([0, 10])
+  const [sortBy, setSortBy] = useState('popularity.desc')
+  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid')
+  
+  const [showFilters, setShowFilters] = useState(false)
+
+  const searchContent = useCallback(async (page = 1) => {
+    if (!searchQuery.trim()) return
+
+    setLoading(true)
+    try {
+      const params = new URLSearchParams({
+        q: searchQuery,
+        page: page.toString(),
+        ...(selectedType !== 'all' && { type: selectedType }),
+        ...(selectedGenre && { genre: selectedGenre }),
+        ...(yearRange[0] !== 1900 && { year_min: yearRange[0].toString() }),
+        ...(yearRange[1] !== new Date().getFullYear() && { year_max: yearRange[1].toString() }),
+        ...(ratingRange[0] !== 0 && { rating_min: ratingRange[0].toString() }),
+        ...(ratingRange[1] !== 10 && { rating_max: ratingRange[1].toString() }),
+        sort_by: sortBy
+      })
+
+      const response = await fetch(`/api/search?${params}`)
+      const data: SearchResponse = await response.json()
+
+      if (data.success) {
+        if (page === 1) {
+          setResults(data.data.results)
+        } else {
+          setResults(prev => [...prev, ...data.data.results])
+        }
+        setTotalResults(data.data.total_results)
+        setTotalPages(data.data.total_pages)
+        setCurrentPage(page)
+      }
+    } catch (error) {
+      console.error('Search failed:', error)
+    } finally {
+      setLoading(false)
+    }
+  }, [searchQuery, selectedType, selectedGenre, yearRange, ratingRange, sortBy])
+
+  useEffect(() => {
+    if (searchQuery) {
+      searchContent(1)
+    }
+  }, [searchContent, searchQuery])
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (searchQuery.trim()) {
+      router.push(`/search?q=${encodeURIComponent(searchQuery)}`)
+      searchContent(1)
+    }
+  }
+
+  const loadMore = () => {
+    if (currentPage < totalPages) {
+      searchContent(currentPage + 1)
+    }
+  }
+
+  const resetFilters = () => {
+    setSelectedType('all')
+    setSelectedGenre('')
+    setYearRange([1900, new Date().getFullYear()])
+    setRatingRange([0, 10])
+    setSortBy('popularity.desc')
+  }
+
+  const getImageUrl = (path: string | undefined, type: 'poster' | 'profile') => {
+    if (!path) return null
+    return `https://image.tmdb.org/t/p/w500${path}`
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
+      <div className="container mx-auto px-4 py-8">
+        {/* Header */}
+        <div className="text-center mb-8">
+          <h1 className="text-4xl md:text-6xl font-bold mb-4 bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent">
+            Search FlickMate
+          </h1>
+          <p className="text-xl text-gray-300 mb-8">
+            Discover movies, TV shows, and people from our extensive database
+          </p>
+
+          {/* Search Bar */}
+          <form onSubmit={handleSearch} className="relative max-w-4xl mx-auto mb-6">
+            <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-6 h-6" />
+            <Input
+              type="text"
+              placeholder="Search for movies, TV shows, actors, directors..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-14 pr-4 py-4 text-lg bg-black/20 border-white/20 text-white placeholder:text-gray-400 focus:border-purple-500 rounded-full"
+            />
+          </form>
+
+          {/* Smart Search Widget */}
+          <div className="max-w-4xl mx-auto">
+            <SmartSearchWidget 
+              onSearch={(query) => {
+                setSearchQuery(query)
+                router.push(`?q=${encodeURIComponent(query)}`)
+              }}
+              currentQuery={searchQuery}
+            />
+          </div>
+
+          {/* Filter Toggle */}
+          <div className="flex items-center justify-center gap-4 mb-6">
+            <Button
+              variant="outline"
+              onClick={() => setShowFilters(!showFilters)}
+              className="border-white/20 text-white hover:bg-white/10"
+            >
+              <SlidersHorizontal className="w-4 h-4 mr-2" />
+              {showFilters ? 'Hide Filters' : 'Show Filters'}
+            </Button>
+            
+            {/* View Mode Toggle */}
+            <div className="flex border border-white/20 rounded-lg overflow-hidden">
+              <Button
+                variant={viewMode === 'grid' ? 'default' : 'ghost'}
+                size="sm"
+                onClick={() => setViewMode('grid')}
+                className="rounded-none border-0"
+              >
+                <Grid className="w-4 h-4" />
+              </Button>
+              <Button
+                variant={viewMode === 'list' ? 'default' : 'ghost'}
+                size="sm"
+                onClick={() => setViewMode('list')}
+                className="rounded-none border-0 border-l border-white/20"
+              >
+                <List className="w-4 h-4" />
+              </Button>
+            </div>
+          </div>
+        </div>
+
+        {/* Filters */}
+        {showFilters && (
+          <Card className="bg-black/20 border-white/20 backdrop-blur-sm mb-8">
+            <CardContent className="p-6">
+              <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                {/* Content Type */}
+                <div>
+                  <label className="text-white font-medium mb-2 block">Content Type</label>
+                  <Tabs value={selectedType} onValueChange={(value) => setSelectedType(value as any)}>
+                    <TabsList className="grid w-full grid-cols-4 bg-black/40">
+                      <TabsTrigger value="all" className="text-xs">All</TabsTrigger>
+                      <TabsTrigger value="movie" className="text-xs">Movies</TabsTrigger>
+                      <TabsTrigger value="tv" className="text-xs">TV</TabsTrigger>
+                      <TabsTrigger value="person" className="text-xs">People</TabsTrigger>
+                    </TabsList>
+                  </Tabs>
+                </div>
+
+                {/* Genre */}
+                {selectedType !== 'person' && (
+                  <div>
+                    <label className="text-white font-medium mb-2 block">Genre</label>
+                    <Select value={selectedGenre} onValueChange={setSelectedGenre}>
+                      <SelectTrigger className="bg-black/20 border-white/20 text-white">
+                        <SelectValue placeholder="All Genres" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="">All Genres</SelectItem>
+                        {genres.map((genre) => (
+                          <SelectItem key={genre.id} value={genre.id.toString()}>
+                            {genre.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                )}
+
+                {/* Year Range */}
+                {selectedType !== 'person' && (
+                  <div>
+                    <label className="text-white font-medium mb-2 block">
+                      Year Range: {yearRange[0]} - {yearRange[1]}
+                    </label>
+                    <Slider
+                      value={yearRange}
+                      onValueChange={setYearRange}
+                      min={1900}
+                      max={new Date().getFullYear()}
+                      step={1}
+                      className="mt-2"
+                    />
+                  </div>
+                )}
+
+                {/* Rating Range */}
+                {selectedType !== 'person' && (
+                  <div>
+                    <label className="text-white font-medium mb-2 block">
+                      Rating: {ratingRange[0]} - {ratingRange[1]}
+                    </label>
+                    <Slider
+                      value={ratingRange}
+                      onValueChange={setRatingRange}
+                      min={0}
+                      max={10}
+                      step={0.1}
+                      className="mt-2"
+                    />
+                  </div>
+                )}
+              </div>
+
+              <Separator className="my-4 bg-white/20" />
+
+              <div className="flex items-center justify-between">
+                {/* Sort By */}
+                <div className="flex items-center gap-4">
+                  <label className="text-white font-medium">Sort by:</label>
+                  <Select value={sortBy} onValueChange={setSortBy}>
+                    <SelectTrigger className="w-40 bg-black/20 border-white/20 text-white">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {sortOptions.map((option) => (
+                        <SelectItem key={option.value} value={option.value}>
+                          {option.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {/* Reset Filters */}
+                <Button variant="outline" onClick={resetFilters} className="border-white/20 text-white hover:bg-white/10">
+                  Reset Filters
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Results */}
+        {searchQuery && (
+          <div className="mb-6">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-2xl font-bold text-white">
+                {loading && currentPage === 1 ? 'Searching...' : `${totalResults.toLocaleString()} results for "${searchQuery}"`}
+              </h2>
+            </div>
+
+            {/* Results Grid/List */}
+            <div className={viewMode === 'grid' 
+              ? "grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" 
+              : "space-y-4"
+            }>
+              {results.map((item, index) => (
+                <Link 
+                  key={`${item.id}-${index}`}
+                  href={item.media_type === 'person' ? `/people/${item.id}` : item.media_type === 'tv' ? `/tv/${item.id}` : `/movies/${item.id}`}
+                  className="block"
+                >
+                  <Card className="bg-black/20 border-white/10 backdrop-blur-sm hover:bg-black/30 transition-all duration-300 overflow-hidden group cursor-pointer">
+                    {viewMode === 'grid' ? (
+                    /* Grid View */
+                    <>
+                      <div className="aspect-[2/3] relative overflow-hidden">
+                        {(item.poster_path || item.profile_path) ? (
+                          <img
+                            src={getImageUrl(item.poster_path || item.profile_path, item.media_type === 'person' ? 'profile' : 'poster') || ''}
+                            alt={item.title || item.name || 'Unknown'}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                          />
+                        ) : (
+                          <div className="w-full h-full bg-gradient-to-br from-purple-500/20 to-pink-500/20 flex items-center justify-center">
+                            {item.media_type === 'person' ? (
+                              <Users className="w-16 h-16 text-white/50" />
+                            ) : item.media_type === 'tv' ? (
+                              <Tv className="w-16 h-16 text-white/50" />
+                            ) : (
+                              <Film className="w-16 h-16 text-white/50" />
+                            )}
+                          </div>
+                        )}
+                      </div>
+                      <CardContent className="p-4">
+                        <h3 className="font-semibold text-white mb-1 truncate">
+                          {item.title || item.name}
+                        </h3>
+                        <div className="flex items-center justify-between mb-2">
+                          <Badge variant="secondary" className="bg-purple-500/20 text-purple-300 capitalize">
+                            {item.media_type}
+                          </Badge>
+                          {item.vote_average && item.media_type !== 'person' && (
+                            <div className="flex items-center text-yellow-400">
+                              <Star className="w-4 h-4 fill-current mr-1" />
+                              <span className="text-sm">{item.vote_average.toFixed(1)}</span>
+                            </div>
+                          )}
+                        </div>
+                        {item.media_type !== 'person' && (
+                          <p className="text-sm text-gray-400">
+                            {item.release_date || item.first_air_date 
+                              ? new Date(item.release_date || item.first_air_date || '').getFullYear()
+                              : 'TBA'
+                            }
+                          </p>
+                        )}
+                        {item.media_type === 'person' && item.known_for_department && (
+                          <p className="text-sm text-gray-400">{item.known_for_department}</p>
+                        )}
+                      </CardContent>
+                    </>
+                  ) : (
+                    /* List View */
+                    <CardContent className="p-4">
+                      <div className="flex gap-4">
+                        <div className="w-20 h-28 flex-shrink-0 relative overflow-hidden rounded">
+                          {(item.poster_path || item.profile_path) ? (
+                            <img
+                              src={getImageUrl(item.poster_path || item.profile_path, item.media_type === 'person' ? 'profile' : 'poster') || ''}
+                              alt={item.title || item.name || 'Unknown'}
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            <div className="w-full h-full bg-gradient-to-br from-purple-500/20 to-pink-500/20 flex items-center justify-center">
+                              {item.media_type === 'person' ? (
+                                <Users className="w-8 h-8 text-white/50" />
+                              ) : item.media_type === 'tv' ? (
+                                <Tv className="w-8 h-8 text-white/50" />
+                              ) : (
+                                <Film className="w-8 h-8 text-white/50" />
+                              )}
+                            </div>
+                          )}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-start justify-between mb-2">
+                            <h3 className="font-semibold text-white text-lg truncate">
+                              {item.title || item.name}
+                            </h3>
+                            <div className="flex items-center gap-2 flex-shrink-0 ml-4">
+                              <Badge variant="secondary" className="bg-purple-500/20 text-purple-300 capitalize">
+                                {item.media_type}
+                              </Badge>
+                              {item.vote_average && item.media_type !== 'person' && (
+                                <div className="flex items-center text-yellow-400">
+                                  <Star className="w-4 h-4 fill-current mr-1" />
+                                  <span className="text-sm">{item.vote_average.toFixed(1)}</span>
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                          {item.media_type !== 'person' && (
+                            <p className="text-sm text-gray-400 mb-2">
+                              {item.release_date || item.first_air_date 
+                                ? new Date(item.release_date || item.first_air_date || '').getFullYear()
+                                : 'TBA'
+                              }
+                            </p>
+                          )}
+                          {item.media_type === 'person' && item.known_for_department && (
+                            <p className="text-sm text-gray-400 mb-2">{item.known_for_department}</p>
+                          )}
+                          {item.overview && (
+                            <p className="text-sm text-gray-300 line-clamp-2">{item.overview}</p>
+                          )}
+                        </div>
+                      </div>
+                    </CardContent>
+                  )}
+                  </Card>
+                </Link>
+              ))}
+            </div>
+
+            {/* Load More */}
+            {results.length > 0 && currentPage < totalPages && (
+              <div className="text-center mt-8">
+                <Button
+                  onClick={loadMore}
+                  disabled={loading}
+                  className="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600"
+                >
+                  {loading ? 'Loading...' : 'Load More Results'}
+                </Button>
+              </div>
+            )}
+
+            {/* No Results */}
+            {!loading && results.length === 0 && searchQuery && (
+              <div className="text-center py-12">
+                <div className="max-w-md mx-auto">
+                  <Search className="w-16 h-16 text-gray-400 mx-auto mb-4" />
+                  <h3 className="text-xl font-semibold text-white mb-2">No results found</h3>
+                  <p className="text-gray-400 mb-6">
+                    Try adjusting your search terms or filters to find what you're looking for.
+                  </p>
+                  <Button onClick={resetFilters} variant="outline" className="border-white/20 text-white hover:bg-white/10">
+                    Clear All Filters
+                  </Button>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Initial State */}
+        {!searchQuery && (
+          <div className="text-center py-16">
+            <Search className="w-24 h-24 text-gray-400 mx-auto mb-6" />
+            <h3 className="text-2xl font-semibold text-white mb-4">Start your search</h3>
+            <p className="text-gray-400 max-w-2xl mx-auto">
+              Enter a movie title, TV show, actor name, or any keyword above to discover amazing content from our extensive database.
+            </p>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}

@@ -1,0 +1,727 @@
+// FlickMate - Enhanced Movie & TV Database Schema
+// Features: User Auth, Reviews, Social Features, AI Recommendations, Gamification
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+// ===== USER & AUTHENTICATION =====
+model User {
+  id                String   @id @default(auto()) @map("_id") @db.ObjectId
+  email             String   @unique
+  username          String?  @unique
+  password          String?  // Optional for social logins
+  name              String?
+  bio               String?
+  image             String?  // Profile image (NextAuth compatible)
+  coverImage        String?
+  isVerified        Boolean  @default(false)
+  role              UserRole @default(USER)
+  
+  // Social Features
+  followers         Follow[] @relation("UserFollowers")
+  following         Follow[] @relation("UserFollowing")
+  
+  // Authentication
+  emailVerified     DateTime?
+  accounts          Account[]
+  sessions          Session[]
+  
+  // Activity & Preferences
+  watchHistory      WatchHistoryEntry[]
+  watchlist         WatchlistEntry[]
+  favorites         FavoriteEntry[]
+  reviews           Review[]
+  ratings           Rating[]
+  comments          Comment[]
+  likes             Like[]
+  
+  // Gamification
+  badges            UserBadge[]
+  points            Int      @default(0)
+  level             Int      @default(1)
+  streak            Int      @default(0)
+  lastActive        DateTime @default(now())
+  
+  // AI & Personalization
+  preferences       UserPreferences?
+  recommendations   Recommendation[]
+  
+  // Community Features
+  polls             Poll[]
+  pollVotes         PollVote[]
+  quizAttempts      QuizAttempt[]
+  discussions       Discussion[]
+  
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+enum UserRole {
+  USER
+  CRITIC
+  MODERATOR
+  ADMIN
+}
+
+model Account {
+  id                String  @id @default(auto()) @map("_id") @db.ObjectId
+  userId            String  @db.ObjectId
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  sessionToken String   @unique
+  userId       String   @db.ObjectId
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  identifier String
+  token      String   @unique
+  expires    DateTime
+  
+  @@unique([identifier, token])
+}
+
+// ===== CONTENT MODELS =====
+model Movie {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  tmdbId        Int?     @unique
+  imdbId        String?  @unique
+  title         String
+  originalTitle String?
+  overview      String?
+  tagline       String?
+  
+  // Media Details
+  releaseDate   DateTime?
+  runtime       Int?
+  budget        Float?
+  revenue       Float?
+  status        ContentStatus @default(RELEASED)
+  
+  // Visual Assets
+  posterPath    String?
+  backdropPath  String?
+  trailerUrl    String?
+  images        ContentImage[]
+  
+  // Classification
+  genres        Genre[]       @relation(fields: [genreIds], references: [id])
+  genreIds      String[]      @db.ObjectId
+  languages     String[]
+  countries     String[]
+  certification String?
+  
+  // Cast & Crew
+  cast          CastMember[]
+  crew          CrewMember[]
+  
+  // User Interactions
+  ratings       Rating[]
+  reviews       Review[]
+  watchHistory  WatchHistoryEntry[]
+  watchlist     WatchlistEntry[]
+  favorites     FavoriteEntry[]
+  
+  // Streaming & Availability
+  streamingPlatforms StreamingAvailability[]
+  
+  // Analytics
+  averageRating Float?   @default(0)
+  totalRatings  Int      @default(0)
+  totalReviews  Int      @default(0)
+  popularity    Float?   @default(0)
+  
+  // Community Features
+  discussions   Discussion[]
+  polls         Poll[]
+  quizzes       Quiz[]
+  
+  // AI Recommendations
+  recommendations Recommendation[]
+  
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model TVShow {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  tmdbId        Int?     @unique
+  imdbId        String?  @unique
+  name          String
+  originalName  String?
+  overview      String?
+  tagline       String?
+  
+  // TV Specific Details
+  firstAirDate  DateTime?
+  lastAirDate   DateTime?
+  status        TVStatus  @default(RETURNING_SERIES)
+  type          String?   // Documentary, Miniseries, etc.
+  numberOfSeasons Int     @default(0)
+  numberOfEpisodes Int    @default(0)
+  episodeRunTime Int[]
+  
+  // Visual Assets
+  posterPath    String?
+  backdropPath  String?
+  trailerUrl    String?
+  images        ContentImage[]
+  
+  // Classification
+  genres        Genre[]       @relation(fields: [genreIds], references: [id])
+  genreIds      String[]      @db.ObjectId
+  languages     String[]
+  countries     String[]
+  networks      String[]
+  
+  // Seasons & Episodes
+  seasons       Season[]
+  
+  // Cast & Crew
+  cast          CastMember[]
+  crew          CrewMember[]
+  
+  // User Interactions
+  ratings       Rating[]
+  reviews       Review[]
+  watchHistory  WatchHistoryEntry[]
+  watchlist     WatchlistEntry[]
+  favorites     FavoriteEntry[]
+  
+  // Streaming & Availability
+  streamingPlatforms StreamingAvailability[]
+  
+  // Analytics
+  averageRating Float?   @default(0)
+  totalRatings  Int      @default(0)
+  totalReviews  Int      @default(0)
+  popularity    Float?   @default(0)
+  
+  // Community Features
+  discussions   Discussion[]
+  polls         Poll[]
+  quizzes       Quiz[]
+  
+  // AI Recommendations
+  recommendations Recommendation[]
+  
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model Season {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  tvShowId      String   @db.ObjectId
+  seasonNumber  Int
+  name          String?
+  overview      String?
+  airDate       DateTime?
+  posterPath    String?
+  episodeCount  Int      @default(0)
+  
+  tvShow        TVShow   @relation(fields: [tvShowId], references: [id], onDelete: Cascade)
+  episodes      Episode[]
+  
+  @@unique([tvShowId, seasonNumber])
+}
+
+model Episode {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  seasonId      String   @db.ObjectId
+  episodeNumber Int
+  name          String?
+  overview      String?
+  airDate       DateTime?
+  runtime       Int?
+  stillPath     String?
+  voteAverage   Float?
+  voteCount     Int      @default(0)
+  
+  season        Season   @relation(fields: [seasonId], references: [id], onDelete: Cascade)
+  
+  // User Interactions
+  watchHistory  WatchHistoryEntry[]
+  ratings       Rating[]
+  reviews       Review[]
+  
+  @@unique([seasonId, episodeNumber])
+}
+
+enum ContentStatus {
+  RUMORED
+  PLANNED
+  IN_PRODUCTION
+  POST_PRODUCTION
+  RELEASED
+  CANCELED
+}
+
+enum TVStatus {
+  RETURNING_SERIES
+  PLANNED
+  IN_PRODUCTION
+  ENDED
+  CANCELED
+  PILOT
+}
+
+// ===== PEOPLE & CREW =====
+model Person {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  tmdbId        Int?     @unique
+  imdbId        String?  @unique
+  name          String
+  biography     String?
+  birthday      DateTime?
+  deathday      DateTime?
+  gender        Int?     // 0: Not specified, 1: Female, 2: Male, 3: Non-binary
+  placeOfBirth  String?
+  profilePath   String?
+  popularity    Float?   @default(0)
+  
+  // Career
+  knownForDepartment String?
+  
+  // Relations
+  castMembers   CastMember[]
+  crewMembers   CrewMember[]
+  
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model CastMember {
+  id          String  @id @default(auto()) @map("_id") @db.ObjectId
+  personId    String  @db.ObjectId
+  movieId     String? @db.ObjectId
+  tvShowId    String? @db.ObjectId
+  character   String
+  order       Int?
+  
+  person      Person  @relation(fields: [personId], references: [id])
+  movie       Movie?  @relation(fields: [movieId], references: [id])
+  tvShow      TVShow? @relation(fields: [tvShowId], references: [id])
+}
+
+model CrewMember {
+  id          String  @id @default(auto()) @map("_id") @db.ObjectId
+  personId    String  @db.ObjectId
+  movieId     String? @db.ObjectId
+  tvShowId    String? @db.ObjectId
+  job         String
+  department  String
+  
+  person      Person  @relation(fields: [personId], references: [id])
+  movie       Movie?  @relation(fields: [movieId], references: [id])
+  tvShow      TVShow? @relation(fields: [tvShowId], references: [id])
+}
+
+// ===== GENRES & CLASSIFICATION =====
+model Genre {
+  id       String   @id @default(auto()) @map("_id") @db.ObjectId
+  tmdbId   Int?     @unique
+  name     String   @unique
+  movies   Movie[]  @relation(fields: [movieIds], references: [id])
+  movieIds String[] @db.ObjectId
+  tvShows  TVShow[] @relation(fields: [tvShowIds], references: [id])
+  tvShowIds String[] @db.ObjectId
+}
+
+model ContentImage {
+  id         String  @id @default(auto()) @map("_id") @db.ObjectId
+  movieId    String? @db.ObjectId
+  tvShowId   String? @db.ObjectId
+  filePath   String
+  aspectRatio Float?
+  height     Int?
+  width      Int?
+  iso6391    String?
+  voteAverage Float?
+  voteCount  Int     @default(0)
+  type       ImageType
+  
+  movie      Movie?  @relation(fields: [movieId], references: [id])
+  tvShow     TVShow? @relation(fields: [tvShowId], references: [id])
+}
+
+enum ImageType {
+  BACKDROP
+  POSTER
+  LOGO
+  PROFILE
+  STILL
+}
+
+// ===== REVIEWS & RATINGS =====
+model Review {
+  id          String    @id @default(auto()) @map("_id") @db.ObjectId
+  userId      String    @db.ObjectId
+  movieId     String?   @db.ObjectId
+  tvShowId    String?   @db.ObjectId
+  episodeId   String?   @db.ObjectId
+  
+  title       String?
+  content     String
+  rating      Float?    // 1-10 scale
+  isVerified  Boolean   @default(false)
+  isCritic    Boolean   @default(false)
+  isSpoiler   Boolean   @default(false)
+  
+  // Video Review
+  videoUrl    String?
+  videoDuration Int?
+  
+  // Engagement
+  likes       Like[]
+  comments    Comment[]
+  likesCount  Int       @default(0)
+  commentsCount Int     @default(0)
+  
+  user        User      @relation(fields: [userId], references: [id])
+  movie       Movie?    @relation(fields: [movieId], references: [id])
+  tvShow      TVShow?   @relation(fields: [tvShowId], references: [id])
+  episode     Episode?  @relation(fields: [episodeId], references: [id])
+  
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Rating {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId      String   @db.ObjectId
+  movieId     String?  @db.ObjectId
+  tvShowId    String?  @db.ObjectId
+  episodeId   String?  @db.ObjectId
+  
+  value       Float    // 1-10 scale
+  
+  user        User     @relation(fields: [userId], references: [id])
+  movie       Movie?   @relation(fields: [movieId], references: [id])
+  tvShow      TVShow?  @relation(fields: [tvShowId], references: [id])
+  episode     Episode? @relation(fields: [episodeId], references: [id])
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@unique([userId, movieId])
+  @@unique([userId, tvShowId])
+  @@unique([userId, episodeId])
+}
+
+// ===== SOCIAL FEATURES =====
+model Follow {
+  id          String @id @default(auto()) @map("_id") @db.ObjectId
+  followerId  String @db.ObjectId
+  followingId String @db.ObjectId
+  
+  follower    User   @relation("UserFollowing", fields: [followerId], references: [id])
+  following   User   @relation("UserFollowers", fields: [followingId], references: [id])
+  
+  createdAt   DateTime @default(now())
+  
+  @@unique([followerId, followingId])
+}
+
+model Like {
+  id        String @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String @db.ObjectId
+  reviewId  String @db.ObjectId
+  
+  user      User   @relation(fields: [userId], references: [id])
+  review    Review @relation(fields: [reviewId], references: [id])
+  
+  createdAt DateTime @default(now())
+  
+  @@unique([userId, reviewId])
+}
+
+model Comment {
+  id        String @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String @db.ObjectId
+  reviewId  String @db.ObjectId
+  content   String
+  
+  user      User   @relation(fields: [userId], references: [id])
+  review    Review @relation(fields: [reviewId], references: [id])
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ===== USER ACTIVITY =====
+model WatchHistoryEntry {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId      String   @db.ObjectId
+  movieId     String?  @db.ObjectId
+  tvShowId    String?  @db.ObjectId
+  episodeId   String?  @db.ObjectId
+  watchedAt   DateTime @default(now())
+  progress    Float?   // 0-100 percentage
+  
+  user        User     @relation(fields: [userId], references: [id])
+  movie       Movie?   @relation(fields: [movieId], references: [id])
+  tvShow      TVShow?  @relation(fields: [tvShowId], references: [id])
+  episode     Episode? @relation(fields: [episodeId], references: [id])
+}
+
+model WatchlistEntry {
+  id        String @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String @db.ObjectId
+  movieId   String? @db.ObjectId
+  tvShowId  String? @db.ObjectId
+  
+  user      User    @relation(fields: [userId], references: [id])
+  movie     Movie?  @relation(fields: [movieId], references: [id])
+  tvShow    TVShow? @relation(fields: [tvShowId], references: [id])
+  
+  createdAt DateTime @default(now())
+  
+  @@unique([userId, movieId])
+  @@unique([userId, tvShowId])
+}
+
+model FavoriteEntry {
+  id        String @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String @db.ObjectId
+  movieId   String? @db.ObjectId
+  tvShowId  String? @db.ObjectId
+  
+  user      User    @relation(fields: [userId], references: [id])
+  movie     Movie?  @relation(fields: [movieId], references: [id])
+  tvShow    TVShow? @relation(fields: [tvShowId], references: [id])
+  
+  createdAt DateTime @default(now())
+  
+  @@unique([userId, movieId])
+  @@unique([userId, tvShowId])
+}
+
+// ===== STREAMING & AVAILABILITY =====
+model StreamingAvailability {
+  id            String @id @default(auto()) @map("_id") @db.ObjectId
+  movieId       String? @db.ObjectId
+  tvShowId      String? @db.ObjectId
+  platform      StreamingPlatform
+  region        String
+  availableFrom DateTime?
+  availableTo   DateTime?
+  price         Float?
+  currency      String?
+  quality       String? // HD, 4K, etc.
+  
+  movie         Movie?  @relation(fields: [movieId], references: [id])
+  tvShow        TVShow? @relation(fields: [tvShowId], references: [id])
+  
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+enum StreamingPlatform {
+  NETFLIX
+  AMAZON_PRIME
+  DISNEY_PLUS
+  HULU
+  HBO_MAX
+  APPLE_TV
+  PARAMOUNT_PLUS
+  PEACOCK
+  YOUTUBE
+  GOOGLE_PLAY
+  VUDU
+  RENT
+  BUY
+  OTHER
+}
+
+// ===== AI & PERSONALIZATION =====
+model UserPreferences {
+  id              String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId          String   @unique @db.ObjectId
+  
+  favoriteGenres  String[]
+  dislikedGenres  String[]
+  preferredLanguages String[]
+  contentTypes    ContentType[]
+  moodPreferences Json?    // Store mood-based preferences as JSON
+  
+  user            User     @relation(fields: [userId], references: [id])
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+enum ContentType {
+  MOVIE
+  TV_SHOW
+  DOCUMENTARY
+  ANIME
+  SHORT_FILM
+  WEB_SERIES
+  YOUTUBE_ORIGINAL
+}
+
+model Recommendation {
+  id          String @id @default(auto()) @map("_id") @db.ObjectId
+  userId      String @db.ObjectId
+  movieId     String? @db.ObjectId
+  tvShowId    String? @db.ObjectId
+  
+  reason      String  // AI-generated reason
+  confidence  Float   // 0-1 confidence score
+  mood        String?
+  timeOfDay   String?
+  isViewed    Boolean @default(false)
+  isLiked     Boolean?
+  
+  user        User    @relation(fields: [userId], references: [id])
+  movie       Movie?  @relation(fields: [movieId], references: [id])
+  tvShow      TVShow? @relation(fields: [tvShowId], references: [id])
+  
+  createdAt   DateTime @default(now())
+}
+
+// ===== GAMIFICATION =====
+model Badge {
+  id          String @id @default(auto()) @map("_id") @db.ObjectId
+  name        String @unique
+  description String
+  icon        String
+  color       String
+  category    BadgeCategory
+  requirement Json   // Store achievement requirements as JSON
+  
+  userBadges  UserBadge[]
+  
+  createdAt   DateTime @default(now())
+}
+
+enum BadgeCategory {
+  REVIEWER
+  SOCIAL
+  DISCOVERY
+  STREAK
+  SPECIAL
+}
+
+model UserBadge {
+  id          String @id @default(auto()) @map("_id") @db.ObjectId
+  userId      String @db.ObjectId
+  badgeId     String @db.ObjectId
+  
+  user        User   @relation(fields: [userId], references: [id])
+  badge       Badge  @relation(fields: [badgeId], references: [id])
+  
+  earnedAt    DateTime @default(now())
+  
+  @@unique([userId, badgeId])
+}
+
+// ===== COMMUNITY FEATURES =====
+model Discussion {
+  id          String @id @default(auto()) @map("_id") @db.ObjectId
+  userId      String @db.ObjectId
+  movieId     String? @db.ObjectId
+  tvShowId    String? @db.ObjectId
+  
+  title       String
+  content     String
+  isPinned    Boolean @default(false)
+  isLocked    Boolean @default(false)
+  
+  user        User    @relation(fields: [userId], references: [id])
+  movie       Movie?  @relation(fields: [movieId], references: [id])
+  tvShow      TVShow? @relation(fields: [tvShowId], references: [id])
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Poll {
+  id          String @id @default(auto()) @map("_id") @db.ObjectId
+  userId      String @db.ObjectId
+  movieId     String? @db.ObjectId
+  tvShowId    String? @db.ObjectId
+  
+  question    String
+  options     String[]
+  multipleChoice Boolean @default(false)
+  endsAt      DateTime?
+  
+  user        User      @relation(fields: [userId], references: [id])
+  movie       Movie?    @relation(fields: [movieId], references: [id])
+  tvShow      TVShow?   @relation(fields: [tvShowId], references: [id])
+  votes       PollVote[]
+  
+  createdAt   DateTime  @default(now())
+}
+
+model PollVote {
+  id          String @id @default(auto()) @map("_id") @db.ObjectId
+  userId      String @db.ObjectId
+  pollId      String @db.ObjectId
+  optionIndex Int
+  
+  user        User   @relation(fields: [userId], references: [id])
+  poll        Poll   @relation(fields: [pollId], references: [id])
+  
+  createdAt   DateTime @default(now())
+  
+  @@unique([userId, pollId, optionIndex])
+}
+
+model Quiz {
+  id          String @id @default(auto()) @map("_id") @db.ObjectId
+  movieId     String? @db.ObjectId
+  tvShowId    String? @db.ObjectId
+  
+  title       String
+  description String?
+  questions   Json    // Store questions as JSON array
+  
+  movie       Movie?  @relation(fields: [movieId], references: [id])
+  tvShow      TVShow? @relation(fields: [tvShowId], references: [id])
+  attempts    QuizAttempt[]
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model QuizAttempt {
+  id          String @id @default(auto()) @map("_id") @db.ObjectId
+  userId      String @db.ObjectId
+  quizId      String @db.ObjectId
+  
+  answers     Json    // Store user answers as JSON
+  score       Int
+  maxScore    Int
+  timeSpent   Int?    // in seconds
+  
+  user        User   @relation(fields: [userId], references: [id])
+  quiz        Quiz   @relation(fields: [quizId], references: [id])
+  
+  createdAt   DateTime @default(now())
+}
