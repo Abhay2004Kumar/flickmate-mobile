@@ -180,16 +180,18 @@ export default function WatchlistPage() {
     setFilteredWatchlist(filtered)
   }
 
-  const removeFromWatchlist = async (itemId: number) => {
+  const removeFromWatchlist = async (item: WatchlistItem) => {
     try {
-      const response = await fetch(`/api/watchlist?movieId=${itemId}`, {
+      // Use the correct parameter based on media type
+      const queryParam = item.media_type === 'movie' ? `movieId=${item.id}` : `tvShowId=${item.id}`
+      const response = await fetch(`/api/watchlist?${queryParam}`, {
         method: 'DELETE'
       })
 
       const data = await response.json()
 
       if (data.success) {
-        setWatchlist(prev => prev.filter(item => item.id !== itemId))
+        setWatchlist(prev => prev.filter(watchlistItem => watchlistItem.id !== item.id))
       } else {
         throw new Error(data.error || 'Failed to remove from watchlist')
       }
@@ -461,7 +463,7 @@ export default function WatchlistPage() {
                           <Button
                             size="sm"
                             variant="outline"
-                            onClick={() => removeFromWatchlist(item.id)}
+                            onClick={() => removeFromWatchlist(item)}
                             className="bg-white/20 hover:bg-white/30 backdrop-blur-sm border-white/20 hover:border-red-400 hover:text-red-400"
                           >
                             <Trash2 className="w-4 h-4" />
@@ -586,7 +588,7 @@ export default function WatchlistPage() {
                           <Button
                             size="sm"
                             variant="outline"
-                            onClick={() => removeFromWatchlist(item.id)}
+                            onClick={() => removeFromWatchlist(item)}
                             className="border-white/20 text-white hover:bg-white/10 hover:border-red-400 hover:text-red-400"
                           >
                             <Trash2 className="w-4 h-4" />

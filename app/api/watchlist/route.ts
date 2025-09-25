@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth/next'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { tmdbMovies, tmdbTV } from '@/lib/tmdb'
 
 export async function GET(request: NextRequest) {
   try {
@@ -142,7 +143,6 @@ export async function POST(request: NextRequest) {
 
       if (!movie) {
         // Create movie from TMDB data
-        const { tmdbMovies } = await import('@/lib/tmdb')
         try {
           const tmdbMovie = await tmdbMovies.getDetails(parseInt(movieId.toString()))
           
@@ -163,7 +163,7 @@ export async function POST(request: NextRequest) {
           movie = await prisma.movie.create({
             data: {
               tmdbId: tmdbMovie.id,
-              imdbId: tmdbMovie.imdb_id,
+              ...(tmdbMovie.imdb_id && { imdbId: tmdbMovie.imdb_id }), // Only include imdbId if it exists
               title: tmdbMovie.title,
               originalTitle: tmdbMovie.original_title,
               overview: tmdbMovie.overview || '',
@@ -184,12 +184,35 @@ export async function POST(request: NextRequest) {
             }
           })
           console.log('✅ Created new movie:', movie.title, 'DB ID:', movie.id, 'TMDB ID:', movie.tmdbId)
-        } catch (tmdbError) {
-          console.error('Failed to fetch from TMDB:', tmdbError)
-          return NextResponse.json(
-            { success: false, error: 'Failed to fetch movie details' },
-            { status: 400 }
-          )
+        } catch (createError: any) {
+          if (createError.code === 'P2002') {
+            // Unique constraint violation, try to find existing movie
+            console.log('🔄 Unique constraint violation, looking for existing movie...')
+            const existingMovie = await prisma.movie.findFirst({
+              where: {
+                OR: [
+                  { tmdbId: parseInt(movieId.toString()) }
+                ]
+              }
+            })
+            
+            if (existingMovie) {
+              movie = existingMovie
+              console.log('✅ Found existing movie:', movie.title, 'DB ID:', movie.id)
+            } else {
+              console.error('Failed to resolve movie conflict:', createError)
+              return NextResponse.json(
+                { success: false, error: 'Failed to create movie due to data conflict' },
+                { status: 500 }
+              )
+            }
+          } else {
+            console.error('Failed to fetch from TMDB:', createError)
+            return NextResponse.json(
+              { success: false, error: 'Failed to fetch movie details' },
+              { status: 400 }
+            )
+          }
         }
       } else {
         console.log('✅ Found existing movie:', movie.title, 'DB ID:', movie.id, 'TMDB ID:', movie.tmdbId)
@@ -198,10 +221,177 @@ export async function POST(request: NextRequest) {
       dbMovieId = movie.id  // Use database ID, not TMDB ID
     }
 
-    // TODO: Add similar logic for TV shows if needed
+    // Handle TV shows - find or create in database
     if (tvShowId) {
-      // For now, handle tvShows similarly - this would need tmdbTV import
-      dbTvShowId = tvShowId // Temporary - should be fixed later
+      // TV Status mapping function for use throughout TV show handling
+      const mapTvStatus = (tmdbStatus: string) => {
+        const statusMap: { [key: string]: any } = {
+          'Returning Series': 'RETURNING_SERIES',
+          'In Production': 'IN_PRODUCTION', 
+          'Planned': 'PLANNED',
+          'Ended': 'ENDED',
+          'Canceled': 'CANCELED',
+          'Cancelled': 'CANCELED',
+          'Pilot': 'PILOT'
+        }
+        return statusMap[tmdbStatus] || 'PLANNED'
+      }
+
+      // Check if TV show already exists in database by TMDB ID
+      console.log('🔍 Checking for existing TV show with TMDB ID:', parseInt(tvShowId))
+      let tvShow = await prisma.tVShow.findFirst({
+        where: { tmdbId: parseInt(tvShowId) }
+      })
+      
+      console.log('🔍 TV show query result:', tvShow ? `Found: ${tvShow.name} (DB ID: ${tvShow.id})` : 'Not found')
+
+      if (!tvShow) {
+        // Fetch TV show details from TMDB and create in database
+        console.log('🔍 TV show not found in DB, fetching from TMDB:', tvShowId)
+        let tmdbTvShow: any = null
+        try {
+          // Use the robust TMDB TV API with retry logic and proper error handling
+          tmdbTvShow = await tmdbTV.getDetails(parseInt(tvShowId), ['external_ids'])
+          
+          console.log('📝 Creating TV show with data:', {
+            tmdbId: tmdbTvShow.id,
+            name: tmdbTvShow.name,
+            imdbId: tmdbTvShow.external_ids?.imdb_id || 'none',
+            hasImdbId: !!tmdbTvShow.external_ids?.imdb_id
+          })
+          
+          // Double-check if TV show exists before creating
+          console.log('🔍 Double-checking if TV show exists before creation...')
+          const preCreateCheck = await prisma.tVShow.findFirst({
+            where: { tmdbId: tmdbTvShow.id }
+          })
+          
+          if (preCreateCheck) {
+            console.log('✅ Found TV show in pre-create check:', preCreateCheck.name, 'DB ID:', preCreateCheck.id)
+            tvShow = preCreateCheck
+          } else {
+            console.log('📝 Proceeding with TV show creation')
+            tvShow = await prisma.tVShow.create({
+              data: {
+                tmdbId: tmdbTvShow.id,
+                ...(tmdbTvShow.external_ids?.imdb_id && { imdbId: tmdbTvShow.external_ids.imdb_id }), // Only include imdbId if it exists
+                name: tmdbTvShow.name,
+              originalName: tmdbTvShow.original_name,
+              overview: tmdbTvShow.overview || '',
+              tagline: tmdbTvShow.tagline || '',
+              firstAirDate: tmdbTvShow.first_air_date ? new Date(tmdbTvShow.first_air_date) : null,
+              lastAirDate: tmdbTvShow.last_air_date ? new Date(tmdbTvShow.last_air_date) : null,
+              numberOfSeasons: tmdbTvShow.number_of_seasons || 0,
+              numberOfEpisodes: tmdbTvShow.number_of_episodes || 0,
+              status: mapTvStatus(tmdbTvShow.status || 'Planned'),
+              posterPath: tmdbTvShow.poster_path,
+              backdropPath: tmdbTvShow.backdrop_path,
+              genreIds: [], // TODO: Map TMDB genre IDs to Genre ObjectIds
+              languages: tmdbTvShow.spoken_languages?.map((l: any) => l.iso_639_1) || [],
+              countries: tmdbTvShow.origin_country || [],
+              averageRating: tmdbTvShow.vote_average || 0,
+              totalRatings: tmdbTvShow.vote_count || 0,
+              popularity: tmdbTvShow.popularity || 0
+            }
+          })
+          console.log('✅ Created new TV show:', tvShow.name, 'DB ID:', tvShow.id, 'TMDB ID:', tvShow.tmdbId)
+          }
+        } catch (createError: any) {
+          if (createError.code === 'P2002') {
+            // Unique constraint violation, try to find existing TV show
+            console.log('🔄 Unique constraint violation, looking for existing TV show...')
+            console.log('🔍 Searching for TV show with TMDB ID:', tmdbTvShow.id)
+            console.log('🔍 Searching for TV show with IMDB ID:', tmdbTvShow?.external_ids?.imdb_id || 'none')
+            
+            const existingTvShow = await prisma.tVShow.findFirst({
+              where: {
+                OR: [
+                  { tmdbId: tmdbTvShow.id },
+                  ...(tmdbTvShow?.external_ids?.imdb_id ? [{ imdbId: tmdbTvShow.external_ids.imdb_id }] : [])
+                ]
+              }
+            })
+            
+            console.log('🔍 Recovery query result:', existingTvShow ? `Found: ${existingTvShow.name} (DB ID: ${existingTvShow.id}, TMDB: ${existingTvShow.tmdbId}, IMDB: ${existingTvShow.imdbId})` : 'Not found')
+            
+            if (existingTvShow) {
+              tvShow = existingTvShow
+              console.log('✅ Using existing TV show:', tvShow.name, 'DB ID:', tvShow.id)
+            } else {
+              // If we still can't find it, the issue might be with imdbId null constraint
+              // Let's try to find any TV show that might have a null imdbId
+              console.log('🔍 Checking for TV shows with null/missing imdbId that might be causing conflict...')
+              const tvShowsWithNullImdb = await prisma.tVShow.findMany({
+                where: {
+                  OR: [
+                    { imdbId: null },
+                    { imdbId: { equals: null } }
+                  ]
+                },
+                take: 5 // Just get a few to see what's there
+              })
+              
+              console.log('🔍 Found', tvShowsWithNullImdb.length, 'TV shows with null imdbId')
+              tvShowsWithNullImdb.forEach(show => {
+                console.log(`  - ${show.name} (TMDB: ${show.tmdbId}, IMDB: ${show.imdbId})`)
+              })
+              
+              // Try to find one with our TMDB ID
+              const matchingShow = tvShowsWithNullImdb.find(show => show.tmdbId === tmdbTvShow.id)
+              if (matchingShow) {
+                tvShow = matchingShow
+                console.log('✅ Found matching TV show with null imdbId:', tvShow.name, 'DB ID:', tvShow.id)
+              } else {
+                // As a last resort, let's try creating with a unique imdbId to avoid conflicts
+                console.log('🔄 Trying to create with explicit null imdbId...')
+                try {
+                  tvShow = await prisma.tVShow.create({
+                    data: {
+                      tmdbId: tmdbTvShow.id,
+                      imdbId: null, // Explicit null
+                      name: tmdbTvShow.name,
+                      originalName: tmdbTvShow.original_name,
+                      overview: tmdbTvShow.overview || '',
+                      tagline: tmdbTvShow.tagline || '',
+                      firstAirDate: tmdbTvShow.first_air_date ? new Date(tmdbTvShow.first_air_date) : null,
+                      lastAirDate: tmdbTvShow.last_air_date ? new Date(tmdbTvShow.last_air_date) : null,
+                      numberOfSeasons: tmdbTvShow.number_of_seasons || 0,
+                      numberOfEpisodes: tmdbTvShow.number_of_episodes || 0,
+                      status: mapTvStatus(tmdbTvShow.status || 'Planned'),
+                      posterPath: tmdbTvShow.poster_path,
+                      backdropPath: tmdbTvShow.backdrop_path,
+                      genreIds: [],
+                      languages: tmdbTvShow.spoken_languages?.map((l: any) => l.iso_639_1) || [],
+                      countries: tmdbTvShow.origin_country || [],
+                      averageRating: tmdbTvShow.vote_average || 0,
+                      totalRatings: tmdbTvShow.vote_count || 0,
+                      popularity: tmdbTvShow.popularity || 0
+                    }
+                  })
+                  console.log('✅ Successfully created TV show with explicit null imdbId')
+                } catch (secondError) {
+                  console.error('❌ Still failed to create TV show:', secondError)
+                  console.error('❌ Original error:', createError)
+                  return NextResponse.json(
+                    { success: false, error: 'Failed to create TV show due to persistent data conflict' },
+                    { status: 500 }
+                  )
+                }
+              }
+            }
+          } else {
+            console.error('Failed to fetch TV show from TMDB:', createError)
+            return NextResponse.json(
+              { success: false, error: 'Failed to fetch TV show details' },
+              { status: 400 }
+            )
+          }
+        }
+      } else {
+        console.log('✅ Found existing TV show:', tvShow.name, 'DB ID:', tvShow.id, 'TMDB ID:', tvShow.tmdbId)
+      }
+      
+      dbTvShowId = tvShow.id  // Use database ID, not TMDB ID
     }
 
     // Get or create user's watchlist entry
@@ -309,32 +499,30 @@ export async function DELETE(request: NextRequest) {
 
     // Convert TMDB IDs to database IDs
     if (movieId) {
-      const movie = await prisma.movie.findUnique({
+      const movie = await prisma.movie.findFirst({
         where: { tmdbId: parseInt(movieId) }
       })
       if (movie) {
         dbMovieId = movie.id
         console.log('🗑️ DELETE: Found movie to remove - TMDB:', movieId, 'DB ID:', dbMovieId)
       } else {
-        console.log('🗑️ DELETE: Movie not found for TMDB ID:', movieId)
-        return NextResponse.json(
-          { success: false, error: 'Movie not found' },
-          { status: 404 }
-        )
+        console.log('🗑️ DELETE: Movie not found in database for TMDB ID:', movieId)
+        // Don't return error here - the user might have it in watchlist but the movie was deleted from DB
+        // We'll check the watchlist anyway and remove if it exists
       }
     }
 
     if (tvShowId) {
-      const tvShow = await prisma.tVShow.findUnique({
+      const tvShow = await prisma.tVShow.findFirst({
         where: { tmdbId: parseInt(tvShowId) }
       })
       if (tvShow) {
         dbTvShowId = tvShow.id
+        console.log('🗑️ DELETE: Found TV show to remove - TMDB:', tvShowId, 'DB ID:', dbTvShowId)
       } else {
-        return NextResponse.json(
-          { success: false, error: 'TV show not found' },
-          { status: 404 }
-        )
+        console.log('🗑️ DELETE: TV show not found in database for TMDB ID:', tvShowId)
+        // Don't return error here - the user might have it in watchlist but the show was deleted from DB
+        // We'll check the watchlist anyway and remove if it exists
       }
     }
 
@@ -354,7 +542,49 @@ export async function DELETE(request: NextRequest) {
     const movieExists = dbMovieId && watchlistEntry.movieIds.includes(dbMovieId)
     const tvShowExists = dbTvShowId && watchlistEntry.tvShowIds.includes(dbTvShowId)
 
-    if (!movieExists && !tvShowExists) {
+    // Special case: if movie wasn't found in database, try to remove by searching all entries
+    // This handles cases where a movie was deleted from DB but still exists in user's watchlist
+    let movieFoundInWatchlist = false
+    if (movieId && !dbMovieId && watchlistEntry.movieIds.length > 0) {
+      // Try to find any movie in database that matches watchlist entries and has the TMDB ID
+      const watchlistMovies = await prisma.movie.findMany({
+        where: { 
+          id: { in: watchlistEntry.movieIds },
+          tmdbId: parseInt(movieId)
+        }
+      })
+      
+      if (watchlistMovies.length > 0) {
+        dbMovieId = watchlistMovies[0].id
+        movieFoundInWatchlist = true
+        console.log('🗑️ DELETE: Found movie in watchlist by cross-reference - DB ID:', dbMovieId)
+      }
+    }
+
+    // Special case: if TV show wasn't found in database, try to remove by searching all entries
+    // This handles cases where a TV show was deleted from DB but still exists in user's watchlist
+    let tvShowFoundInWatchlist = false
+    if (tvShowId && !dbTvShowId && watchlistEntry.tvShowIds.length > 0) {
+      // Try to find any TV show in database that matches watchlist entries and has the TMDB ID
+      const watchlistTvShows = await prisma.tVShow.findMany({
+        where: { 
+          id: { in: watchlistEntry.tvShowIds },
+          tmdbId: parseInt(tvShowId)
+        }
+      })
+      
+      if (watchlistTvShows.length > 0) {
+        dbTvShowId = watchlistTvShows[0].id
+        tvShowFoundInWatchlist = true
+        console.log('🗑️ DELETE: Found TV show in watchlist by cross-reference - DB ID:', dbTvShowId)
+      }
+    }
+
+    const finalMovieExists = (dbMovieId && watchlistEntry.movieIds.includes(dbMovieId)) || movieFoundInWatchlist
+    const finalTvShowExists = (dbTvShowId && watchlistEntry.tvShowIds.includes(dbTvShowId)) || tvShowFoundInWatchlist
+
+    if (!finalMovieExists && !finalTvShowExists) {
+      console.log('🗑️ DELETE: Item not found in watchlist - finalMovieExists:', finalMovieExists, 'finalTvShowExists:', finalTvShowExists)
       return NextResponse.json(
         { success: false, error: 'Item not found in watchlist' },
         { status: 404 }
@@ -364,12 +594,12 @@ export async function DELETE(request: NextRequest) {
     // Remove from appropriate array
     const updateData: any = {}
     
-    if (dbMovieId && movieExists) {
+    if (dbMovieId && finalMovieExists) {
       updateData.movieIds = watchlistEntry.movieIds.filter(id => id !== dbMovieId)
       console.log('🗑️ DELETE: Removing movie', dbMovieId)
     }
     
-    if (dbTvShowId && tvShowExists) {
+    if (dbTvShowId && finalTvShowExists) {
       updateData.tvShowIds = watchlistEntry.tvShowIds.filter(id => id !== dbTvShowId)
       console.log('🗑️ DELETE: Removing TV show', dbTvShowId)
     }

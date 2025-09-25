@@ -161,13 +161,13 @@ export default function SearchPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
-      <div className="container mx-auto px-4 py-8">
+      <div className="container mx-auto px-4 py-6">
         {/* Header */}
-        <div className="text-center mb-8">
-          <h1 className="text-4xl md:text-6xl font-bold mb-4 bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent">
+        <div className="text-center mb-6">
+          <h1 className="text-4xl md:text-6xl font-bold mb-3 bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent">
             Search FlickMate
           </h1>
-          <p className="text-xl text-gray-300 mb-8">
+          <p className="text-xl text-gray-300 mb-6">
             Discover movies, TV shows, and people from our extensive database
           </p>
 
@@ -340,7 +340,7 @@ export default function SearchPage() {
 
             {/* Results Grid/List */}
             <div className={viewMode === 'grid' 
-              ? "grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" 
+              ? "grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4" 
               : "space-y-4"
             }>
               {results.map((item, index) => (
@@ -349,7 +349,7 @@ export default function SearchPage() {
                   href={item.media_type === 'person' ? `/people/${item.id}` : item.media_type === 'tv' ? `/tv/${item.id}` : `/movies/${item.id}`}
                   className="block"
                 >
-                  <Card className="bg-black/20 border-white/10 backdrop-blur-sm hover:bg-black/30 transition-all duration-300 overflow-hidden group cursor-pointer">
+                  <Card className="bg-black/20 border-white/10 backdrop-blur-sm hover:bg-black/30 transition-all duration-300 overflow-hidden group cursor-pointer p-0 py-0">
                     {viewMode === 'grid' ? (
                     /* Grid View */
                     <>
@@ -372,11 +372,11 @@ export default function SearchPage() {
                           </div>
                         )}
                       </div>
-                      <CardContent className="p-4">
-                        <h3 className="font-semibold text-white mb-1 truncate">
+                      <CardContent className="p-3">
+                        <h3 className="font-semibold text-white mb-1 truncate text-sm">
                           {item.title || item.name}
                         </h3>
-                        <div className="flex items-center justify-between mb-2">
+                        <div className="flex items-center justify-between mb-1">
                           <Badge variant="secondary" className="bg-purple-500/20 text-purple-300 capitalize">
                             {item.media_type}
                           </Badge>
@@ -402,8 +402,8 @@ export default function SearchPage() {
                     </>
                   ) : (
                     /* List View */
-                    <CardContent className="p-4">
-                      <div className="flex gap-4">
+                    <CardContent className="p-3">
+                      <div className="flex gap-3">
                         <div className="w-20 h-28 flex-shrink-0 relative overflow-hidden rounded">
                           {(item.poster_path || item.profile_path) ? (
                             <img

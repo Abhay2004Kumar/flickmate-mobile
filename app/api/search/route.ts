@@ -131,14 +131,14 @@ export async function GET(request: NextRequest) {
             title: item.title,
             originalTitle: item.original_title,
             overview: item.overview,
-            releaseDate: item.release_date,
-            posterPath: item.poster_path,
-            backdropPath: item.backdrop_path,
+            release_date: item.release_date,
+            poster_path: item.poster_path,
+            backdrop_path: item.backdrop_path,
             posterUrl: getImageUrl(item.poster_path, 'poster', 'medium'),
             backdropUrl: getImageUrl(item.backdrop_path, 'backdrop', 'medium'),
-            averageRating: item.vote_average || 0,
-            totalRatings: item.vote_count || 0,
-            genreIds: item.genre_ids || []
+            vote_average: item.vote_average || 0,
+            vote_count: item.vote_count || 0,
+            genre_ids: item.genre_ids || []
           }
         
         case 'tv':
@@ -147,31 +147,31 @@ export async function GET(request: NextRequest) {
             name: item.name,
             originalName: item.original_name,
             overview: item.overview,
-            firstAirDate: item.first_air_date,
-            posterPath: item.poster_path,
-            backdropPath: item.backdrop_path,
+            first_air_date: item.first_air_date,
+            poster_path: item.poster_path,
+            backdrop_path: item.backdrop_path,
             posterUrl: getImageUrl(item.poster_path, 'poster', 'medium'),
             backdropUrl: getImageUrl(item.backdrop_path, 'backdrop', 'medium'),
-            averageRating: item.vote_average || 0,
-            totalRatings: item.vote_count || 0,
-            genreIds: item.genre_ids || [],
-            originCountry: item.origin_country || []
+            vote_average: item.vote_average || 0,
+            vote_count: item.vote_count || 0,
+            genre_ids: item.genre_ids || [],
+            origin_country: item.origin_country || []
           }
         
         case 'person':
           return {
             ...baseItem,
             name: item.name,
-            profilePath: item.profile_path,
+            profile_path: item.profile_path,
             profileUrl: getImageUrl(item.profile_path, 'profile', 'medium'),
-            knownForDepartment: item.known_for_department,
-            knownFor: item.known_for?.slice(0, 3)?.map((knownItem: any) => ({
-              tmdbId: knownItem.id,
-              mediaType: knownItem.media_type,
+            known_for_department: item.known_for_department,
+            known_for: item.known_for?.slice(0, 3)?.map((knownItem: any) => ({
+              id: knownItem.id,
+              media_type: knownItem.media_type,
               title: knownItem.title || knownItem.name,
-              posterPath: knownItem.poster_path,
+              poster_path: knownItem.poster_path,
               posterUrl: getImageUrl(knownItem.poster_path, 'poster', 'small'),
-              releaseDate: knownItem.release_date || knownItem.first_air_date
+              release_date: knownItem.release_date || knownItem.first_air_date
             })) || []
           }
         

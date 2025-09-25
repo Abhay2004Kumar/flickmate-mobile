@@ -8,7 +8,6 @@ import { Icons } from '@/components/ui/icons'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Github } from 'lucide-react'
 
 export default function SignUpPage() {
   const router = useRouter()
@@ -66,19 +65,6 @@ export default function SignUpPage() {
                 <Icons.google className="mr-2 h-5 w-5" />
               )}
               Continue with Google
-            </Button>
-            <Button
-              variant="outline"
-              onClick={() => handleSocialSignIn('github')}
-              disabled={isLoading}
-              className="w-full h-12"
-            >
-              {isLoading ? (
-                <Icons.spinner className="mr-2 h-4 w-4 animate-spin" />
-              ) : (
-                <Github className="mr-2 h-5 w-5" />
-              )}
-              Continue with GitHub
             </Button>
           </div>
 

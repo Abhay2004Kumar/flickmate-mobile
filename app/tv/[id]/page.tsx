@@ -21,7 +21,6 @@ import {
   Share2,
   Play,
   ArrowLeft,
-  Clock,
   Globe,
   Film,
   Award,
@@ -123,12 +122,22 @@ export default function TVShowDetailPage() {
   const [isFavorite, setIsFavorite] = useState(false)
   const [selectedSeason, setSelectedSeason] = useState<number>(1)
   const [showTrailerModal, setShowTrailerModal] = useState(false)
+  const [notification, setNotification] = useState<{message: string, type: 'success' | 'error'} | null>(null)
 
   useEffect(() => {
     if (params?.id) {
       fetchTVShowDetails(params.id as string)
     }
   }, [params?.id])
+
+  useEffect(() => {
+    if (notification) {
+      const timer = setTimeout(() => {
+        setNotification(null)
+      }, 3000)
+      return () => clearTimeout(timer)
+    }
+  }, [notification])
 
   const fetchTVShowDetails = async (tvId: string) => {
     setLoading(true)
@@ -158,13 +167,27 @@ export default function TVShowDetailPage() {
   }
 
   const checkWatchlistStatus = async (tvId: string) => {
+    if (!tvShow || !session) return
+    
     try {
       const response = await fetch('/api/watchlist')
       const data = await response.json()
       
       if (data.success) {
-        const isInWatchlist = data.data.some((item: any) => item.id === parseInt(tvId) && item.media_type === 'tv')
-        setIsInWatchlist(isInWatchlist)
+        console.log('=== WATCHLIST STATUS DEBUG ===')
+        console.log('TV Show ID:', tvId, 'Type:', typeof tvId)
+        console.log('Watchlist data count:', data.data.length)
+        
+        const isInList = data.data.some((item: any) => {
+          const idMatch = Number(item.id) === Number(tvId)
+          const mediaTypeMatch = item.media_type === 'tv'
+          console.log(`Checking watchlist item ${item.id}: idMatch=${idMatch}, mediaTypeMatch=${mediaTypeMatch}`)
+          return idMatch && mediaTypeMatch
+        })
+        
+        console.log('Watchlist result - Found:', isInList)
+        console.log('=== END WATCHLIST DEBUG ===')
+        setIsInWatchlist(isInList)
       }
     } catch (error) {
       console.error('Failed to check watchlist status:', error)
@@ -172,16 +195,30 @@ export default function TVShowDetailPage() {
   }
 
   const checkFavoriteStatus = async (tvId: string) => {
+    if (!tvShow || !session) return
+    
     try {
       const response = await fetch('/api/favorites')
       const data = await response.json()
       
       if (data.success) {
-        const isInFavorites = data.data.some((item: any) => item.id === parseInt(tvId) && item.media_type === 'tv')
-        setIsFavorite(isInFavorites)
+        console.log('=== FAVORITES STATUS DEBUG ===')
+        console.log('TV Show ID:', tvId, 'Type:', typeof tvId)
+        console.log('Favorites data count:', data.data.length)
+        
+        const isInList = data.data.some((item: any) => {
+          const idMatch = Number(item.id) === Number(tvId)
+          const mediaTypeMatch = item.media_type === 'tv'
+          console.log(`Checking favorites item ${item.id}: idMatch=${idMatch}, mediaTypeMatch=${mediaTypeMatch}`)
+          return idMatch && mediaTypeMatch
+        })
+        
+        console.log('Favorites result - Found:', isInList)
+        console.log('=== END FAVORITES DEBUG ===')
+        setIsFavorite(isInList)
       }
     } catch (error) {
-      console.error('Failed to check favorite status:', error)
+      console.error('Failed to check favorites status:', error)
     }
   }
 
@@ -189,11 +226,7 @@ export default function TVShowDetailPage() {
     return path ? `https://image.tmdb.org/t/p/${size}${path}` : null
   }
 
-  const formatRuntime = (minutes: number[]) => {
-    if (!minutes || minutes.length === 0) return 'N/A'
-    const avgMinutes = minutes.reduce((a, b) => a + b, 0) / minutes.length
-    return `~${Math.round(avgMinutes)}m`
-  }
+
 
   const formatDate = (dateString: string) => {
     if (!dateString) return 'TBA'
@@ -214,53 +247,58 @@ export default function TVShowDetailPage() {
       router.push('/auth/signin')
       return
     }
-    
+
+    if (!tvShow) return
+
     try {
       if (isInWatchlist) {
-        const response = await fetch(`/api/watchlist?tvShowId=${tvShow?.id}`, {
-          method: 'DELETE'
+        // Remove from watchlist
+        const response = await fetch(`/api/watchlist?tvShowId=${tvShow.id}`, {
+          method: 'DELETE',
         })
-        if (response.ok) {
+        
+        const data = await response.json()
+        
+        if (response.ok && data.success) {
           setIsInWatchlist(false)
+          setNotification({message: 'Removed from watchlist', type: 'success'})
+          checkWatchlistStatus(tvShow.id.toString())
+        } else {
+          console.error('Failed to remove from watchlist:', data.error)
+          setNotification({message: data.error || 'Failed to remove from watchlist', type: 'error'})
         }
       } else {
-        // First, ensure TV show exists in database
-        const tvShowResponse = await fetch('/api/tv', {
+        // Add to watchlist
+        const response = await fetch('/api/watchlist', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+          },
           body: JSON.stringify({
-            tmdbId: tvShow?.id.toString(),
-            name: tvShow?.name,
-            overview: tvShow?.overview,
-            posterPath: tvShow?.poster_path,
-            backdropPath: tvShow?.backdrop_path,
-            firstAirDate: tvShow?.first_air_date,
-            voteAverage: tvShow?.vote_average,
-            genreIds: tvShow?.genres?.map(g => g.id) || []
+            tvShowId: tvShow.id,
+            mediaType: 'tv'
           })
         })
-
-        if (tvShowResponse.ok) {
-          const tvShowData = await tvShowResponse.json()
-          const dbTvShowId = tvShowData.data.id
-
-          // Add to watchlist
-          const watchlistResponse = await fetch('/api/watchlist', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              tvShowId: dbTvShowId,
-              mediaType: 'tv'
-            })
-          })
-
-          if (watchlistResponse.ok) {
-            setIsInWatchlist(true)
-          }
+        
+        const data = await response.json()
+        
+        if (response.ok && data.success) {
+          setIsInWatchlist(true)
+          setNotification({message: 'Added to watchlist', type: 'success'})
+          checkWatchlistStatus(tvShow.id.toString())
+        } else if (response.status === 409 || data.alreadyExists) {
+          // Handle "already in watchlist" case
+          setIsInWatchlist(true)
+          setNotification({message: 'Already in watchlist', type: 'success'})
+          checkWatchlistStatus(tvShow.id.toString())
+        } else {
+          console.error('Failed to add to watchlist:', data.error)
+          setNotification({message: data.error || 'Failed to add to watchlist', type: 'error'})
         }
       }
     } catch (error) {
-      console.error('Failed to update watchlist:', error)
+      console.error('Watchlist toggle error:', error)
+      setNotification({message: 'Network error. Please try again.', type: 'error'})
     }
   }
 
@@ -269,53 +307,58 @@ export default function TVShowDetailPage() {
       router.push('/auth/signin')
       return
     }
-    
+
+    if (!tvShow) return
+
     try {
       if (isFavorite) {
-        const response = await fetch(`/api/favorites?tvShowId=${tvShow?.id}`, {
-          method: 'DELETE'
+        // Remove from favorites
+        const response = await fetch(`/api/favorites?tvShowId=${tvShow.id}`, {
+          method: 'DELETE',
         })
-        if (response.ok) {
+        
+        const data = await response.json()
+        
+        if (response.ok && data.success) {
           setIsFavorite(false)
+          setNotification({message: 'Removed from favorites', type: 'success'})
+          checkFavoriteStatus(tvShow.id.toString())
+        } else {
+          console.error('Failed to remove from favorites:', data.error)
+          setNotification({message: data.error || 'Failed to remove from favorites', type: 'error'})
         }
       } else {
-        // First, ensure TV show exists in database
-        const tvShowResponse = await fetch('/api/tv', {
+        // Add to favorites
+        const response = await fetch('/api/favorites', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+          },
           body: JSON.stringify({
-            tmdbId: tvShow?.id.toString(),
-            name: tvShow?.name,
-            overview: tvShow?.overview,
-            posterPath: tvShow?.poster_path,
-            backdropPath: tvShow?.backdrop_path,
-            firstAirDate: tvShow?.first_air_date,
-            voteAverage: tvShow?.vote_average,
-            genreIds: tvShow?.genres?.map(g => g.id) || []
+            tvShowId: tvShow.id,
+            mediaType: 'tv'
           })
         })
-
-        if (tvShowResponse.ok) {
-          const tvShowData = await tvShowResponse.json()
-          const dbTvShowId = tvShowData.data.id
-
-          // Add to favorites
-          const favoritesResponse = await fetch('/api/favorites', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              tvShowId: dbTvShowId,
-              mediaType: 'tv'
-            })
-          })
-
-          if (favoritesResponse.ok) {
-            setIsFavorite(true)
-          }
+        
+        const data = await response.json()
+        
+        if (response.ok && data.success) {
+          setIsFavorite(true)
+          setNotification({message: 'Added to favorites', type: 'success'})
+          checkFavoriteStatus(tvShow.id.toString())
+        } else if (response.status === 409 || data.alreadyExists) {
+          // Handle "already in favorites" case
+          setIsFavorite(true)
+          setNotification({message: 'Already in favorites', type: 'success'})
+          checkFavoriteStatus(tvShow.id.toString())
+        } else {
+          console.error('Failed to add to favorites:', data.error)
+          setNotification({message: data.error || 'Failed to add to favorites', type: 'error'})
         }
       }
     } catch (error) {
-      console.error('Failed to update favorites:', error)
+      console.error('Favorites toggle error:', error)
+      setNotification({message: 'Network error. Please try again.', type: 'error'})
     }
   }
 
@@ -415,6 +458,17 @@ export default function TVShowDetailPage() {
 
   return (
     <div className="min-h-screen bg-black text-white">
+      {/* Notification */}
+      {notification && (
+        <div className={`fixed top-6 right-6 z-50 p-4 rounded-lg shadow-lg ${
+          notification.type === 'success' 
+            ? 'bg-green-600 text-white' 
+            : 'bg-red-600 text-white'
+        }`}>
+          {notification.message}
+        </div>
+      )}
+
       {/* Hero Section */}
       <div className="relative min-h-screen">
         {/* Backdrop Image */}
@@ -537,11 +591,6 @@ export default function TVShowDetailPage() {
                       <span>
                         {tvShow.number_of_seasons} Season{tvShow.number_of_seasons > 1 ? 's' : ''}, {tvShow.number_of_episodes} Episodes
                       </span>
-                    </div>
-                    
-                    <div className="flex items-center gap-2">
-                      <Clock className="w-4 h-4" />
-                      <span>{formatRuntime(tvShow.episode_run_time)} per episode</span>
                     </div>
 
                     <Badge className="bg-green-600/20 text-green-400 border-green-600/50">
