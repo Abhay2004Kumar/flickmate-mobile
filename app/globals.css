@@ -241,6 +241,25 @@
   }
 }
 
+/* Mobile text clamping utilities */
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Mobile optimized aspect ratios */
+.aspect-card-mobile {
+  aspect-ratio: 2/3;
+}
+
+@media (max-width: 640px) {
+  .aspect-card-mobile {
+    aspect-ratio: 3/4;
+  }
+}
+
 /* Professional dropdown animations */
 @keyframes dropdown-slide-in {
   from {

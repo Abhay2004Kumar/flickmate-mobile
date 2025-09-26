@@ -234,99 +234,99 @@ function SearchPageContent() {
         {showFilters && (
           <Card className="bg-black/20 border-white/20 backdrop-blur-sm mb-6 sm:mb-8">
             <CardContent className="p-4 sm:p-6">
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+              <div className="space-y-4 sm:space-y-6">
                 {/* Content Type */}
                 <div>
                   <label className="text-white font-medium mb-2 block text-sm sm:text-base">Content Type</label>
                   <Tabs value={selectedType} onValueChange={(value) => setSelectedType(value as 'all' | 'movie' | 'tv' | 'person')}>
                     <TabsList className="grid w-full grid-cols-4 bg-black/40 h-auto">
-                      <TabsTrigger value="all" className="text-xs sm:text-sm py-2">All</TabsTrigger>
-                      <TabsTrigger value="movie" className="text-xs sm:text-sm py-2">Movies</TabsTrigger>
-                      <TabsTrigger value="tv" className="text-xs sm:text-sm py-2">TV</TabsTrigger>
-                      <TabsTrigger value="person" className="text-xs sm:text-sm py-2">People</TabsTrigger>
+                      <TabsTrigger value="all" className="text-xs sm:text-sm py-2 px-1 sm:px-3 btn-touch">All</TabsTrigger>
+                      <TabsTrigger value="movie" className="text-xs sm:text-sm py-2 px-1 sm:px-3 btn-touch">Movies</TabsTrigger>
+                      <TabsTrigger value="tv" className="text-xs sm:text-sm py-2 px-1 sm:px-3 btn-touch">TV</TabsTrigger>
+                      <TabsTrigger value="person" className="text-xs sm:text-sm py-2 px-1 sm:px-3 btn-touch">People</TabsTrigger>
                     </TabsList>
                   </Tabs>
                 </div>
 
-                {/* Genre */}
+                {/* Secondary Filters Row */}
                 {selectedType !== 'person' && (
-                  <div>
-                    <label className="text-white font-medium mb-2 block text-sm sm:text-base">Genre</label>
-                    <Select value={selectedGenre} onValueChange={setSelectedGenre}>
-                      <SelectTrigger className="bg-black/20 border-white/20 text-white hover:bg-black/30 transition-colors btn-touch w-full">
-                        <SelectValue placeholder="All Genres" />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+                    {/* Genre */}
+                    <div>
+                      <label className="text-white font-medium mb-2 block text-sm sm:text-base">Genre</label>
+                      <Select value={selectedGenre} onValueChange={setSelectedGenre}>
+                        <SelectTrigger className="bg-black/20 border-white/20 text-white hover:bg-black/30 transition-colors btn-touch w-full">
+                          <SelectValue placeholder="All Genres" />
+                        </SelectTrigger>
+                        <SelectContent className="dropdown-mobile bg-gradient-to-br from-slate-900/95 via-purple-900/90 to-slate-900/95 backdrop-blur-xl border-purple-500/20 shadow-2xl shadow-purple-500/10">
+                          <SelectItem value="" className="text-white hover:bg-gradient-to-r hover:from-purple-600/20 hover:to-pink-600/20 focus:bg-gradient-to-r focus:from-purple-600/20 focus:to-pink-600/20 border-l-2 border-transparent hover:border-purple-400">All Genres</SelectItem>
+                          {genres.map((genre) => (
+                            <SelectItem key={genre.id} value={genre.id.toString()} className="text-white hover:bg-gradient-to-r hover:from-purple-600/20 hover:to-pink-600/20 focus:bg-gradient-to-r focus:from-purple-600/20 focus:to-pink-600/20 border-l-2 border-transparent hover:border-purple-400">
+                              {genre.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    {/* Year Range */}
+                    <div>
+                      <label className="text-white font-medium mb-2 block text-sm sm:text-base">
+                        Year Range: {yearRange[0]} - {yearRange[1]}
+                      </label>
+                      <Slider
+                        value={yearRange}
+                        onValueChange={setYearRange}
+                        min={1900}
+                        max={new Date().getFullYear()}
+                        step={1}
+                        className="mt-2"
+                      />
+                    </div>
+
+                    {/* Rating Range */}
+                    <div>
+                      <label className="text-white font-medium mb-2 block text-sm sm:text-base">
+                        Rating: {ratingRange[0]} - {ratingRange[1]}
+                      </label>
+                      <Slider
+                        value={ratingRange}
+                        onValueChange={setRatingRange}
+                        min={0}
+                        max={10}
+                        step={0.1}
+                        className="mt-2"
+                      />
+                    </div>
+                  </div>
+                )}
+
+                <Separator className="my-4 bg-white/20" />
+
+                {/* Sort and Reset Controls */}
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
+                  {/* Sort By */}
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+                    <label className="text-white font-medium text-sm sm:text-base">Sort by:</label>
+                    <Select value={sortBy} onValueChange={setSortBy}>
+                      <SelectTrigger className="w-full sm:w-40 bg-black/20 border-white/20 text-white btn-touch">
+                        <SelectValue />
                       </SelectTrigger>
-                      <SelectContent className="bg-gradient-to-br from-slate-900/95 via-purple-900/90 to-slate-900/95 backdrop-blur-xl border-purple-500/20 shadow-2xl shadow-purple-500/10">
-                        <SelectItem value="" className="text-white hover:bg-gradient-to-r hover:from-purple-600/20 hover:to-pink-600/20 focus:bg-gradient-to-r focus:from-purple-600/20 focus:to-pink-600/20 border-l-2 border-transparent hover:border-purple-400">All Genres</SelectItem>
-                        {genres.map((genre) => (
-                          <SelectItem key={genre.id} value={genre.id.toString()} className="text-white hover:bg-gradient-to-r hover:from-purple-600/20 hover:to-pink-600/20 focus:bg-gradient-to-r focus:from-purple-600/20 focus:to-pink-600/20 border-l-2 border-transparent hover:border-purple-400">
-                            {genre.name}
+                      <SelectContent className="dropdown-mobile">
+                        {sortOptions.map((option) => (
+                          <SelectItem key={option.value} value={option.value}>
+                            {option.label}
                           </SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
                   </div>
-                )}
 
-                {/* Year Range */}
-                {selectedType !== 'person' && (
-                  <div>
-                    <label className="text-white font-medium mb-2 block">
-                      Year Range: {yearRange[0]} - {yearRange[1]}
-                    </label>
-                    <Slider
-                      value={yearRange}
-                      onValueChange={setYearRange}
-                      min={1900}
-                      max={new Date().getFullYear()}
-                      step={1}
-                      className="mt-2"
-                    />
-                  </div>
-                )}
-
-                {/* Rating Range */}
-                {selectedType !== 'person' && (
-                  <div>
-                    <label className="text-white font-medium mb-2 block">
-                      Rating: {ratingRange[0]} - {ratingRange[1]}
-                    </label>
-                    <Slider
-                      value={ratingRange}
-                      onValueChange={setRatingRange}
-                      min={0}
-                      max={10}
-                      step={0.1}
-                      className="mt-2"
-                    />
-                  </div>
-                )}
-              </div>
-
-              <Separator className="my-4 bg-white/20" />
-
-              <div className="flex items-center justify-between">
-                {/* Sort By */}
-                <div className="flex items-center gap-4">
-                  <label className="text-white font-medium">Sort by:</label>
-                  <Select value={sortBy} onValueChange={setSortBy}>
-                    <SelectTrigger className="w-40 bg-black/20 border-white/20 text-white">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {sortOptions.map((option) => (
-                        <SelectItem key={option.value} value={option.value}>
-                          {option.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  {/* Reset Filters */}
+                  <Button variant="outline" onClick={resetFilters} className="border-white/20 text-white hover:bg-white/10 btn-touch w-full sm:w-auto">
+                    Reset Filters
+                  </Button>
                 </div>
-
-                {/* Reset Filters */}
-                <Button variant="outline" onClick={resetFilters} className="border-white/20 text-white hover:bg-white/10">
-                  Reset Filters
-                </Button>
               </div>
             </CardContent>
           </Card>
@@ -334,17 +334,22 @@ function SearchPageContent() {
 
         {/* Results */}
         {searchQuery && (
-          <div className="mb-6">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-2xl font-bold text-white">
-                {loading && currentPage === 1 ? 'Searching...' : `${totalResults.toLocaleString()} results for "${searchQuery}"`}
+          <div className="mb-4 sm:mb-6">
+            <div className="flex items-center justify-between mb-3 sm:mb-4">
+              <h2 className="text-lg sm:text-2xl font-bold text-white leading-tight">
+                {loading && currentPage === 1 ? 'Searching...' : (
+                  <>
+                    <span className="block sm:inline">{totalResults.toLocaleString()} results</span>
+                    <span className="block sm:inline text-sm sm:text-2xl text-gray-300 sm:text-white"> for &ldquo;{searchQuery}&rdquo;</span>
+                  </>
+                )}
               </h2>
             </div>
 
             {/* Results Grid/List */}
             <div className={viewMode === 'grid' 
-              ? "grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4" 
-              : "space-y-4"
+              ? "grid-mobile-1 gap-4" 
+              : "space-y-3 sm:space-y-4"
             }>
               {results.map((item, index) => (
                 <Link 
@@ -363,37 +368,37 @@ function SearchPageContent() {
                             alt={item.title || item.name || 'Unknown'}
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                             fill
-                            sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw"
+                            sizes="(max-width: 640px) 50vw, (max-width: 768px) 33vw, (max-width: 1024px) 25vw, 20vw"
                           />
                         ) : (
                           <div className="w-full h-full bg-gradient-to-br from-purple-500/20 to-pink-500/20 flex items-center justify-center">
                             {item.media_type === 'person' ? (
-                              <Users className="w-16 h-16 text-white/50" />
+                              <Users className="w-12 h-12 sm:w-16 sm:h-16 text-white/50" />
                             ) : item.media_type === 'tv' ? (
-                              <Tv className="w-16 h-16 text-white/50" />
+                              <Tv className="w-12 h-12 sm:w-16 sm:h-16 text-white/50" />
                             ) : (
-                              <Film className="w-16 h-16 text-white/50" />
+                              <Film className="w-12 h-12 sm:w-16 sm:h-16 text-white/50" />
                             )}
                           </div>
                         )}
                       </div>
-                      <CardContent className="p-3">
-                        <h3 className="font-semibold text-white mb-1 truncate text-sm">
+                      <CardContent className="p-2 sm:p-3">
+                        <h3 className="font-semibold text-white mb-1 truncate text-xs sm:text-sm leading-tight">
                           {item.title || item.name}
                         </h3>
-                        <div className="flex items-center justify-between mb-1">
-                          <Badge variant="secondary" className="bg-purple-500/20 text-purple-300 capitalize">
+                        <div className="flex items-center justify-between mb-1 gap-1">
+                          <Badge variant="secondary" className="bg-purple-500/20 text-purple-300 capitalize text-xs px-1.5 py-0.5">
                             {item.media_type}
                           </Badge>
                           {item.vote_average && item.media_type !== 'person' && (
                             <div className="flex items-center text-yellow-400">
-                              <Star className="w-4 h-4 fill-current mr-1" />
-                              <span className="text-sm">{item.vote_average.toFixed(1)}</span>
+                              <Star className="w-3 h-3 sm:w-4 sm:h-4 fill-current mr-1" />
+                              <span className="text-xs sm:text-sm">{item.vote_average.toFixed(1)}</span>
                             </div>
                           )}
                         </div>
                         {item.media_type !== 'person' && (
-                          <p className="text-sm text-gray-400">
+                          <p className="text-xs sm:text-sm text-gray-400 truncate">
                             {item.release_date || item.first_air_date 
                               ? new Date(item.release_date || item.first_air_date || '').getFullYear()
                               : 'TBA'
@@ -401,15 +406,15 @@ function SearchPageContent() {
                           </p>
                         )}
                         {item.media_type === 'person' && item.known_for_department && (
-                          <p className="text-sm text-gray-400">{item.known_for_department}</p>
+                          <p className="text-xs sm:text-sm text-gray-400 truncate">{item.known_for_department}</p>
                         )}
                       </CardContent>
                     </>
                   ) : (
                     /* List View */
-                    <CardContent className="p-3">
-                      <div className="flex gap-3">
-                        <div className="w-20 h-28 flex-shrink-0 relative overflow-hidden rounded">
+                    <CardContent className="p-3 sm:p-4">
+                      <div className="flex gap-3 sm:gap-4">
+                        <div className="w-16 h-24 sm:w-20 sm:h-28 flex-shrink-0 relative overflow-hidden rounded">
                           {(item.poster_path || item.profile_path) ? (
                             <Image
                               src={getImageUrl(item.poster_path || item.profile_path) || '/placeholder-poster.jpg'}
@@ -421,34 +426,34 @@ function SearchPageContent() {
                           ) : (
                             <div className="w-full h-full bg-gradient-to-br from-purple-500/20 to-pink-500/20 flex items-center justify-center">
                               {item.media_type === 'person' ? (
-                                <Users className="w-8 h-8 text-white/50" />
+                                <Users className="w-6 h-6 sm:w-8 sm:h-8 text-white/50" />
                               ) : item.media_type === 'tv' ? (
-                                <Tv className="w-8 h-8 text-white/50" />
+                                <Tv className="w-6 h-6 sm:w-8 sm:h-8 text-white/50" />
                               ) : (
-                                <Film className="w-8 h-8 text-white/50" />
+                                <Film className="w-6 h-6 sm:w-8 sm:h-8 text-white/50" />
                               )}
                             </div>
                           )}
                         </div>
                         <div className="flex-1 min-w-0">
-                          <div className="flex items-start justify-between mb-2">
-                            <h3 className="font-semibold text-white text-lg truncate">
+                          <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between mb-2 gap-1 sm:gap-4">
+                            <h3 className="font-semibold text-white text-sm sm:text-lg leading-tight line-clamp-2 sm:line-clamp-1 sm:truncate">
                               {item.title || item.name}
                             </h3>
-                            <div className="flex items-center gap-2 flex-shrink-0 ml-4">
-                              <Badge variant="secondary" className="bg-purple-500/20 text-purple-300 capitalize">
+                            <div className="flex items-center gap-2 flex-shrink-0">
+                              <Badge variant="secondary" className="bg-purple-500/20 text-purple-300 capitalize text-xs px-1.5 py-0.5 sm:text-sm sm:px-2 sm:py-1">
                                 {item.media_type}
                               </Badge>
                               {item.vote_average && item.media_type !== 'person' && (
                                 <div className="flex items-center text-yellow-400">
-                                  <Star className="w-4 h-4 fill-current mr-1" />
-                                  <span className="text-sm">{item.vote_average.toFixed(1)}</span>
+                                  <Star className="w-3 h-3 sm:w-4 sm:h-4 fill-current mr-1" />
+                                  <span className="text-xs sm:text-sm">{item.vote_average.toFixed(1)}</span>
                                 </div>
                               )}
                             </div>
                           </div>
                           {item.media_type !== 'person' && (
-                            <p className="text-sm text-gray-400 mb-2">
+                            <p className="text-xs sm:text-sm text-gray-400 mb-1 sm:mb-2">
                               {item.release_date || item.first_air_date 
                                 ? new Date(item.release_date || item.first_air_date || '').getFullYear()
                                 : 'TBA'
@@ -456,10 +461,10 @@ function SearchPageContent() {
                             </p>
                           )}
                           {item.media_type === 'person' && item.known_for_department && (
-                            <p className="text-sm text-gray-400 mb-2">{item.known_for_department}</p>
+                            <p className="text-xs sm:text-sm text-gray-400 mb-1 sm:mb-2">{item.known_for_department}</p>
                           )}
                           {item.overview && (
-                            <p className="text-sm text-gray-300 line-clamp-2">{item.overview}</p>
+                            <p className="text-xs sm:text-sm text-gray-300 line-clamp-2 sm:line-clamp-2 leading-relaxed">{item.overview}</p>
                           )}
                         </div>
                       </div>
@@ -472,27 +477,30 @@ function SearchPageContent() {
 
             {/* Load More */}
             {results.length > 0 && currentPage < totalPages && (
-              <div className="text-center mt-8">
+              <div className="text-center mt-6 sm:mt-8">
                 <Button
                   onClick={loadMore}
                   disabled={loading}
-                  className="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600"
+                  className="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 btn-touch w-full sm:w-auto px-8 py-3"
                 >
                   {loading ? 'Loading...' : 'Load More Results'}
                 </Button>
+                <p className="text-gray-400 text-sm mt-2 sm:mt-3">
+                  Showing {results.length} of {totalResults.toLocaleString()} results
+                </p>
               </div>
             )}
 
             {/* No Results */}
             {!loading && results.length === 0 && searchQuery && (
-              <div className="text-center py-12">
+              <div className="text-center py-8 sm:py-12 px-4">
                 <div className="max-w-md mx-auto">
-                  <Search className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-                  <h3 className="text-xl font-semibold text-white mb-2">No results found</h3>
-                  <p className="text-gray-400 mb-6">
+                  <Search className="w-12 h-12 sm:w-16 sm:h-16 text-gray-400 mx-auto mb-3 sm:mb-4" />
+                  <h3 className="text-lg sm:text-xl font-semibold text-white mb-2">No results found</h3>
+                  <p className="text-sm sm:text-base text-gray-400 mb-4 sm:mb-6 leading-relaxed">
                     Try adjusting your search terms or filters to find what you&apos;re looking for.
                   </p>
-                  <Button onClick={resetFilters} variant="outline" className="border-white/20 text-white hover:bg-white/10">
+                  <Button onClick={resetFilters} variant="outline" className="border-white/20 text-white hover:bg-white/10 btn-touch w-full sm:w-auto">
                     Clear All Filters
                   </Button>
                 </div>
@@ -503,10 +511,10 @@ function SearchPageContent() {
 
         {/* Initial State */}
         {!searchQuery && (
-          <div className="text-center py-16">
-            <Search className="w-24 h-24 text-gray-400 mx-auto mb-6" />
-            <h3 className="text-2xl font-semibold text-white mb-4">Start your search</h3>
-            <p className="text-gray-400 max-w-2xl mx-auto">
+          <div className="text-center py-12 sm:py-16 px-4">
+            <Search className="w-16 h-16 sm:w-24 sm:h-24 text-gray-400 mx-auto mb-4 sm:mb-6" />
+            <h3 className="text-xl sm:text-2xl font-semibold text-white mb-3 sm:mb-4">Start your search</h3>
+            <p className="text-sm sm:text-base text-gray-400 max-w-2xl mx-auto leading-relaxed">
               Enter a movie title, TV show, actor name, or any keyword above to discover amazing content from our extensive database.
             </p>
           </div>
