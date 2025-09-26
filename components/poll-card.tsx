@@ -32,7 +32,7 @@ import { toast } from 'sonner'
 
 interface Poll {
   id: string
-  title: string
+  question: string
   description?: string
   userId: string
   movieId?: string
@@ -46,14 +46,7 @@ interface Poll {
     username?: string
     image?: string
   }
-  options: Array<{
-    id: string
-    text: string
-    pollId: string
-    _count?: {
-      votes: number
-    }
-  }>
+  options: string[]
   votes?: Array<{
     optionIndex: number
     userId: string
@@ -262,7 +255,7 @@ export function PollCard({ poll, onVote, onDelete }: PollCardProps) {
 
         {/* Question */}
         <h3 className="text-lg font-semibold text-white mb-4">
-          {poll.title}
+          {poll.question}
         </h3>
 
         {/* Options */}
@@ -290,7 +283,7 @@ export function PollCard({ poll, onVote, onDelete }: PollCardProps) {
                           htmlFor={`option-${index}`} 
                           className={`text-white flex-1 ${canVote ? 'cursor-pointer' : ''}`}
                         >
-                          {option.text}
+                          {option}
                         </Label>
                         {hasVoted && selectedOptions.includes(index) && (
                           <Check className="w-4 h-4 text-blue-400" />
@@ -339,7 +332,7 @@ export function PollCard({ poll, onVote, onDelete }: PollCardProps) {
                           htmlFor={`option-${index}`} 
                           className={`text-white flex-1 ${canVote ? 'cursor-pointer' : ''}`}
                         >
-                          {option.text}
+                          {option}
                         </Label>
                         {hasVoted && selectedOptions.includes(index) && (
                           <Check className="w-4 h-4 text-blue-400" />

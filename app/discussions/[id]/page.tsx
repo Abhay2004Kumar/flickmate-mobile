@@ -55,6 +55,11 @@ interface Discussion {
   updatedAt?: string
   isPinned?: boolean
   isLocked?: boolean
+  _count?: {
+    replies: number
+    likes: number
+  }
+  isLikedByUser?: boolean
 }
 
 interface Reply {
@@ -105,6 +110,9 @@ export default function DiscussionPage({ params }: { params: Promise<{ id: strin
 
       if (data.success) {
         setDiscussion(data.data)
+        // Initialize like count and liked state from API response
+        setLikeCount(data.data._count?.likes || 0)
+        setLiked(data.data.isLikedByUser || false)
       } else {
         toast.error('Discussion not found')
         router.push('/community')
@@ -414,7 +422,7 @@ export default function DiscussionPage({ params }: { params: Promise<{ id: strin
                   
                   <Button variant="ghost" size="sm" className="text-gray-400 hover:text-white">
                     <MessageCircle className="w-4 h-4 mr-1" />
-                    {replies.length}
+                    {discussion._count?.replies || replies.length}
                   </Button>
                   
                   <Button variant="ghost" size="sm" className="text-gray-400 hover:text-white">

@@ -19,7 +19,7 @@ import { toast } from 'sonner'
 
 interface Poll {
   id: string
-  title: string
+  question: string
   description?: string
   userId: string
   movieId?: string
@@ -32,14 +32,7 @@ interface Poll {
     username?: string
     image?: string
   }
-  options: Array<{
-    id: string
-    text: string
-    pollId: string
-    _count?: {
-      votes: number
-    }
-  }>
+  options: string[]
 }
 
 interface CreatePollFormProps {

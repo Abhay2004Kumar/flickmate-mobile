@@ -6,6 +6,7 @@ import { prisma } from '@/lib/prisma'
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params
+    const session = await getServerSession(authOptions)
 
     const discussion = await prisma.discussion.findUnique({
       where: { id },
@@ -34,9 +35,26 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       )
     }
 
+    // Check if current user has liked this discussion
+    let isLikedByUser = false
+    if (session?.user?.id) {
+      const userLike = await prisma.discussionLike.findUnique({
+        where: {
+          userId_discussionId: {
+            userId: session.user.id,
+            discussionId: id
+          }
+        }
+      })
+      isLikedByUser = !!userLike
+    }
+
     return NextResponse.json({
       success: true,
-      data: discussion
+      data: {
+        ...discussion,
+        isLikedByUser
+      }
     })
 
   } catch (error) {

@@ -76,7 +76,7 @@ interface Discussion {
 
 interface Poll {
   id: string
-  title: string
+  question: string
   description?: string
   userId: string
   movieId?: string
@@ -90,14 +90,7 @@ interface Poll {
     username?: string
     image?: string
   }
-  options: Array<{
-    id: string
-    text: string
-    pollId: string
-    _count?: {
-      votes: number
-    }
-  }>
+  options: string[]
   votes?: Array<{
     optionIndex: number
     userId: string
