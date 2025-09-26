@@ -19,6 +19,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { Icons } from '@/components/ui/icons'
+import Footer from '@/components/footer'
 import { Search, Film, Tv, Users, Star, TrendingUp, PlayCircle, Menu, X, Bookmark, Settings, LogOut } from 'lucide-react'
 
 interface TrendingContent {
@@ -471,57 +472,7 @@ export default function HomePage() {
       </section>
 
       {/* Footer */}
-      <footer className="bg-black/40 backdrop-blur-sm border-t border-white/10">
-        <div className="container mx-auto px-4 py-12">
-          <div className="grid md:grid-cols-4 gap-8">
-            <div>
-              <Link href="/" className="flex items-center space-x-2 mb-4">
-                <div className="w-8 h-8 bg-gradient-to-r from-purple-500 to-pink-500 rounded-lg flex items-center justify-center">
-                  <Film className="w-5 h-5 text-white" />
-                </div>
-                <span className="text-xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
-                  FlickMate
-                </span>
-              </Link>
-              <p className="text-gray-400">
-                Your ultimate destination for movie and TV show discovery.
-              </p>
-            </div>
-            
-            <div>
-              <h3 className="text-white font-semibold mb-4">Features</h3>
-              <ul className="space-y-2 text-gray-400">
-                <li><Link href="/discover" className="hover:text-white">AI Recommendations</Link></li>
-               
-              </ul>
-            </div>
-            
-            <div>
-              <h3 className="text-white font-semibold mb-4">Community</h3>
-              <ul className="space-y-2 text-gray-400">
-                <li><Link href="/community/discussions" className="hover:text-white">Discussions</Link></li>
-                <li><Link href="/community/polls" className="hover:text-white">Polls & Quizzes</Link></li>
-                <li><Link href="/community/leaderboard" className="hover:text-white">Leaderboard</Link></li>
-                <li><Link href="/community/badges" className="hover:text-white">Badges</Link></li>
-              </ul>
-            </div>
-            
-            <div>
-              <h3 className="text-white font-semibold mb-4">Support</h3>
-              <ul className="space-y-2 text-gray-400">
-                <li><Link href="/help" className="hover:text-white">Help Center</Link></li>
-                <li><Link href="/contact" className="hover:text-white">Contact Us</Link></li>
-                <li><Link href="/privacy" className="hover:text-white">Privacy Policy</Link></li>
-                <li><Link href="/terms" className="hover:text-white">Terms of Service</Link></li>
-              </ul>
-            </div>
-          </div>
-          
-          <div className="border-t border-white/10 mt-12 pt-8 text-center text-gray-400">
-            <p>&copy; 2025 Abhay Kumar. All rights reserved.</p>
-          </div>
-        </div>
-      </footer>
+      <Footer />
     </div>
   )
 }

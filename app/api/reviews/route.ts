@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { updateUserActivity } from '@/lib/badge-utils';
 
 // GET /api/reviews - Get all reviews (with pagination)
 export async function GET(request: NextRequest) {
@@ -210,7 +211,17 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    return NextResponse.json(review, { status: 201 });
+    // Update user activity and check for badges
+    const activityResult = await updateUserActivity(session.user.id, {
+      type: 'review',
+      points: 50
+    });
+
+    return NextResponse.json({
+      ...review,
+      newBadges: activityResult.newBadges,
+      pointsEarned: activityResult.points
+    }, { status: 201 });
   } catch (error) {
     console.error('Error creating review:', error);
     return NextResponse.json(
