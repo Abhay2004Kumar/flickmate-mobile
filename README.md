@@ -34,15 +34,16 @@ FlickMate is a modern, feature-rich movie discovery and community platform built
 
 - Node.js 18.0.0 or later
 - npm or yarn
-- PostgreSQL database
+- MongoDB database
 - TMDB API key (for movie data)
+- OMDB API key (for TV Series data)
 - Google Generative AI API key (for AI features)
 
 ## 🚀 Getting Started
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/your-username/flickmate.git
+   git clone https://github.com/Abhay2004Kumar/flickmate.git
    cd flickmate
    ```
 
