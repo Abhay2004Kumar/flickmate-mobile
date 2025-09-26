@@ -390,25 +390,26 @@ export function ReviewList({ reviews, onEditReview, onDeleteReview, loading }: R
                       <Button 
                         variant="ghost" 
                         size="sm"
-                        className="text-slate-400 hover:text-white h-8 w-8 p-0"
+                        className="text-slate-400 hover:text-white h-9 w-9 sm:h-8 sm:w-8 p-0 btn-touch"
                       >
-                        <MoreVertical className="w-4 h-4" />
+                        <MoreVertical className="w-5 h-5 sm:w-4 sm:h-4" />
                       </Button>
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="bg-slate-800 border-slate-700">
+                    <DropdownMenuContent align="end" className="bg-gradient-to-br from-slate-900/95 via-purple-900/90 to-slate-900/95 backdrop-blur-xl border-purple-500/20 shadow-2xl shadow-purple-500/10 dropdown-mobile">
                       <DropdownMenuItem 
                         onClick={() => onEditReview(review)}
-                        className="text-slate-300 hover:text-white cursor-pointer"
+                        className="text-white hover:bg-gradient-to-r hover:from-purple-600/20 hover:to-pink-600/20 focus:bg-gradient-to-r focus:from-purple-600/20 focus:to-pink-600/20 active:bg-gradient-to-r active:from-purple-600/30 active:to-pink-600/30 cursor-pointer transition-all duration-200 border-l-2 border-transparent hover:border-purple-400"
                       >
-                        <Edit className="w-4 h-4 mr-2" />
+                        <Edit className="w-5 h-5 sm:w-4 sm:h-4 mr-3 sm:mr-2 text-purple-300" />
                         Edit Review
                       </DropdownMenuItem>
                       <DropdownMenuItem 
                         onClick={() => handleDelete(review.id)}
                         disabled={deletingId === review.id}
-                        className="text-red-400 hover:text-red-300 cursor-pointer"
+                        className="text-red-300 hover:bg-gradient-to-r hover:from-red-600/20 hover:to-red-500/20 focus:bg-gradient-to-r focus:from-red-600/20 focus:to-red-500/20 active:bg-gradient-to-r active:from-red-600/30 active:to-red-500/30 cursor-pointer transition-all duration-200 border-l-2 border-transparent hover:border-red-400 disabled:opacity-50 disabled:cursor-not-allowed"
+                        variant="destructive"
                       >
-                        <Trash2 className="w-4 h-4 mr-2" />
+                        <Trash2 className="w-5 h-5 sm:w-4 sm:h-4 mr-3 sm:mr-2 text-red-400" />
                         Delete Review
                       </DropdownMenuItem>
                     </DropdownMenuContent>

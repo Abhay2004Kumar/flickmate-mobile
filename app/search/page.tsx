@@ -162,25 +162,25 @@ function SearchPageContent() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
-      <div className="container mx-auto px-4 py-6">
+      <div className="container-mobile mx-auto py-4 sm:py-6">
         {/* Header */}
-        <div className="text-center mb-6">
-          <h1 className="text-4xl md:text-6xl font-bold mb-3 bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent">
+        <div className="text-center mb-4 sm:mb-6">
+          <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-6xl font-bold mb-2 sm:mb-3 bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent">
             Search FlickMate
           </h1>
-          <p className="text-xl text-gray-300 mb-6">
+          <p className="text-sm sm:text-base md:text-lg lg:text-xl text-gray-300 mb-4 sm:mb-6 px-4 sm:px-0">
             Discover movies, TV shows, and people from our extensive database
           </p>
 
           {/* Search Bar */}
-          <form onSubmit={handleSearch} className="relative max-w-4xl mx-auto mb-6">
-            <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-6 h-6" />
+          <form onSubmit={handleSearch} className="relative max-w-4xl mx-auto mb-4 sm:mb-6">
+            <Search className="absolute left-4 sm:left-5 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5 sm:w-6 sm:h-6" />
             <Input
               type="text"
-              placeholder="Search for movies, TV shows, actors, directors..."
+              placeholder="Search for movies, TV shows, actors..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-14 pr-4 py-4 text-lg bg-black/20 border-white/20 text-white placeholder:text-gray-400 focus:border-purple-500 rounded-full"
+              className="pl-12 sm:pl-14 pr-4 py-3 sm:py-4 text-base sm:text-lg bg-black/20 border-white/20 text-white placeholder:text-gray-400 focus:border-purple-500 rounded-full btn-touch"
             />
           </form>
 
@@ -196,33 +196,35 @@ function SearchPageContent() {
           </div>
 
           {/* Filter Toggle */}
-          <div className="flex items-center justify-center gap-4 mb-6">
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 mb-4 sm:mb-6">
             <Button
               variant="outline"
               onClick={() => setShowFilters(!showFilters)}
-              className="border-white/20 text-white hover:bg-white/10"
+              className="border-white/20 text-white hover:bg-white/10 btn-touch w-full sm:w-auto"
             >
               <SlidersHorizontal className="w-4 h-4 mr-2" />
               {showFilters ? 'Hide Filters' : 'Show Filters'}
             </Button>
             
             {/* View Mode Toggle */}
-            <div className="flex border border-white/20 rounded-lg overflow-hidden">
+            <div className="flex border border-white/20 rounded-lg overflow-hidden w-full sm:w-auto">
               <Button
                 variant={viewMode === 'grid' ? 'default' : 'ghost'}
                 size="sm"
                 onClick={() => setViewMode('grid')}
-                className="rounded-none border-0"
+                className="rounded-none border-0 flex-1 sm:flex-initial btn-touch"
               >
-                <Grid className="w-4 h-4" />
+                <Grid className="w-4 h-4 mr-1 sm:mr-0" />
+                <span className="sm:hidden">Grid</span>
               </Button>
               <Button
                 variant={viewMode === 'list' ? 'default' : 'ghost'}
                 size="sm"
                 onClick={() => setViewMode('list')}
-                className="rounded-none border-0 border-l border-white/20"
+                className="rounded-none border-0 border-l border-white/20 flex-1 sm:flex-initial btn-touch"
               >
-                <List className="w-4 h-4" />
+                <List className="w-4 h-4 mr-1 sm:mr-0" />
+                <span className="sm:hidden">List</span>
               </Button>
             </div>
           </div>
@@ -230,18 +232,18 @@ function SearchPageContent() {
 
         {/* Filters */}
         {showFilters && (
-          <Card className="bg-black/20 border-white/20 backdrop-blur-sm mb-8">
-            <CardContent className="p-6">
-              <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <Card className="bg-black/20 border-white/20 backdrop-blur-sm mb-6 sm:mb-8">
+            <CardContent className="p-4 sm:p-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
                 {/* Content Type */}
                 <div>
-                  <label className="text-white font-medium mb-2 block">Content Type</label>
+                  <label className="text-white font-medium mb-2 block text-sm sm:text-base">Content Type</label>
                   <Tabs value={selectedType} onValueChange={(value) => setSelectedType(value as 'all' | 'movie' | 'tv' | 'person')}>
-                    <TabsList className="grid w-full grid-cols-4 bg-black/40">
-                      <TabsTrigger value="all" className="text-xs">All</TabsTrigger>
-                      <TabsTrigger value="movie" className="text-xs">Movies</TabsTrigger>
-                      <TabsTrigger value="tv" className="text-xs">TV</TabsTrigger>
-                      <TabsTrigger value="person" className="text-xs">People</TabsTrigger>
+                    <TabsList className="grid w-full grid-cols-4 bg-black/40 h-auto">
+                      <TabsTrigger value="all" className="text-xs sm:text-sm py-2">All</TabsTrigger>
+                      <TabsTrigger value="movie" className="text-xs sm:text-sm py-2">Movies</TabsTrigger>
+                      <TabsTrigger value="tv" className="text-xs sm:text-sm py-2">TV</TabsTrigger>
+                      <TabsTrigger value="person" className="text-xs sm:text-sm py-2">People</TabsTrigger>
                     </TabsList>
                   </Tabs>
                 </div>
@@ -249,15 +251,15 @@ function SearchPageContent() {
                 {/* Genre */}
                 {selectedType !== 'person' && (
                   <div>
-                    <label className="text-white font-medium mb-2 block">Genre</label>
+                    <label className="text-white font-medium mb-2 block text-sm sm:text-base">Genre</label>
                     <Select value={selectedGenre} onValueChange={setSelectedGenre}>
-                      <SelectTrigger className="bg-black/20 border-white/20 text-white">
+                      <SelectTrigger className="bg-black/20 border-white/20 text-white hover:bg-black/30 transition-colors btn-touch w-full">
                         <SelectValue placeholder="All Genres" />
                       </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="">All Genres</SelectItem>
+                      <SelectContent className="bg-gradient-to-br from-slate-900/95 via-purple-900/90 to-slate-900/95 backdrop-blur-xl border-purple-500/20 shadow-2xl shadow-purple-500/10">
+                        <SelectItem value="" className="text-white hover:bg-gradient-to-r hover:from-purple-600/20 hover:to-pink-600/20 focus:bg-gradient-to-r focus:from-purple-600/20 focus:to-pink-600/20 border-l-2 border-transparent hover:border-purple-400">All Genres</SelectItem>
                         {genres.map((genre) => (
-                          <SelectItem key={genre.id} value={genre.id.toString()}>
+                          <SelectItem key={genre.id} value={genre.id.toString()} className="text-white hover:bg-gradient-to-r hover:from-purple-600/20 hover:to-pink-600/20 focus:bg-gradient-to-r focus:from-purple-600/20 focus:to-pink-600/20 border-l-2 border-transparent hover:border-purple-400">
                             {genre.name}
                           </SelectItem>
                         ))}

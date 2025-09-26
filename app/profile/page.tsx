@@ -279,55 +279,55 @@ export default function ProfilePage() {
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
       {/* Navigation Header */}
       <nav className="sticky top-0 z-50 backdrop-blur-md bg-black/20 border-b border-white/10">
-        <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-          <div className="flex items-center space-x-4">
+        <div className="container-mobile mx-auto py-3 sm:py-4 flex items-center justify-between">
+          <div className="flex items-center space-x-2 sm:space-x-4">
             <Button 
               onClick={() => router.back()}
               variant="ghost" 
               size="sm"
-              className="text-white hover:bg-white/10"
+              className="text-white hover:bg-white/10 btn-touch"
             >
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Back
+              <ArrowLeft className="w-4 h-4 mr-1 sm:mr-2" />
+              <span className="hidden sm:inline">Back</span>
             </Button>
             <Link href="/" className="flex items-center space-x-2">
-              <div className="w-8 h-8 bg-gradient-to-r from-purple-500 to-pink-500 rounded-lg flex items-center justify-center">
-                <Film className="w-5 h-5 text-white" />
+              <div className="w-6 h-6 sm:w-8 sm:h-8 bg-gradient-to-r from-purple-500 to-pink-500 rounded-lg flex items-center justify-center">
+                <Film className="w-3 h-3 sm:w-5 sm:h-5 text-white" />
               </div>
-              <span className="text-xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
+              <span className="text-lg sm:text-xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
                 FlickMate
               </span>
             </Link>
           </div>
           
-          <div className="flex items-center space-x-4">
+          <div className="flex items-center">
             <Link href="/settings">
-              <Button variant="ghost" size="sm" className="text-white hover:bg-white/10">
-                <Settings className="w-4 h-4 mr-2" />
-                Settings
+              <Button variant="ghost" size="sm" className="text-white hover:bg-white/10 btn-touch">
+                <Settings className="w-4 h-4 sm:mr-2" />
+                <span className="hidden sm:inline">Settings</span>
               </Button>
             </Link>
           </div>
         </div>
       </nav>
 
-      <div className="container mx-auto px-4 py-8">
+      <div className="container-mobile mx-auto py-4 sm:py-6 md:py-8">
         {/* Profile Header */}
-        <Card className="bg-black/30 border-white/20 backdrop-blur-md shadow-xl mb-8">
-          <CardContent className="p-8">
-            <div className="flex flex-col md:flex-row items-start gap-6">
+        <Card className="bg-black/30 border-white/20 backdrop-blur-md shadow-xl mb-6 sm:mb-8">
+          <CardContent className="p-4 sm:p-6 md:p-8">
+            <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4 sm:gap-6">
               <div className="relative">
-                <Avatar className="w-32 h-32 border-4 border-purple-500/50">
+                <Avatar className="w-24 h-24 sm:w-28 sm:h-28 md:w-32 md:h-32 border-4 border-purple-500/50">
                   <AvatarImage src={profile.image} alt={profile.name} />
-                  <AvatarFallback className="bg-gradient-to-br from-purple-600 to-pink-600 text-white text-4xl">
+                  <AvatarFallback className="bg-gradient-to-br from-purple-600 to-pink-600 text-white text-2xl sm:text-3xl md:text-4xl">
                     {profile.name.charAt(0).toUpperCase()}
                   </AvatarFallback>
                 </Avatar>
                 <Button
                   size="sm"
-                  className="absolute -bottom-2 -right-2 rounded-full w-8 h-8 p-0 bg-purple-600 hover:bg-purple-700"
+                  className="absolute -bottom-1 -right-1 sm:-bottom-2 sm:-right-2 rounded-full w-7 h-7 sm:w-8 sm:h-8 p-0 bg-purple-600 hover:bg-purple-700 btn-touch"
                 >
-                  <Camera className="w-4 h-4" />
+                  <Camera className="w-3 h-3 sm:w-4 sm:h-4" />
                 </Button>
               </div>
               

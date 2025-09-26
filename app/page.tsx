@@ -116,12 +116,12 @@ export default function HomePage() {
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
       {/* Navigation */}
       <nav className="sticky top-0 z-50 backdrop-blur-md bg-black/10 border-b border-white/10">
-        <div className="container mx-auto px-4 py-4 flex items-center justify-between">
+        <div className="container-mobile mx-auto py-3 sm:py-4 flex items-center justify-between">
           <Link href="/" className="flex items-center space-x-2">
-            <div className="w-8 h-8 bg-gradient-to-r from-purple-500 to-pink-500 rounded-lg flex items-center justify-center">
-              <Film className="w-5 h-5 text-white" />
+            <div className="w-7 h-7 sm:w-8 sm:h-8 bg-gradient-to-r from-purple-500 to-pink-500 rounded-lg flex items-center justify-center">
+              <Film className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
             </div>
-            <span className="text-2xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
+            <span className="text-lg sm:text-2xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
               FlickMate
             </span>
           </Link>
@@ -141,12 +141,12 @@ export default function HomePage() {
             </Link>
           </div>
 
-          <div className="flex items-center space-x-4">
+          <div className="flex items-center space-x-2 sm:space-x-4">
             {/* Mobile menu button */}
             <Button
               variant="ghost"
               size="icon"
-              className="md:hidden text-white"
+              className="md:hidden text-white btn-touch"
               onClick={() => setIsMenuOpen(!isMenuOpen)}
             >
               {isMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -157,56 +157,56 @@ export default function HomePage() {
             ) : session ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" className="relative h-8 w-8 rounded-full">
-                    <Avatar className="h-8 w-8">
+                  <Button variant="ghost" className="relative h-9 w-9 sm:h-8 sm:w-8 rounded-full btn-touch">
+                    <Avatar className="h-8 w-8 sm:h-7 sm:w-7">
                       <AvatarImage src={session.user?.image || ''} alt={session.user?.name || ''} />
-                      <AvatarFallback className="bg-purple-600 text-white">
+                      <AvatarFallback className="bg-purple-600 text-white text-sm">
                         {session.user?.name?.charAt(0) || 'U'}
                       </AvatarFallback>
                     </Avatar>
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent className="w-64 bg-black/95 backdrop-blur-md border-white/20" align="end" forceMount>
-                  <DropdownMenuLabel className="font-normal">
+                <DropdownMenuContent className="w-72 sm:w-64 bg-gradient-to-br from-slate-900/95 via-purple-900/90 to-slate-900/95 backdrop-blur-xl border-purple-500/20 shadow-2xl shadow-purple-500/10 dropdown-mobile" align="end" forceMount>
+                  <DropdownMenuLabel className="font-normal px-4 py-3 sm:px-2 sm:py-2 bg-gradient-to-r from-purple-500/10 to-pink-500/10 border-b border-purple-500/20">
                     <div className="flex flex-col space-y-1">
-                      <p className="text-sm font-medium leading-none text-white">{session.user?.name}</p>
-                      <p className="text-xs leading-none text-gray-400">
+                      <p className="text-base sm:text-sm font-medium leading-none text-white">{session.user?.name}</p>
+                      <p className="text-sm sm:text-xs leading-none text-purple-200 truncate">
                         {session.user?.email}
                       </p>
                     </div>
                   </DropdownMenuLabel>
-                  <DropdownMenuSeparator className="bg-white/20" />
-                  <DropdownMenuItem className="text-white hover:bg-white/10 focus:bg-white/10">
+                  <DropdownMenuSeparator className="bg-gradient-to-r from-purple-500/20 via-pink-500/20 to-purple-500/20" />
+                  <DropdownMenuItem className="text-white hover:bg-gradient-to-r hover:from-purple-600/20 hover:to-pink-600/20 focus:bg-gradient-to-r focus:from-purple-600/20 focus:to-pink-600/20 active:bg-gradient-to-r active:from-purple-600/30 active:to-pink-600/30 transition-all duration-200 border-l-2 border-transparent hover:border-purple-400">
                     <Link href="/profile" className="flex items-center w-full">
-                      <Users className="w-4 h-4 mr-3" />
+                      <Users className="w-5 h-5 sm:w-4 sm:h-4 mr-3 text-purple-300" />
                       <span>Profile</span>
                     </Link>
                   </DropdownMenuItem>
-                  <DropdownMenuItem className="text-white hover:bg-white/10 focus:bg-white/10">
+                  <DropdownMenuItem className="text-white hover:bg-gradient-to-r hover:from-purple-600/20 hover:to-pink-600/20 focus:bg-gradient-to-r focus:from-purple-600/20 focus:to-pink-600/20 active:bg-gradient-to-r active:from-purple-600/30 active:to-pink-600/30 transition-all duration-200 border-l-2 border-transparent hover:border-purple-400">
                     <Link href="/watchlist" className="flex items-center w-full">
-                      <Bookmark className="w-4 h-4 mr-3" />
+                      <Bookmark className="w-5 h-5 sm:w-4 sm:h-4 mr-3 text-purple-300" />
                       <span>My Watchlist</span>
                     </Link>
                   </DropdownMenuItem>
-                  <DropdownMenuItem className="text-white hover:bg-white/10 focus:bg-white/10">
+                  <DropdownMenuItem className="text-white hover:bg-gradient-to-r hover:from-purple-600/20 hover:to-pink-600/20 focus:bg-gradient-to-r focus:from-purple-600/20 focus:to-pink-600/20 active:bg-gradient-to-r active:from-purple-600/30 active:to-pink-600/30 transition-all duration-200 border-l-2 border-transparent hover:border-purple-400">
                     <Link href="/discover" className="flex items-center w-full">
-                      <TrendingUp className="w-4 h-4 mr-3" />
+                      <TrendingUp className="w-5 h-5 sm:w-4 sm:h-4 mr-3 text-purple-300" />
                       <span>Discover</span>
                     </Link>
                   </DropdownMenuItem>
-                  <DropdownMenuItem className="text-white hover:bg-white/10 focus:bg-white/10">
+                  <DropdownMenuItem className="text-white hover:bg-gradient-to-r hover:from-purple-600/20 hover:to-pink-600/20 focus:bg-gradient-to-r focus:from-purple-600/20 focus:to-pink-600/20 active:bg-gradient-to-r active:from-purple-600/30 active:to-pink-600/30 transition-all duration-200 border-l-2 border-transparent hover:border-purple-400">
                     <Link href="/settings" className="flex items-center w-full">
-                      <Settings className="w-4 h-4 mr-3" />
+                      <Settings className="w-5 h-5 sm:w-4 sm:h-4 mr-3 text-purple-300" />
                       <span>Settings</span>
                     </Link>
                   </DropdownMenuItem>
-                  <DropdownMenuSeparator className="bg-white/20" />
+                  <DropdownMenuSeparator className="bg-gradient-to-r from-purple-500/20 via-pink-500/20 to-purple-500/20" />
                   <DropdownMenuItem 
                     onClick={() => signOut()}
-                    className="text-red-400 hover:bg-red-500/10 focus:bg-red-500/10 cursor-pointer"
+                    className="text-red-300 hover:bg-gradient-to-r hover:from-red-600/20 hover:to-red-500/20 focus:bg-gradient-to-r focus:from-red-600/20 focus:to-red-500/20 active:bg-gradient-to-r active:from-red-600/30 active:to-red-500/30 cursor-pointer transition-all duration-200 border-l-2 border-transparent hover:border-red-400"
                   >
                     <div className="flex items-center w-full">
-                      <LogOut className="w-4 h-4 mr-3" />
+                      <LogOut className="w-5 h-5 sm:w-4 sm:h-4 mr-3 text-red-400" />
                       <span>Sign Out</span>
                     </div>
                   </DropdownMenuItem>
@@ -228,26 +228,54 @@ export default function HomePage() {
         {/* Mobile Menu */}
         {isMenuOpen && (
           <div className="md:hidden bg-black/95 backdrop-blur-md border-t border-white/10">
-            <div className="container mx-auto px-4 py-4 space-y-4">
-              <Link href="/movies" className="block text-gray-300 hover:text-white transition-colors py-2">
+            <div className="container-mobile mx-auto py-4 space-y-2">
+              <Link 
+                href="/movies" 
+                className="block text-gray-300 hover:text-white transition-colors py-3 px-2 rounded-md hover:bg-white/10 btn-touch"
+                onClick={() => setIsMenuOpen(false)}
+              >
+                <Film className="w-5 h-5 inline mr-3" />
                 Movies
               </Link>
-              <Link href="/tv-shows" className="block text-gray-300 hover:text-white transition-colors py-2">
+              <Link 
+                href="/tv-shows" 
+                className="block text-gray-300 hover:text-white transition-colors py-3 px-2 rounded-md hover:bg-white/10 btn-touch"
+                onClick={() => setIsMenuOpen(false)}
+              >
+                <Tv className="w-5 h-5 inline mr-3" />
                 TV Shows
               </Link>
-              <Link href="/discover" className="block text-gray-300 hover:text-white transition-colors py-2">
+              <Link 
+                href="/discover" 
+                className="block text-gray-300 hover:text-white transition-colors py-3 px-2 rounded-md hover:bg-white/10 btn-touch"
+                onClick={() => setIsMenuOpen(false)}
+              >
+                <TrendingUp className="w-5 h-5 inline mr-3" />
                 Discover
               </Link>
-              <Link href="/community" className="block text-gray-300 hover:text-white transition-colors py-2">
+              <Link 
+                href="/community" 
+                className="block text-gray-300 hover:text-white transition-colors py-3 px-2 rounded-md hover:bg-white/10 btn-touch"
+                onClick={() => setIsMenuOpen(false)}
+              >
+                <Users className="w-5 h-5 inline mr-3" />
                 Community
               </Link>
               
               {!session && (
                 <div className="pt-4 border-t border-white/10 space-y-2">
-                  <Link href="/auth/signin" className="block text-gray-300 hover:text-white transition-colors py-2">
+                  <Link 
+                    href="/auth/signin" 
+                    className="block text-gray-300 hover:text-white transition-colors py-3 px-2 rounded-md hover:bg-white/10 btn-touch"
+                    onClick={() => setIsMenuOpen(false)}
+                  >
                     Sign In
                   </Link>
-                  <Link href="/auth/signup" className="block text-purple-400 hover:text-purple-300 transition-colors py-2">
+                  <Link 
+                    href="/auth/signup" 
+                    className="block text-purple-400 hover:text-purple-300 transition-colors py-3 px-2 rounded-md hover:bg-purple-500/10 btn-touch"
+                    onClick={() => setIsMenuOpen(false)}
+                  >
                     Sign Up
                   </Link>
                 </div>
@@ -259,37 +287,37 @@ export default function HomePage() {
 
       {/* Hero Section */}
       <section className="relative overflow-hidden">
-        <div className="container mx-auto px-4 py-20 text-center">
+        <div className="container-mobile mx-auto py-12 sm:py-16 md:py-20 text-center">
           <div className="max-w-4xl mx-auto">
-            <h1 className="text-5xl md:text-7xl font-bold mb-6 bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent">
+            <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-7xl font-bold mb-4 sm:mb-6 bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent leading-tight">
               Discover Your Next
               <span className="block bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
                 Favorite Story
               </span>
             </h1>
-            <p className="text-xl md:text-2xl text-gray-300 mb-8 leading-relaxed">
+            <p className="text-base sm:text-lg md:text-xl lg:text-2xl text-gray-300 mb-6 sm:mb-8 leading-relaxed px-4 sm:px-0">
               Beyond IMDb - AI-powered recommendations, social features, and a community-driven experience
               for movie and TV enthusiasts.
             </p>
             
             {/* Search Bar */}
-            <form onSubmit={handleSearch} className="relative max-w-2xl mx-auto mb-12">
-              <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+            <form onSubmit={handleSearch} className="relative max-w-2xl mx-auto mb-8 sm:mb-12 px-4 sm:px-0">
+              <Search className="absolute left-6 sm:left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
               <Input
                 type="text"
                 placeholder="Search movies, TV shows, actors..."
                 value={searchQuery}
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearchQuery(e.target.value)}
-                className="pl-12 pr-4 py-6 text-lg bg-black/20 border-white/20 text-white placeholder:text-gray-400 focus:border-purple-500 rounded-full"
+                className="pl-12 pr-4 py-4 sm:py-6 text-base sm:text-lg bg-black/20 border-white/20 text-white placeholder:text-gray-400 focus:border-purple-500 rounded-full w-full"
               />
             </form>
 
-            <div className="flex flex-wrap justify-center gap-4">
-              <Button size="lg" className="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600">
+            <div className="flex flex-col sm:flex-row justify-center gap-3 sm:gap-4 px-4 sm:px-0">
+              <Button size="lg" className="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 btn-touch w-full sm:w-auto">
                 <PlayCircle className="mr-2 w-5 h-5" />
                 Start Exploring
               </Button>
-              <Button size="lg" variant="outline" className="border-white/20 text-white hover:bg-white/10">
+              <Button size="lg" variant="outline" className="border-white/20 text-white hover:bg-white/10 btn-touch w-full sm:w-auto">
                 <TrendingUp className="mr-2 w-5 h-5" />
                 Trending Now
               </Button>
@@ -299,23 +327,23 @@ export default function HomePage() {
       </section>
 
       {/* Features Grid */}
-      <section className="py-20">
-        <div className="container mx-auto px-4">
-          <h2 className="text-3xl md:text-4xl font-bold text-center mb-12 text-white">
+      <section className="py-12 sm:py-16 md:py-20">
+        <div className="container-mobile mx-auto">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-center mb-8 sm:mb-12 text-white">
             Why Choose FlickMate?
           </h2>
           
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
             {features.map((feature, index) => (
               <Card key={index} className="bg-black/20 border-white/10 backdrop-blur-sm hover:bg-black/30 transition-all duration-300">
-                <CardHeader>
-                  <div className="w-12 h-12 bg-gradient-to-r from-purple-500 to-pink-500 rounded-lg flex items-center justify-center mb-4">
-                    <feature.icon className="w-6 h-6 text-white" />
+                <CardHeader className="pb-3 sm:pb-6">
+                  <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-r from-purple-500 to-pink-500 rounded-lg flex items-center justify-center mb-3 sm:mb-4">
+                    <feature.icon className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
                   </div>
-                  <CardTitle className="text-white">{feature.title}</CardTitle>
+                  <CardTitle className="text-white text-lg sm:text-xl">{feature.title}</CardTitle>
                 </CardHeader>
-                <CardContent>
-                  <p className="text-gray-300">{feature.description}</p>
+                <CardContent className="pt-0">
+                  <p className="text-gray-300 text-sm sm:text-base">{feature.description}</p>
                 </CardContent>
               </Card>
             ))}
@@ -324,18 +352,18 @@ export default function HomePage() {
       </section>
 
       {/* Trending Section */}
-      <section className="py-20 bg-black/20">
-        <div className="container mx-auto px-4">
-          <div className="flex items-center justify-between mb-8">
-            <h2 className="text-3xl font-bold text-white">Trending This Week</h2>
+      <section className="py-12 sm:py-16 md:py-20 bg-black/20">
+        <div className="container-mobile mx-auto">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-6 sm:mb-8 gap-4">
+            <h2 className="text-2xl sm:text-3xl font-bold text-white">Trending This Week</h2>
             <Link href="/discover">
-              <Button variant="outline" className="border-white/20 text-white hover:bg-white/10">
+              <Button variant="outline" className="border-white/20 text-white hover:bg-white/10 btn-touch w-full sm:w-auto">
                 View All
               </Button>
             </Link>
           </div>
           
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 p-0 m-0">
+          <div className="grid-mobile-1 p-0 m-0">
             {loading ? (
               // Loading skeleton
               Array.from({ length: 8 }).map((_, index) => (

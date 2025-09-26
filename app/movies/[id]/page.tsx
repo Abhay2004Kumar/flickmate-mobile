@@ -610,13 +610,13 @@ export default function MovieDetailPage() {
           )}
 
           {/* Main Content Overlay */}
-          <div className="relative z-10 flex items-center justify-center min-h-screen md:min-h-[90vh] py-8 md:py-16">
-            <div className="container mx-auto px-4">
-              <div className="flex flex-col lg:grid lg:grid-cols-5 gap-8 lg:gap-12 items-center lg:items-start max-w-7xl mx-auto">
+          <div className="relative z-10 flex items-center justify-center min-h-screen py-6 sm:py-8 md:py-16">
+            <div className="container-mobile mx-auto">
+              <div className="flex flex-col lg:grid lg:grid-cols-5 gap-6 sm:gap-8 lg:gap-12 items-center lg:items-start max-w-7xl mx-auto">
                 {/* Poster */}
                 <div className="lg:col-span-2 flex justify-center lg:justify-end items-start order-1 lg:order-1">
                   <div className="relative group">
-                    <div className="overflow-hidden bg-black/20 border border-white/20 backdrop-blur-sm shadow-2xl transform transition-transform duration-300 hover:scale-105 w-48 sm:w-56 md:w-64 lg:w-80 xl:w-96 rounded-lg">
+                    <div className="overflow-hidden bg-black/20 border border-white/20 backdrop-blur-sm shadow-2xl transform transition-transform duration-300 hover:scale-105 w-40 sm:w-48 md:w-56 lg:w-80 xl:w-96 rounded-lg">
                       {movie.poster_path ? (
                         <Image
                           src={getPosterUrl(movie.poster_path) || '/placeholder-poster.jpg'}
@@ -638,36 +638,36 @@ export default function MovieDetailPage() {
 
                 {/* Movie Info */}
                 <div className="lg:col-span-3 flex items-center justify-center lg:items-start order-2 lg:order-2 w-full">
-                  <div className="w-full space-y-4 md:space-y-6 text-center lg:text-left px-4 lg:px-0">
-                    <div className="space-y-3 md:space-y-4">
-                      <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-6xl xl:text-7xl font-bold text-white leading-tight tracking-tight">
+                  <div className="w-full space-y-3 sm:space-y-4 md:space-y-6 text-center lg:text-left">
+                    <div className="space-y-2 sm:space-y-3 md:space-y-4">
+                      <h1 className="text-xl sm:text-2xl md:text-3xl lg:text-5xl xl:text-6xl font-bold text-white leading-tight tracking-tight px-2 sm:px-0">
                         {movie.title}
                       </h1>
 
                       {movie.tagline && (
-                        <p className="text-base sm:text-lg md:text-xl lg:text-2xl text-gray-300 italic font-light max-w-2xl lg:max-w-3xl mx-auto lg:mx-0">
+                        <p className="text-sm sm:text-base md:text-lg lg:text-xl text-gray-300 italic font-light max-w-xl sm:max-w-2xl lg:max-w-3xl mx-auto lg:mx-0 px-2 sm:px-0">
                           &ldquo;{movie.tagline}&rdquo;
                         </p>
                       )}
                     </div>
 
                     {/* Meta Info */}
-                    <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 md:gap-4 lg:gap-6 text-gray-200">
+                    <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2 sm:gap-3 md:gap-4 lg:gap-6 text-gray-200 px-2 sm:px-0">
                       {movie.release_date && (
-                        <div className="group flex items-center bg-slate-800/60 hover:bg-slate-700/80 border border-slate-600/40 hover:border-purple-400/40 backdrop-blur-sm rounded-2xl px-4 md:px-5 py-2.5 md:py-3 transition-all duration-300 shadow-lg hover:shadow-purple-500/10">
-                          <Calendar className="w-4 h-4 md:w-5 md:h-5 mr-2 md:mr-3 text-purple-400 group-hover:text-purple-300 transition-colors duration-300" />
-                          <span className="text-sm md:text-base font-medium group-hover:text-white transition-colors duration-300">{new Date(movie.release_date).getFullYear()}</span>
+                        <div className="group flex items-center bg-slate-800/60 hover:bg-slate-700/80 border border-slate-600/40 hover:border-purple-400/40 backdrop-blur-sm rounded-2xl px-3 sm:px-4 md:px-5 py-2 sm:py-2.5 md:py-3 transition-all duration-300 shadow-lg hover:shadow-purple-500/10">
+                          <Calendar className="w-3 h-3 sm:w-4 sm:h-4 md:w-5 md:h-5 mr-2 text-purple-400 group-hover:text-purple-300 transition-colors duration-300" />
+                          <span className="text-xs sm:text-sm md:text-base font-medium group-hover:text-white transition-colors duration-300">{new Date(movie.release_date).getFullYear()}</span>
                         </div>
                       )}
-                      <div className="group flex items-center bg-slate-800/60 hover:bg-slate-700/80 border border-slate-600/40 hover:border-purple-400/40 backdrop-blur-sm rounded-2xl px-4 md:px-5 py-2.5 md:py-3 transition-all duration-300 shadow-lg hover:shadow-purple-500/10">
-                        <Clock className="w-4 h-4 md:w-5 md:h-5 mr-2 md:mr-3 text-purple-400 group-hover:text-purple-300 transition-colors duration-300" />
-                        <span className="text-sm md:text-base font-medium group-hover:text-white transition-colors duration-300">{formatRuntime(movie.runtime)}</span>
+                      <div className="group flex items-center bg-slate-800/60 hover:bg-slate-700/80 border border-slate-600/40 hover:border-purple-400/40 backdrop-blur-sm rounded-2xl px-3 sm:px-4 md:px-5 py-2 sm:py-2.5 md:py-3 transition-all duration-300 shadow-lg hover:shadow-purple-500/10">
+                        <Clock className="w-3 h-3 sm:w-4 sm:h-4 md:w-5 md:h-5 mr-2 text-purple-400 group-hover:text-purple-300 transition-colors duration-300" />
+                        <span className="text-xs sm:text-sm md:text-base font-medium group-hover:text-white transition-colors duration-300">{formatRuntime(movie.runtime)}</span>
                       </div>
                       {movie.vote_average && (
-                        <div className="group flex items-center bg-slate-800/60 hover:bg-slate-700/80 border border-slate-600/40 hover:border-yellow-400/40 backdrop-blur-sm rounded-2xl px-4 md:px-5 py-2.5 md:py-3 transition-all duration-300 shadow-lg hover:shadow-yellow-500/10">
-                          <Star className="w-4 h-4 md:w-5 md:h-5 mr-2 md:mr-3 text-yellow-400 fill-current group-hover:text-yellow-300 transition-colors duration-300" />
-                          <span className="text-sm md:text-base font-semibold group-hover:text-white transition-colors duration-300">{movie.vote_average.toFixed(1)}</span>
-                          <span className="text-xs md:text-sm ml-1 md:ml-2 text-gray-400 hidden sm:inline group-hover:text-gray-300 transition-colors duration-300">TMDb</span>
+                        <div className="group flex items-center bg-slate-800/60 hover:bg-slate-700/80 border border-slate-600/40 hover:border-yellow-400/40 backdrop-blur-sm rounded-2xl px-3 sm:px-4 md:px-5 py-2 sm:py-2.5 md:py-3 transition-all duration-300 shadow-lg hover:shadow-yellow-500/10">
+                          <Star className="w-3 h-3 sm:w-4 sm:h-4 md:w-5 md:h-5 mr-2 text-yellow-400 fill-current group-hover:text-yellow-300 transition-colors duration-300" />
+                          <span className="text-xs sm:text-sm md:text-base font-semibold group-hover:text-white transition-colors duration-300">{movie.vote_average.toFixed(1)}</span>
+                          <span className="text-xs ml-1 text-gray-400 hidden sm:inline group-hover:text-gray-300 transition-colors duration-300">TMDb</span>
                         </div>
                       )}
                     </div>
@@ -692,7 +692,7 @@ export default function MovieDetailPage() {
                     )}
 
                     {/* Action Buttons */}
-                    <div className="flex flex-col sm:flex-row flex-wrap justify-center lg:justify-start gap-3 md:gap-4 w-full max-w-2xl mx-auto lg:mx-0">
+                    <div className="flex flex-col sm:flex-row flex-wrap justify-center lg:justify-start gap-2 sm:gap-3 md:gap-4 w-full max-w-2xl mx-auto lg:mx-0 px-2 sm:px-0">
                       <Button 
                         onClick={handleWatchTrailer}
                         className="group relative overflow-hidden bg-gradient-to-r from-red-600 via-red-700 to-red-800 hover:from-red-700 hover:via-red-800 hover:to-red-900 text-white px-6 md:px-8 py-3 md:py-4 text-base md:text-lg font-semibold shadow-xl hover:shadow-red-500/25 transform transition-all duration-300 hover:scale-105 flex-1 sm:flex-none border border-red-500/20 hover:border-red-400/40"

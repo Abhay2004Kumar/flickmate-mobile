@@ -211,46 +211,46 @@ export default function DiscoveryPage() {
           display: none;
         }
       `}</style>
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <div className="container-mobile mx-auto py-4 sm:py-6 md:py-8">
         {/* Header */}
-        <div className="text-center mb-8 sm:mb-12">
-          <div className="flex items-center justify-center gap-3 mb-4">
-            <Sparkles className="w-8 h-8 sm:w-10 sm:h-10 text-purple-400" />
-            <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
+        <div className="text-center mb-6 sm:mb-8 md:mb-12">
+          <div className="flex items-center justify-center gap-2 sm:gap-3 mb-3 sm:mb-4">
+            <Sparkles className="w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10 text-purple-400" />
+            <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
               AI Discovery
             </h1>
-            <Brain className="w-8 h-8 sm:w-10 sm:h-10 text-pink-400" />
+            <Brain className="w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10 text-pink-400" />
           </div>
-          <p className="text-lg sm:text-xl text-slate-300 max-w-3xl mx-auto px-4 leading-relaxed">
+          <p className="text-base sm:text-lg md:text-xl text-slate-300 max-w-3xl mx-auto leading-relaxed px-4 sm:px-6 md:px-0">
             Let our AI discover your next favorite movie or show based on your mood, preferences, and the perfect moment
           </p>
         </div>
 
         {/* Discovery Methods */}
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full mb-8 sm:mb-12">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full mb-6 sm:mb-8 md:mb-12">
           <div className="flex justify-center">
-            <TabsList className="inline-flex items-center p-1.5 bg-white/5 backdrop-blur-xl rounded-2xl border border-white/10 shadow-2xl max-w-2xl">
+            <TabsList className="inline-flex items-center p-1 sm:p-1.5 bg-white/5 backdrop-blur-xl rounded-2xl border border-white/10 shadow-2xl w-full max-w-2xl overflow-x-auto">
               <TabsTrigger 
                 value="mood" 
-                className="relative px-6 py-3 text-sm font-medium text-white/70 rounded-xl transition-all duration-300 hover:text-white data-[state=active]:text-white data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-pink-500 data-[state=active]:shadow-lg data-[state=active]:shadow-purple-500/25"
+                className="relative px-3 sm:px-4 md:px-6 py-2 sm:py-3 text-xs sm:text-sm font-medium text-white/70 rounded-xl transition-all duration-300 hover:text-white data-[state=active]:text-white data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-pink-500 data-[state=active]:shadow-lg data-[state=active]:shadow-purple-500/25 whitespace-nowrap"
               >
                 Mood Based
               </TabsTrigger>
               <TabsTrigger 
                 value="natural" 
-                className="relative px-6 py-3 text-sm font-medium text-white/70 rounded-xl transition-all duration-300 hover:text-white data-[state=active]:text-white data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-pink-500 data-[state=active]:shadow-lg data-[state=active]:shadow-purple-500/25"
+                className="relative px-3 sm:px-4 md:px-6 py-2 sm:py-3 text-xs sm:text-sm font-medium text-white/70 rounded-xl transition-all duration-300 hover:text-white data-[state=active]:text-white data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-pink-500 data-[state=active]:shadow-lg data-[state=active]:shadow-purple-500/25 whitespace-nowrap"
               >
                 Ask AI
               </TabsTrigger>
               <TabsTrigger 
                 value="preferences" 
-                className="relative px-6 py-3 text-sm font-medium text-white/70 rounded-xl transition-all duration-300 hover:text-white data-[state=active]:text-white data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-pink-500 data-[state=active]:shadow-lg data-[state=active]:shadow-purple-500/25"
+                className="relative px-3 sm:px-4 md:px-6 py-2 sm:py-3 text-xs sm:text-sm font-medium text-white/70 rounded-xl transition-all duration-300 hover:text-white data-[state=active]:text-white data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-pink-500 data-[state=active]:shadow-lg data-[state=active]:shadow-purple-500/25 whitespace-nowrap"
               >
                 Preferences
               </TabsTrigger>
               <TabsTrigger 
                 value="matchmaker" 
-                className="relative px-6 py-3 text-sm font-medium text-white/70 rounded-xl transition-all duration-300 hover:text-white data-[state=active]:text-white data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-pink-500 data-[state=active]:shadow-lg data-[state=active]:shadow-purple-500/25"
+                className="relative px-3 sm:px-4 md:px-6 py-2 sm:py-3 text-xs sm:text-sm font-medium text-white/70 rounded-xl transition-all duration-300 hover:text-white data-[state=active]:text-white data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-pink-500 data-[state=active]:shadow-lg data-[state=active]:shadow-purple-500/25 whitespace-nowrap"
               >
                 Matchmaker
               </TabsTrigger>
