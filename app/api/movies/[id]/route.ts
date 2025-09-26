@@ -2,6 +2,14 @@ import { NextRequest, NextResponse } from 'next/server'
 import { tmdbMovies } from '@/lib/tmdb'
 import { prisma } from '@/lib/prisma'
 
+interface SpokenLanguage {
+  name: string
+}
+
+interface ProductionCountry {
+  name: string
+}
+
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
@@ -46,8 +54,66 @@ export async function GET(
           }
         }
       })
+
+      // Auto-save movie to database if it doesn't exist
+      if (!dbMovie) {
+        try {
+          dbMovie = await prisma.movie.upsert({
+            where: { tmdbId: movieId },
+            create: {
+              tmdbId: movieId,
+              title: movieDetails.title,
+              originalTitle: movieDetails.original_title,
+              overview: movieDetails.overview || '',
+              posterPath: movieDetails.poster_path,
+              backdropPath: movieDetails.backdrop_path,
+              releaseDate: movieDetails.release_date ? new Date(movieDetails.release_date) : null,
+              runtime: movieDetails.runtime,
+              tagline: movieDetails.tagline,
+              ...(movieDetails.imdb_id && { imdbId: movieDetails.imdb_id }),
+              budget: movieDetails.budget,
+              revenue: movieDetails.revenue,
+              languages: movieDetails.spoken_languages?.map((lang: SpokenLanguage) => lang.name) || [],
+              countries: movieDetails.production_countries?.map((country: ProductionCountry) => country.name) || [],
+              popularity: movieDetails.popularity
+            },
+            update: {
+              title: movieDetails.title,
+              originalTitle: movieDetails.original_title,
+              overview: movieDetails.overview || '',
+              posterPath: movieDetails.poster_path,
+              backdropPath: movieDetails.backdrop_path,
+              releaseDate: movieDetails.release_date ? new Date(movieDetails.release_date) : null,
+              runtime: movieDetails.runtime,
+              tagline: movieDetails.tagline,
+              ...(movieDetails.imdb_id && { imdbId: movieDetails.imdb_id }),
+              budget: movieDetails.budget,
+              revenue: movieDetails.revenue,
+              languages: movieDetails.spoken_languages?.map((lang: SpokenLanguage) => lang.name) || [],
+              countries: movieDetails.production_countries?.map((country: ProductionCountry) => country.name) || [],
+              popularity: movieDetails.popularity
+            },
+            include: {
+              ratings: {
+                take: 5,
+                orderBy: { createdAt: 'desc' },
+                include: { user: { select: { name: true, username: true } } }
+              },
+              reviews: {
+                take: 5,
+                orderBy: { createdAt: 'desc' },
+                include: { user: { select: { name: true, username: true } } }
+              }
+            }
+          })
+          console.log(`Auto-saved movie "${movieDetails.title}" to database with TMDB ID: ${movieId}`)
+        } catch (saveError) {
+          console.log('Failed to auto-save movie to database:', saveError)
+          // Continue without database movie if save fails
+        }
+      }
     } catch (error) {
-      console.log('Database query failed (movie might not exist in DB yet):', error)
+      console.log('Database operation failed:', error)
     }
 
     return NextResponse.json({

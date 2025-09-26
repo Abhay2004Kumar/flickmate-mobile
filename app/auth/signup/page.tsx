@@ -1,18 +1,21 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useState, Suspense } from 'react'
 import Link from 'next/link'
 import { signIn } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
+import { useSearchParams } from 'next/navigation'
 import { Icons } from '@/components/ui/icons'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 
-export default function SignUpPage() {
+function SignUpContent() {
   const router = useRouter()
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState('')
+  const searchParams = useSearchParams()
+  const callbackUrl = searchParams?.get('callbackUrl') || '/'
 
   const handleSocialSignIn = async (provider: string) => {
     try {
@@ -20,14 +23,14 @@ export default function SignUpPage() {
       setError('')
       
       const result = await signIn(provider, { 
-        callbackUrl: '/',
+        callbackUrl,
         redirect: false 
       })
       
       if (result?.error) {
         setError('Failed to sign in with ' + provider)
       } else {
-        router.push('/')
+        router.push(callbackUrl)
       }
     } catch {
       setError('Something went wrong. Please try again.')
@@ -83,5 +86,24 @@ export default function SignUpPage() {
         </CardContent>
       </Card>
     </div>
+  )
+}
+
+export default function SignUpPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800 p-4">
+        <Card className="w-full max-w-md">
+          <CardHeader className="space-y-1">
+            <CardTitle className="text-2xl font-bold text-center">Join FlickMate</CardTitle>
+            <CardDescription className="text-center">
+              Loading...
+            </CardDescription>
+          </CardHeader>
+        </Card>
+      </div>
+    }>
+      <SignUpContent />
+    </Suspense>
   )
 }

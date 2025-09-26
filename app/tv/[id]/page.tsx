@@ -8,6 +8,8 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { Reviews } from '@/components/reviews'
 import { 
   Star, 
   Calendar, 
@@ -17,7 +19,8 @@ import {
   Bookmark,
   Share2,
   Play,
-  ArrowLeft
+  ArrowLeft,
+  ExternalLink
 } from 'lucide-react'
 import { useSession } from 'next-auth/react'
 
@@ -132,22 +135,34 @@ export default function TVShowDetailPage() {
 
   const [showTrailerModal, setShowTrailerModal] = useState(false)
   const [notification, setNotification] = useState<{message: string, type: 'success' | 'error'} | null>(null)
+  const [sharePopoverOpen, setSharePopoverOpen] = useState(false)
+
+  // Auto-dismiss notification after 3 seconds
+  useEffect(() => {
+    if (notification) {
+      const timer = setTimeout(() => {
+        setNotification(null)
+      }, 3000)
+      
+      return () => clearTimeout(timer)
+    }
+  }, [notification])
 
   const fetchTVShowDetails = useCallback(async (tvId: string) => {
     setLoading(true)
     setError(null)
     try {
+      // First, ensure TV show is saved to database (the API now auto-saves)
       const response = await fetch(`/api/tv/${tvId}`)
       const data = await response.json()
       
       if (data.success) {
-        setTVShow(data.data)
+        // Add a small delay to ensure database operations complete
+        // and to show user that the TV show is being processed
+        await new Promise(resolve => setTimeout(resolve, 1000))
         
-        // Check if TV show is in user's watchlist and favorites
-        if (session) {
-          checkWatchlistStatus(tvId)
-          checkFavoriteStatus(tvId)
-        }
+        setTVShow(data.data)
+        console.log('TV show loaded and saved to database:', data.data.name)
       } else {
         setError(data.error || 'Failed to fetch TV show details')
       }
@@ -157,11 +172,10 @@ export default function TVShowDetailPage() {
     } finally {
       setLoading(false)
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [session])
+  }, [])
 
   const checkWatchlistStatus = useCallback(async (tvId: string) => {
-    if (!tvShow || !session) return
+    if (!session) return
     
     try {
       const response = await fetch('/api/watchlist')
@@ -186,10 +200,10 @@ export default function TVShowDetailPage() {
     } catch (error) {
       console.error('Failed to check watchlist status:', error)
     }
-  }, [tvShow, session])
+  }, [session])
 
   const checkFavoriteStatus = useCallback(async (tvId: string) => {
-    if (!tvShow || !session) return
+    if (!session) return
     
     try {
       const response = await fetch('/api/favorites')
@@ -214,7 +228,7 @@ export default function TVShowDetailPage() {
     } catch (error) {
       console.error('Failed to check favorites status:', error)
     }
-  }, [tvShow, session])
+  }, [session])
 
   const getImageUrl = (path: string, size = 'w500') => {
     return path ? `https://image.tmdb.org/t/p/${size}${path}` : null
@@ -226,6 +240,14 @@ export default function TVShowDetailPage() {
     }
   }, [params?.id, fetchTVShowDetails])
 
+  // Separate useEffect for session-dependent actions
+  useEffect(() => {
+    if (tvShow && session && params?.id && typeof params.id === 'string') {
+      checkWatchlistStatus(params.id)
+      checkFavoriteStatus(params.id)
+    }
+  }, [tvShow, session, params?.id, checkWatchlistStatus, checkFavoriteStatus])
+
   const formatYear = (dateString: string) => {
     if (!dateString) return 'TBA'
     return new Date(dateString).getFullYear()
@@ -233,7 +255,7 @@ export default function TVShowDetailPage() {
 
   const handleWatchlistToggle = async () => {
     if (!session) {
-      router.push('/auth/signin')
+      router.push(`/auth/signin?callbackUrl=${encodeURIComponent(window.location.href)}`)
       return
     }
 
@@ -293,7 +315,7 @@ export default function TVShowDetailPage() {
 
   const handleFavoriteToggle = async () => {
     if (!session) {
-      router.push('/auth/signin')
+      router.push(`/auth/signin?callbackUrl=${encodeURIComponent(window.location.href)}`)
       return
     }
 
@@ -351,20 +373,76 @@ export default function TVShowDetailPage() {
     }
   }
 
-  const handleShare = async () => {
-    if (navigator.share && tvShow) {
-      try {
-        await navigator.share({
-          title: tvShow.name,
-          text: tvShow.overview,
-          url: window.location.href,
-        })
-      } catch {
-        navigator.clipboard.writeText(window.location.href)
-      }
-    } else {
-      navigator.clipboard.writeText(window.location.href)
+  const handleNativeShare = async () => {
+    if (!tvShow) return
+
+    const shareData = {
+      title: `${tvShow.name} - FlickMate`,
+      text: `Check out "${tvShow.name}" on FlickMate! ${tvShow.overview?.substring(0, 100)}${tvShow.overview && tvShow.overview.length > 100 ? '...' : ''}`,
+      url: window.location.href,
     }
+
+    // Try native share API first (mobile devices)
+    if (typeof navigator !== 'undefined' && 'share' in navigator) {
+      try {
+        await navigator.share(shareData)
+        setNotification({message: 'Shared successfully!', type: 'success'})
+        setSharePopoverOpen(false)
+        return
+      } catch (error: unknown) {
+        // User cancelled or error occurred
+        if (error instanceof Error && error.name !== 'AbortError') {
+          console.error('Share failed:', error)
+        }
+      }
+    }
+
+    // Fallback: Copy to clipboard
+    handleCopyLink()
+  }
+
+  const handleCopyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href)
+      setNotification({message: 'TV show link copied to clipboard!', type: 'success'})
+      setSharePopoverOpen(false)
+    } catch (error) {
+      console.error('Copy to clipboard failed:', error)
+      setNotification({message: 'Failed to copy link. Please copy the URL manually.', type: 'error'})
+    }
+  }
+
+  const handleSocialShare = (platform: string) => {
+    if (!tvShow) return
+
+    const url = encodeURIComponent(window.location.href)
+    const title = encodeURIComponent(`Check out "${tvShow.name}" on FlickMate!`)
+
+    let shareUrl = ''
+
+    switch (platform) {
+      case 'twitter':
+        shareUrl = `https://twitter.com/intent/tweet?url=${url}&text=${title}`
+        break
+      case 'facebook':
+        shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${url}`
+        break
+      case 'reddit':
+        shareUrl = `https://reddit.com/submit?url=${url}&title=${title}`
+        break
+      case 'linkedin':
+        shareUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${url}`
+        break
+      case 'whatsapp':
+        shareUrl = `https://wa.me/?text=${title}%20${url}`
+        break
+      default:
+        return
+    }
+
+    window.open(shareUrl, '_blank', 'width=600,height=400')
+    setNotification({message: `Sharing on ${platform}...`, type: 'success'})
+    setSharePopoverOpen(false)
   }
 
   const getTrailerUrl = () => {
@@ -374,9 +452,37 @@ export default function TVShowDetailPage() {
     return trailer ? `https://www.youtube.com/watch?v=${trailer.key}` : null
   }
 
-
-
   if (loading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 flex items-center justify-center">
+        <div className="text-center">
+          <div className="relative">
+            {/* Loading spinner */}
+            <div className="w-16 h-16 mx-auto mb-6 border-4 border-purple-500/30 border-t-purple-500 rounded-full animate-spin"></div>
+            
+            {/* Loading message */}
+            <div className="space-y-3">
+              <h2 className="text-2xl font-semibold text-white">
+                Preparing TV Show Details
+              </h2>
+              <p className="text-gray-300 max-w-md mx-auto">
+                We&apos;re saving this TV show to our database to ensure you get the best experience with reviews, ratings, and personalized features.
+              </p>
+              
+              {/* Progress dots */}
+              <div className="flex justify-center space-x-2 mt-6">
+                <div className="w-2 h-2 bg-purple-500 rounded-full animate-pulse" style={{ animationDelay: '0ms' }}></div>
+                <div className="w-2 h-2 bg-purple-500 rounded-full animate-pulse" style={{ animationDelay: '200ms' }}></div>
+                <div className="w-2 h-2 bg-purple-500 rounded-full animate-pulse" style={{ animationDelay: '400ms' }}></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  if (error) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
         <div className="container mx-auto px-4 py-8">
@@ -447,12 +553,21 @@ export default function TVShowDetailPage() {
     <div className="min-h-screen bg-black text-white">
       {/* Notification */}
       {notification && (
-        <div className={`fixed top-6 right-6 z-50 p-4 rounded-lg shadow-lg ${
+        <div className={`fixed top-4 right-4 md:top-6 md:right-6 z-50 p-3 md:p-4 rounded-lg shadow-lg max-w-xs md:max-w-sm ${
           notification.type === 'success' 
             ? 'bg-green-600 text-white' 
             : 'bg-red-600 text-white'
-        }`}>
-          {notification.message}
+        } animate-in slide-in-from-top-2 duration-300`}>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-sm md:text-base">{notification.message}</span>
+            <button 
+              onClick={() => setNotification(null)}
+              className="text-white/80 hover:text-white ml-2 text-lg font-bold leading-none"
+              aria-label="Close notification"
+            >
+              ×
+            </button>
+          </div>
         </div>
       )}
 
@@ -475,22 +590,22 @@ export default function TVShowDetailPage() {
 
         {/* Content */}
         <div className="relative z-10 flex min-h-screen">
-          <div className="container mx-auto px-4 flex items-start justify-start pt-20 pb-16" style={{ marginTop: 0, paddingTop: '5rem' }}>
+          <div className="container mx-auto px-4 flex items-start justify-start pt-20 pb-8 md:pb-16" style={{ marginTop: 0, paddingTop: '5rem' }}>
             {/* Back Button */}
             <Button
               onClick={() => router.back()}
               variant="ghost"
-              className="absolute top-6 left-6 z-20 bg-black/50 hover:bg-black/70 text-white border-white/20"
+              className="absolute top-4 left-4 md:top-6 md:left-6 z-20 bg-black/50 hover:bg-black/70 text-white border-white/20 text-sm md:text-base"
             >
               <ArrowLeft className="w-4 h-4 mr-2" />
               Back
             </Button>
 
-            <div className="grid lg:grid-cols-5 gap-8 max-w-7xl w-full">
+            <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 lg:gap-8 max-w-7xl w-full">
               {/* Poster Column */}
-              <div className="lg:col-span-2 flex items-start" style={{ marginTop: 0, paddingTop: 0 }}>
-                <div className="w-full max-w-md" style={{ margin: 0, padding: 0, marginTop: 0, paddingTop: 0 }}>
-                  <Card className="bg-black/20 border-white/10 mb-6" style={{ margin: 0, padding: 0, marginTop: 0, paddingTop: 0 }}>
+              <div className="lg:col-span-2 flex items-start justify-center lg:justify-start order-2 lg:order-1" style={{ marginTop: 0, paddingTop: 0 }}>
+                <div className="w-full max-w-xs sm:max-w-sm lg:max-w-md" style={{ margin: 0, padding: 0, marginTop: 0, paddingTop: 0 }}>
+                  <Card className="bg-black/20 border-white/10 mb-4 md:mb-6" style={{ margin: 0, padding: 0, marginTop: 0, paddingTop: 0 }}>
                     <CardContent className="p-0" style={{ margin: 0, padding: 0, marginTop: 0, paddingTop: 0 }}>
                       <div className="relative aspect-[2/3] rounded-lg overflow-hidden" style={{ margin: 0, padding: 0, marginTop: 0, paddingTop: 0 }}>
                         {tvShow.posterUrl ? (
@@ -511,61 +626,165 @@ export default function TVShowDetailPage() {
                   </Card>
 
                   {/* Action Buttons */}
-                  <div className="space-y-3">
+                  <div className="space-y-2 md:space-y-3">
                     {trailerUrl && (
                       <Button 
                         onClick={() => setShowTrailerModal(true)}
-                        className="w-full bg-red-600 hover:bg-red-700 text-white font-semibold"
+                        className="w-full bg-red-600 hover:bg-red-700 text-white font-semibold h-10 md:h-11 text-sm md:text-base"
                       >
                         <Play className="w-4 h-4 mr-2" />
-                        Watch Trailer
+                        <span className="hidden sm:inline">Watch </span>Trailer
                       </Button>
                     )}
                     
                     <Button 
                       onClick={handleWatchlistToggle}
-                      className="w-full bg-white text-black hover:bg-gray-200 font-semibold"
+                      className="w-full bg-white text-black hover:bg-gray-200 font-semibold h-10 md:h-11 text-sm md:text-base"
                     >
                       <Bookmark className="w-4 h-4 mr-2" />
-                      {isInWatchlist ? 'Remove from Watchlist' : 'Add to Watchlist'}
+                      <span className="hidden sm:inline">{isInWatchlist ? 'Remove from' : 'Add to'} </span>
+                      <span className="sm:hidden">{isInWatchlist ? 'Remove' : 'Add'}</span>
+                      <span className="hidden sm:inline">Watchlist</span>
                     </Button>
 
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid grid-cols-2 gap-2 md:gap-3">
                       <Button 
                         onClick={handleFavoriteToggle}
                         variant="outline" 
-                        className="border-white/20 text-white hover:bg-white/10"
+                        className="border-white/20 text-white hover:bg-white/10 h-10 md:h-11 text-sm md:text-base"
                       >
-                        <Heart className={`w-4 h-4 mr-2 ${isFavorite ? 'fill-red-500 text-red-500' : ''}`} />
+                        <Heart className={`w-4 h-4 mr-1 md:mr-2 ${isFavorite ? 'fill-red-500 text-red-500' : ''}`} />
                         {isFavorite ? 'Liked' : 'Like'}
                       </Button>
 
-                      <Button 
-                        onClick={handleShare}
-                        variant="outline" 
-                        className="border-white/20 text-white hover:bg-white/10"
-                      >
-                        <Share2 className="w-4 h-4 mr-2" />
-                        Share
-                      </Button>
+                      <Popover open={sharePopoverOpen} onOpenChange={setSharePopoverOpen}>
+                        <PopoverTrigger asChild>
+                          <Button 
+                            variant="outline" 
+                            className="border-white/20 text-white hover:bg-white/10 h-10 md:h-11 text-sm md:text-base"
+                          >
+                            <Share2 className="w-4 h-4 mr-1 md:mr-2" />
+                            Share
+                          </Button>
+                        </PopoverTrigger>
+                        <PopoverContent 
+                          className="w-72 sm:w-80 bg-black/95 backdrop-blur-md border-white/20 text-white shadow-2xl mx-4"
+                          side="bottom"
+                          align="center"
+                          sideOffset={8}
+                        >
+                          <div className="space-y-4">
+                            <h4 className="font-semibold text-lg text-center border-b border-white/20 pb-3">Share &ldquo;{tvShow.name}&rdquo;</h4>
+                            
+                            <div className="space-y-2">
+                              {/* Native Share (Mobile) */}
+                              {typeof navigator !== 'undefined' && 'share' in navigator && (
+                                <>
+                                  <Button
+                                    variant="ghost"
+                                    className="w-full justify-start hover:bg-white/10 text-white"
+                                    onClick={handleNativeShare}
+                                  >
+                                    <Share2 className="w-4 h-4 mr-3" />
+                                    Share via device...
+                                  </Button>
+                                  <div className="border-t border-white/10 my-2"></div>
+                                </>
+                              )}
+                              
+                              {/* Copy Link */}
+                              <Button
+                                variant="ghost"
+                                className="w-full justify-start hover:bg-white/10 text-white"
+                                onClick={handleCopyLink}
+                              >
+                                <ExternalLink className="w-4 h-4 mr-3" />
+                                Copy Link
+                              </Button>
+                            </div>
+                            
+                            <div className="border-t border-white/10 pt-2">
+                              <p className="text-xs text-gray-400 mb-3 text-center">Share on social media</p>
+                            
+                            {/* Social Media Options */}
+                            <div className="space-y-2">
+                              <Button
+                                variant="ghost"
+                                className="w-full justify-start hover:bg-blue-500/20 text-blue-400 hover:text-blue-300"
+                                onClick={() => handleSocialShare('twitter')}
+                              >
+                                <div className="w-5 h-5 mr-3 flex items-center justify-center bg-blue-500 rounded text-white font-bold text-xs">
+                                  X
+                                </div>
+                                Share on X (Twitter)
+                              </Button>
+                              
+                              <Button
+                                variant="ghost"
+                                className="w-full justify-start hover:bg-blue-600/20 text-blue-500 hover:text-blue-400"
+                                onClick={() => handleSocialShare('facebook')}
+                              >
+                                <div className="w-5 h-5 mr-3 flex items-center justify-center bg-blue-600 rounded text-white font-bold text-xs">
+                                  f
+                                </div>
+                                Share on Facebook
+                              </Button>
+                              
+                              <Button
+                                variant="ghost"
+                                className="w-full justify-start hover:bg-orange-500/20 text-orange-400 hover:text-orange-300"
+                                onClick={() => handleSocialShare('reddit')}
+                              >
+                                <div className="w-5 h-5 mr-3 flex items-center justify-center bg-orange-500 rounded-full text-white font-bold text-xs">
+                                  r
+                                </div>
+                                Share on Reddit
+                              </Button>
+                              
+                              <Button
+                                variant="ghost"
+                                className="w-full justify-start hover:bg-green-500/20 text-green-400 hover:text-green-300"
+                                onClick={() => handleSocialShare('whatsapp')}
+                              >
+                                <div className="w-5 h-5 mr-3 flex items-center justify-center bg-green-500 rounded-full text-white font-bold text-xs">
+                                  &#8243;
+                                </div>
+                                Share on WhatsApp
+                              </Button>
+                              
+                              <Button
+                                variant="ghost"
+                                className="w-full justify-start hover:bg-blue-700/20 text-blue-400 hover:text-blue-300"
+                                onClick={() => handleSocialShare('linkedin')}
+                              >
+                                <div className="w-5 h-5 mr-3 flex items-center justify-center bg-blue-700 rounded text-white font-bold text-xs">
+                                  in
+                                </div>
+                                Share on LinkedIn
+                              </Button>
+                            </div>
+                            </div>
+                          </div>
+                        </PopoverContent>
+                      </Popover>
                     </div>
                   </div>
                 </div>
               </div>
 
               {/* Main Info Column */}
-              <div className="lg:col-span-3 space-y-6">
+              <div className="lg:col-span-3 space-y-4 md:space-y-6 order-1 lg:order-2">
                 {/* Title and Basic Info */}
                 <div>
-                  <h1 className="text-5xl font-bold text-white mb-3 leading-tight">
+                  <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-2 md:mb-3 leading-tight text-center lg:text-left">
                     {tvShow.name}
                   </h1>
                   
                   {tvShow.tagline && (
-                    <p className="text-xl text-gray-300 italic mb-6">{tvShow.tagline}</p>
+                    <p className="text-base md:text-lg lg:text-xl text-gray-300 italic mb-4 md:mb-6 text-center lg:text-left">{tvShow.tagline}</p>
                   )}
 
-                  <div className="flex flex-wrap items-center gap-6 text-sm text-gray-300 mb-6">
+                  <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 md:gap-6 text-xs sm:text-sm text-gray-300 mb-4 md:mb-6">
                     <div className="flex items-center gap-2">
                       <Calendar className="w-4 h-4" />
                       <span>
@@ -575,48 +794,51 @@ export default function TVShowDetailPage() {
                     
                     <div className="flex items-center gap-2">
                       <Tv className="w-4 h-4" />
-                      <span>
+                      <span className="hidden sm:inline">
                         {tvShow.number_of_seasons} Season{tvShow.number_of_seasons > 1 ? 's' : ''}, {tvShow.number_of_episodes} Episodes
+                      </span>
+                      <span className="sm:hidden">
+                        {tvShow.number_of_seasons}S, {tvShow.number_of_episodes}E
                       </span>
                     </div>
 
-                    <Badge className="bg-green-600/20 text-green-400 border-green-600/50">
+                    <Badge className="bg-green-600/20 text-green-400 border-green-600/50 text-xs">
                       {tvShow.status}
                     </Badge>
                   </div>
 
-                  <div className="flex items-center gap-4 mb-6">
+                  <div className="flex items-center justify-center lg:justify-start gap-4 mb-4 md:mb-6">
                     <div className="flex items-center gap-2">
-                      <Star className="w-6 h-6 fill-yellow-400 text-yellow-400" />
-                      <span className="text-2xl font-bold">{tvShow.vote_average.toFixed(1)}</span>
-                      <span className="text-gray-400">({tvShow.vote_count.toLocaleString()} votes)</span>
+                      <Star className="w-5 h-5 md:w-6 md:h-6 fill-yellow-400 text-yellow-400" />
+                      <span className="text-xl md:text-2xl font-bold">{tvShow.vote_average.toFixed(1)}</span>
+                      <span className="text-gray-400 text-sm md:text-base">({tvShow.vote_count.toLocaleString()} votes)</span>
                     </div>
                   </div>
               </div>
 
                   {/* Genres */}
-                  <div className="flex flex-wrap gap-2 mb-8">
+                  <div className="flex flex-wrap justify-center lg:justify-start gap-2 mb-6 md:mb-8">
                     {tvShow.genres?.map((genre) => (
-                      <Badge key={genre.id} variant="secondary" className="bg-white/10 text-white border-white/20">
+                      <Badge key={genre.id} variant="secondary" className="bg-white/10 text-white border-white/20 text-xs md:text-sm">
                         {genre.name}
                       </Badge>
                     ))}
                   </div>
 
                   {/* Overview */}
-                  <div className="mb-8">
-                    <h2 className="text-2xl font-semibold text-white mb-4">Overview</h2>
-                    <p className="text-gray-300 leading-relaxed text-lg">{tvShow.overview}</p>
+                  <div className="mb-6 md:mb-8">
+                    <h2 className="text-lg md:text-xl lg:text-2xl font-semibold text-white mb-3 md:mb-4 text-center lg:text-left">Overview</h2>
+                    <p className="text-gray-300 leading-relaxed text-sm md:text-base lg:text-lg text-center lg:text-left">{tvShow.overview}</p>
                   </div>
 
                   {/* Creators */}
                   {creators.length > 0 && (
-                    <div>
-                      <h3 className="text-xl font-semibold text-white mb-3">Created By</h3>
-                      <div className="flex flex-wrap gap-4">
+                    <div className="text-center lg:text-left">
+                      <h3 className="text-lg md:text-xl font-semibold text-white mb-3">Created By</h3>
+                      <div className="flex flex-wrap justify-center lg:justify-start gap-3 md:gap-4">
                         {creators.map((creator) => (
                           <div key={creator.id} className="text-gray-300">
-                            <span className="font-medium text-lg">{creator.name}</span>
+                            <span className="font-medium text-sm md:text-base lg:text-lg">{creator.name}</span>
                           </div>
                         ))}
                       </div>
@@ -630,25 +852,30 @@ export default function TVShowDetailPage() {
 
       {/* Detailed Content Sections */}
       <div className="bg-gray-900">
-        <div className="container mx-auto px-4 py-12">
+        <div className="container mx-auto px-4 py-8 md:py-12">
           <Tabs defaultValue="seasons" className="w-full">
-          <TabsList className="grid w-full grid-cols-4 bg-black/40">
-            <TabsTrigger value="seasons">Seasons</TabsTrigger>
-            <TabsTrigger value="cast">Cast & Crew</TabsTrigger>
-            <TabsTrigger value="details">Details</TabsTrigger>
-            <TabsTrigger value="reviews">Reviews</TabsTrigger>
+          <TabsList className="grid w-full grid-cols-4 bg-black/40 h-auto">
+            <TabsTrigger value="seasons" className="text-xs sm:text-sm md:text-base py-2 md:py-3">
+              Seasons
+            </TabsTrigger>
+            <TabsTrigger value="cast" className="text-xs sm:text-sm md:text-base py-2 md:py-3">
+              <span className="hidden min-[480px]:inline">Cast & Crew</span>
+              <span className="min-[480px]:hidden">Cast</span>
+            </TabsTrigger>
+            <TabsTrigger value="details" className="text-xs sm:text-sm md:text-base py-2 md:py-3">Details</TabsTrigger>
+            <TabsTrigger value="reviews" className="text-xs sm:text-sm md:text-base py-2 md:py-3">Reviews</TabsTrigger>
           </TabsList>
 
-          <TabsContent value="seasons" className="mt-6">
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <TabsContent value="seasons" className="mt-4 md:mt-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
               {tvShow.seasons && tvShow.seasons.length > 0 ? (
                 tvShow.seasons
                   .filter(season => season.season_number > 0)
                   .map((season) => (
                 <Card key={season.id} className="bg-black/20 border-white/10">
-                  <CardContent className="p-4">
+                  <CardContent className="p-3 md:p-4">
                     <div className="flex gap-3">
-                      <div className="w-16 h-24 flex-shrink-0 rounded overflow-hidden bg-gray-600 relative">
+                      <div className="w-12 h-18 sm:w-16 sm:h-24 flex-shrink-0 rounded overflow-hidden bg-gray-600 relative">
                         {season.poster_path ? (
                           <Image
                             src={getImageUrl(season.poster_path, 'w185') || ''}
@@ -657,14 +884,17 @@ export default function TVShowDetailPage() {
                             className="object-cover"
                           />
                         ) : (
-                          <Tv className="w-6 h-6 text-gray-400 m-auto mt-9" />
+                          <Tv className="w-4 h-4 sm:w-6 sm:h-6 text-gray-400 m-auto mt-6 sm:mt-9" />
                         )}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <h4 className="font-semibold text-white truncate">{season.name}</h4>
-                        <p className="text-sm text-gray-400">{season.episode_count} episodes</p>
+                        <h4 className="font-semibold text-white truncate text-sm sm:text-base">{season.name}</h4>
+                        <p className="text-xs sm:text-sm text-gray-400">
+                          <span className="hidden sm:inline">{season.episode_count} episodes</span>
+                          <span className="sm:hidden">{season.episode_count} ep</span>
+                        </p>
                         {season.air_date && (
-                          <p className="text-sm text-gray-500">{new Date(season.air_date).getFullYear()}</p>
+                          <p className="text-xs sm:text-sm text-gray-500">{new Date(season.air_date).getFullYear()}</p>
                         )}
                         </div>
                       </div>
@@ -679,17 +909,17 @@ export default function TVShowDetailPage() {
               </div>
           </TabsContent>
 
-          <TabsContent value="cast" className="mt-6">
-            <div className="grid md:grid-cols-2 gap-8">
+          <TabsContent value="cast" className="mt-4 md:mt-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
               {/* Cast */}
               <div>
-                <h3 className="text-xl font-semibold text-white mb-4">Main Cast</h3>
-                <div className="space-y-3">
+                <h3 className="text-lg md:text-xl font-semibold text-white mb-3 md:mb-4">Main Cast</h3>
+                <div className="space-y-2 md:space-y-3">
                   {mainCast.map((actor) => (
                     <Card key={actor.id} className="bg-black/20 border-white/10">
-                      <CardContent className="p-4">
+                      <CardContent className="p-3 md:p-4">
                         <div className="flex items-center gap-3">
-                          <div className="w-12 h-12 rounded-full overflow-hidden bg-gray-600 flex-shrink-0 relative">
+                          <div className="w-10 h-10 md:w-12 md:h-12 rounded-full overflow-hidden bg-gray-600 flex-shrink-0 relative">
                             {actor.profile_path ? (
                               <Image
                                 src={getImageUrl(actor.profile_path, 'w185') || ''}
@@ -698,12 +928,12 @@ export default function TVShowDetailPage() {
                                 className="object-cover"
                               />
                             ) : (
-                              <Users className="w-6 h-6 text-gray-400 m-auto mt-3" />
+                              <Users className="w-4 h-4 md:w-6 md:h-6 text-gray-400 m-auto mt-2 md:mt-3" />
                             )}
                           </div>
-                          <div>
-                            <p className="font-medium text-white">{actor.name}</p>
-                            <p className="text-sm text-gray-400">{actor.character}</p>
+                          <div className="min-w-0 flex-1">
+                            <p className="font-medium text-white text-sm md:text-base truncate">{actor.name}</p>
+                            <p className="text-xs md:text-sm text-gray-400 truncate">{actor.character}</p>
                           </div>
                         </div>
                       </CardContent>
@@ -714,15 +944,15 @@ export default function TVShowDetailPage() {
 
               {/* Creators & Crew */}
               <div>
-                <h3 className="text-xl font-semibold text-white mb-4">Creators & Key Crew</h3>
-                <div className="space-y-3">
+                <h3 className="text-lg md:text-xl font-semibold text-white mb-3 md:mb-4">Creators & Key Crew</h3>
+                <div className="space-y-2 md:space-y-3">
                   {creators.map((person, index) => (
                     <Card key={`${person.id}-${index}`} className="bg-black/20 border-white/10">
-                      <CardContent className="p-4">
+                      <CardContent className="p-3 md:p-4">
                         <div className="flex items-center justify-between">
-                          <div>
-                            <p className="font-medium text-white">{person.name}</p>
-                            <p className="text-sm text-gray-400">Creator</p>
+                          <div className="min-w-0 flex-1">
+                            <p className="font-medium text-white text-sm md:text-base truncate">{person.name}</p>
+                            <p className="text-xs md:text-sm text-gray-400">Creator</p>
                           </div>
                         </div>
                       </CardContent>
@@ -733,38 +963,38 @@ export default function TVShowDetailPage() {
             </div>
           </TabsContent>
 
-          <TabsContent value="details" className="mt-6">
-            <div className="grid md:grid-cols-2 gap-8">
+          <TabsContent value="details" className="mt-4 md:mt-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
               <Card className="bg-black/20 border-white/10">
-                <CardContent className="p-6">
-                  <h3 className="text-xl font-semibold text-white mb-4">Show Info</h3>
-                  <div className="space-y-3">
-                    <div className="flex justify-between">
+                <CardContent className="p-4 md:p-6">
+                  <h3 className="text-lg md:text-xl font-semibold text-white mb-3 md:mb-4">Show Info</h3>
+                  <div className="space-y-2 md:space-y-3">
+                    <div className="flex justify-between text-sm md:text-base">
                       <span className="text-gray-400">Status</span>
                       <span className="text-white">{tvShow.status}</span>
                     </div>
                     {tvShow.first_air_date && (
-                      <div className="flex justify-between">
+                      <div className="flex justify-between text-sm md:text-base">
                         <span className="text-gray-400">First Air Date</span>
-                        <span className="text-white">{new Date(tvShow.first_air_date).toLocaleDateString()}</span>
+                        <span className="text-white text-right">{new Date(tvShow.first_air_date).toLocaleDateString()}</span>
                       </div>
                     )}
                     {tvShow.last_air_date && (
-                      <div className="flex justify-between">
+                      <div className="flex justify-between text-sm md:text-base">
                         <span className="text-gray-400">Last Air Date</span>
-                        <span className="text-white">{new Date(tvShow.last_air_date).toLocaleDateString()}</span>
+                        <span className="text-white text-right">{new Date(tvShow.last_air_date).toLocaleDateString()}</span>
                       </div>
                     )}
-                    <div className="flex justify-between">
+                    <div className="flex justify-between text-sm md:text-base">
                       <span className="text-gray-400">Seasons</span>
                       <span className="text-white">{tvShow.number_of_seasons}</span>
                     </div>
-                    <div className="flex justify-between">
+                    <div className="flex justify-between text-sm md:text-base">
                       <span className="text-gray-400">Episodes</span>
                       <span className="text-white">{tvShow.number_of_episodes}</span>
                     </div>
                     {tvShow.vote_average && (
-                      <div className="flex justify-between">
+                      <div className="flex justify-between text-sm md:text-base">
                         <span className="text-gray-400">Rating</span>
                         <span className="text-white">{tvShow.vote_average.toFixed(1)}/10</span>
                       </div>
@@ -774,13 +1004,13 @@ export default function TVShowDetailPage() {
               </Card>
 
               <Card className="bg-black/20 border-white/10">
-                <CardContent className="p-6">
-                  <h3 className="text-xl font-semibold text-white mb-4">Networks</h3>
-                  <div className="space-y-3">
+                <CardContent className="p-4 md:p-6">
+                  <h3 className="text-lg md:text-xl font-semibold text-white mb-3 md:mb-4">Networks</h3>
+                  <div className="space-y-2 md:space-y-3">
                     {tvShow.networks.slice(0, 5).map((network) => (
-                      <div key={network.id} className="flex items-center gap-3">
+                      <div key={network.id} className="flex items-center gap-2 md:gap-3">
                         {network.logo_path && (
-                          <div className="w-8 h-8 relative">
+                          <div className="w-6 h-6 md:w-8 md:h-8 relative flex-shrink-0">
                             <Image
                               src={getImageUrl(network.logo_path, 'w185') || ''}
                               alt={network.name}
@@ -789,7 +1019,7 @@ export default function TVShowDetailPage() {
                             />
                           </div>
                         )}
-                        <span className="text-gray-300">{network.name}</span>
+                        <span className="text-gray-300 text-sm md:text-base truncate">{network.name}</span>
                       </div>
                     ))}
                   </div>
@@ -799,15 +1029,11 @@ export default function TVShowDetailPage() {
           </TabsContent>
 
           <TabsContent value="reviews" className="mt-6">
-            <Card className="bg-black/20 border-white/10">
-              <CardContent className="p-6 text-center">
-                <h3 className="text-xl font-semibold text-white mb-4">Reviews</h3>
-                <p className="text-gray-400 mb-4">Review system coming soon!</p>
-                <p className="text-sm text-gray-500">
-                  This feature will allow users to read and write reviews for movies and TV shows.
-                </p>
-              </CardContent>
-            </Card>
+            <Reviews 
+              tvShowId={tvShow.id.toString()} 
+              contentType="tv" 
+              contentTitle={tvShow.name}
+            />
           </TabsContent>
         </Tabs>
       </div>
@@ -815,10 +1041,11 @@ export default function TVShowDetailPage() {
 
       {/* Trailer Modal */}
       <Dialog open={showTrailerModal} onOpenChange={setShowTrailerModal}>
-        <DialogContent className="max-w-4xl w-full p-0 bg-black border-gray-800">
-          <DialogHeader className="p-4 pb-2">
-            <DialogTitle className="text-white text-lg">
-              {tvShow?.name} - Trailer
+        <DialogContent className="max-w-4xl w-[95vw] sm:w-[90vw] md:w-full p-0 bg-black border-gray-800 max-h-[90vh] overflow-hidden">
+          <DialogHeader className="p-3 md:p-4 pb-2 flex-shrink-0">
+            <DialogTitle className="text-white text-base md:text-lg text-center md:text-left">
+              <span className="hidden sm:inline">{tvShow?.name} - Trailer</span>
+              <span className="sm:hidden">Trailer</span>
             </DialogTitle>
           </DialogHeader>
           <div className="aspect-video w-full">
