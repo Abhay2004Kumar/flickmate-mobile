@@ -1,17 +1,18 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, Suspense } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Slider } from '@/components/ui/slider'
 import { Separator } from '@/components/ui/separator'
-import { Search, Filter, Star, Calendar, Film, Tv, Users, SlidersHorizontal, Grid, List } from 'lucide-react'
+import { Search, Star, Film, Tv, Users, SlidersHorizontal, Grid, List } from 'lucide-react'
 import Link from 'next/link'
+import Image from 'next/image'
 import SmartSearchWidget from '@/components/smart-search-widget'
 
 interface SearchResult {
@@ -69,7 +70,7 @@ const sortOptions = [
   { value: 'release_date.asc', label: 'Oldest' }
 ]
 
-export default function SearchPage() {
+function SearchPageContent() {
   const searchParams = useSearchParams()
   const router = useRouter()
   const [searchQuery, setSearchQuery] = useState(searchParams?.get('q') || '')
@@ -154,7 +155,7 @@ export default function SearchPage() {
     setSortBy('popularity.desc')
   }
 
-  const getImageUrl = (path: string | undefined, type: 'poster' | 'profile') => {
+  const getImageUrl = (path: string | undefined) => {
     if (!path) return null
     return `https://image.tmdb.org/t/p/w500${path}`
   }
@@ -235,7 +236,7 @@ export default function SearchPage() {
                 {/* Content Type */}
                 <div>
                   <label className="text-white font-medium mb-2 block">Content Type</label>
-                  <Tabs value={selectedType} onValueChange={(value) => setSelectedType(value as any)}>
+                  <Tabs value={selectedType} onValueChange={(value) => setSelectedType(value as 'all' | 'movie' | 'tv' | 'person')}>
                     <TabsList className="grid w-full grid-cols-4 bg-black/40">
                       <TabsTrigger value="all" className="text-xs">All</TabsTrigger>
                       <TabsTrigger value="movie" className="text-xs">Movies</TabsTrigger>
@@ -355,10 +356,12 @@ export default function SearchPage() {
                     <>
                       <div className="aspect-[2/3] relative overflow-hidden">
                         {(item.poster_path || item.profile_path) ? (
-                          <img
-                            src={getImageUrl(item.poster_path || item.profile_path, item.media_type === 'person' ? 'profile' : 'poster') || ''}
+                          <Image
+                            src={getImageUrl(item.poster_path || item.profile_path) || '/placeholder-poster.jpg'}
                             alt={item.title || item.name || 'Unknown'}
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                            fill
+                            sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw"
                           />
                         ) : (
                           <div className="w-full h-full bg-gradient-to-br from-purple-500/20 to-pink-500/20 flex items-center justify-center">
@@ -406,10 +409,12 @@ export default function SearchPage() {
                       <div className="flex gap-3">
                         <div className="w-20 h-28 flex-shrink-0 relative overflow-hidden rounded">
                           {(item.poster_path || item.profile_path) ? (
-                            <img
-                              src={getImageUrl(item.poster_path || item.profile_path, item.media_type === 'person' ? 'profile' : 'poster') || ''}
+                            <Image
+                              src={getImageUrl(item.poster_path || item.profile_path) || '/placeholder-poster.jpg'}
                               alt={item.title || item.name || 'Unknown'}
                               className="w-full h-full object-cover"
+                              width={80}
+                              height={112}
                             />
                           ) : (
                             <div className="w-full h-full bg-gradient-to-br from-purple-500/20 to-pink-500/20 flex items-center justify-center">
@@ -483,7 +488,7 @@ export default function SearchPage() {
                   <Search className="w-16 h-16 text-gray-400 mx-auto mb-4" />
                   <h3 className="text-xl font-semibold text-white mb-2">No results found</h3>
                   <p className="text-gray-400 mb-6">
-                    Try adjusting your search terms or filters to find what you're looking for.
+                    Try adjusting your search terms or filters to find what you&apos;re looking for.
                   </p>
                   <Button onClick={resetFilters} variant="outline" className="border-white/20 text-white hover:bg-white/10">
                     Clear All Filters
@@ -506,5 +511,30 @@ export default function SearchPage() {
         )}
       </div>
     </div>
+  )
+}
+
+// Loading component for Suspense fallback
+function SearchPageLoading() {
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 text-white">
+      <div className="container mx-auto px-4 py-8">
+        <div className="max-w-6xl mx-auto">
+          <div className="text-center py-16">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-white mx-auto mb-4"></div>
+            <p className="text-white">Loading search...</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// Main component with Suspense boundary
+export default function SearchPage() {
+  return (
+    <Suspense fallback={<SearchPageLoading />}>
+      <SearchPageContent />
+    </Suspense>
   )
 }

@@ -4,7 +4,18 @@ import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { tmdbMovies } from '@/lib/tmdb'
 
-export async function GET(request: NextRequest) {
+// TMDB API response interfaces
+interface TMDBLanguage {
+  iso_639_1: string
+  name: string
+}
+
+interface TMDBCountry {
+  iso_3166_1: string
+  name: string
+}
+
+export async function GET() {
   try {
     const session = await getServerSession(authOptions)
     
@@ -160,7 +171,7 @@ export async function POST(request: NextRequest) {
 
         // Map TMDB status to ContentStatus enum
         const mapStatus = (tmdbStatus: string) => {
-          const statusMap: { [key: string]: any } = {
+          const statusMap: { [key: string]: string } = {
             'Rumored': 'RUMORED',
             'Planned': 'PLANNED', 
             'In Production': 'IN_PRODUCTION',
@@ -187,8 +198,8 @@ export async function POST(request: NextRequest) {
               posterPath: tmdbMovie.poster_path || '',
               backdropPath: tmdbMovie.backdrop_path || '',
               genreIds: [], // TODO: Map TMDB genre IDs to Genre ObjectIds
-              languages: tmdbMovie.spoken_languages?.map((l: any) => l.iso_639_1) || [],
-              countries: tmdbMovie.production_countries?.map((c: any) => c.iso_3166_1) || [],
+              languages: tmdbMovie.spoken_languages?.map((l: TMDBLanguage) => l.iso_639_1) || [],
+              countries: tmdbMovie.production_countries?.map((c: TMDBCountry) => c.iso_3166_1) || [],
               averageRating: tmdbMovie.vote_average || 0,
               totalRatings: tmdbMovie.vote_count || 0,
               popularity: tmdbMovie.popularity || 0
@@ -196,8 +207,8 @@ export async function POST(request: NextRequest) {
           })
           databaseId = createdMovie.id
           console.log('❤️ Created new movie for favorites:', createdMovie.id)
-        } catch (createError: any) {
-          if (createError.code === 'P2002') {
+        } catch (createError: unknown) {
+          if (createError && typeof createError === 'object' && 'code' in createError && createError.code === 'P2002') {
             // Unique constraint violation, try to find existing movie by imdbId or tmdbId
             console.log('❤️ Unique constraint violation, looking for existing movie...')
             const existingMovie = await prisma.movie.findFirst({

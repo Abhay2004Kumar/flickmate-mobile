@@ -2,6 +2,30 @@ import { NextRequest, NextResponse } from 'next/server'
 import { tmdbSearch } from '@/lib/tmdb'
 import { getImageUrl } from '@/lib/tmdb'
 
+// Search result interfaces
+interface SearchItem {
+  id: number
+  media_type?: string
+  genre_ids?: number[]
+  release_date?: string
+  first_air_date?: string
+  title?: string
+  name?: string
+  overview?: string
+  poster_path?: string | null
+  backdrop_path?: string | null
+  vote_average?: number
+  vote_count?: number
+  profile_path?: string | null
+  known_for_department?: string
+  popularity?: number
+  known_for?: SearchItem[]
+  adult?: boolean
+  original_title?: string
+  original_name?: string
+  origin_country?: string[]
+}
+
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url)
@@ -50,14 +74,14 @@ export async function GET(request: NextRequest) {
     if (filteredResults.length > 0) {
       // Filter by genre
       if (genre && type !== 'person') {
-        filteredResults = filteredResults.filter((item: any) => 
+        filteredResults = filteredResults.filter((item: SearchItem) => 
           item.genre_ids && item.genre_ids.includes(parseInt(genre))
         )
       }
       
       // Filter by year range
       if ((yearMin || yearMax) && type !== 'person') {
-        filteredResults = filteredResults.filter((item: any) => {
+        filteredResults = filteredResults.filter((item: SearchItem) => {
           const releaseYear = item.release_date 
             ? new Date(item.release_date).getFullYear()
             : item.first_air_date 
@@ -75,7 +99,7 @@ export async function GET(request: NextRequest) {
       
       // Filter by rating range
       if ((ratingMin || ratingMax) && type !== 'person') {
-        filteredResults = filteredResults.filter((item: any) => {
+        filteredResults = filteredResults.filter((item: SearchItem) => {
           const rating = item.vote_average || 0
           const minRating = ratingMin ? parseFloat(ratingMin) : 0
           const maxRating = ratingMax ? parseFloat(ratingMax) : 10
@@ -86,7 +110,7 @@ export async function GET(request: NextRequest) {
       
       // Sort results
       if (sortBy && type !== 'person') {
-        filteredResults.sort((a: any, b: any) => {
+        filteredResults.sort((a: SearchItem, b: SearchItem) => {
           const [field, order] = sortBy.split('.')
           
           let aValue, bValue
@@ -114,7 +138,7 @@ export async function GET(request: NextRequest) {
     }
 
     // Transform results based on media type
-    const transformedResults = filteredResults?.map((item: any) => {
+    const transformedResults = filteredResults?.map((item: SearchItem) => {
       const baseItem = {
         id: item.id,
         tmdbId: item.id,
@@ -134,8 +158,8 @@ export async function GET(request: NextRequest) {
             release_date: item.release_date,
             poster_path: item.poster_path,
             backdrop_path: item.backdrop_path,
-            posterUrl: getImageUrl(item.poster_path, 'poster', 'medium'),
-            backdropUrl: getImageUrl(item.backdrop_path, 'backdrop', 'medium'),
+            posterUrl: item.poster_path ? getImageUrl(item.poster_path, 'poster', 'medium') : null,
+            backdropUrl: item.backdrop_path ? getImageUrl(item.backdrop_path, 'backdrop', 'medium') : null,
             vote_average: item.vote_average || 0,
             vote_count: item.vote_count || 0,
             genre_ids: item.genre_ids || []
@@ -150,8 +174,8 @@ export async function GET(request: NextRequest) {
             first_air_date: item.first_air_date,
             poster_path: item.poster_path,
             backdrop_path: item.backdrop_path,
-            posterUrl: getImageUrl(item.poster_path, 'poster', 'medium'),
-            backdropUrl: getImageUrl(item.backdrop_path, 'backdrop', 'medium'),
+            posterUrl: item.poster_path ? getImageUrl(item.poster_path, 'poster', 'medium') : null,
+            backdropUrl: item.backdrop_path ? getImageUrl(item.backdrop_path, 'backdrop', 'medium') : null,
             vote_average: item.vote_average || 0,
             vote_count: item.vote_count || 0,
             genre_ids: item.genre_ids || [],
@@ -163,14 +187,14 @@ export async function GET(request: NextRequest) {
             ...baseItem,
             name: item.name,
             profile_path: item.profile_path,
-            profileUrl: getImageUrl(item.profile_path, 'profile', 'medium'),
+            profileUrl: item.profile_path ? getImageUrl(item.profile_path, 'profile', 'medium') : null,
             known_for_department: item.known_for_department,
-            known_for: item.known_for?.slice(0, 3)?.map((knownItem: any) => ({
+            known_for: item.known_for?.slice(0, 3)?.map((knownItem: SearchItem) => ({
               id: knownItem.id,
               media_type: knownItem.media_type,
               title: knownItem.title || knownItem.name,
               poster_path: knownItem.poster_path,
-              posterUrl: getImageUrl(knownItem.poster_path, 'poster', 'small'),
+              posterUrl: knownItem.poster_path ? getImageUrl(knownItem.poster_path, 'poster', 'small') : null,
               release_date: knownItem.release_date || knownItem.first_air_date
             })) || []
           }

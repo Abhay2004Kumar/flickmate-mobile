@@ -1,8 +1,6 @@
 import { NextAuthOptions, DefaultSession } from 'next-auth'
 import { PrismaAdapter } from '@next-auth/prisma-adapter'
 import GoogleProvider from 'next-auth/providers/google'
-import CredentialsProvider from 'next-auth/providers/credentials'
-import bcrypt from 'bcryptjs'
 import { prisma } from '@/lib/prisma'
 
 // Extend NextAuth types
@@ -40,7 +38,7 @@ export const authOptions: NextAuthOptions = {
     strategy: 'jwt'
   },
   callbacks: {
-    async signIn({ user, account, profile, email, credentials }) {
+    async signIn({ user, account }) {
       // For OAuth providers, create username if it doesn't exist
       if (account?.provider !== 'credentials' && user.email) {
         try {
@@ -77,7 +75,7 @@ export const authOptions: NextAuthOptions = {
       else if (new URL(url).origin === baseUrl) return url
       return baseUrl
     },
-    async jwt({ token, user, account }) {
+    async jwt({ token, user }) {
       if (user) {
         return {
           ...token,

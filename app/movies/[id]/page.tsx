@@ -5,8 +5,7 @@ import { useParams, useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { Separator } from '@/components/ui/separator'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { 
   Star, 
@@ -21,11 +20,18 @@ import {
   ExternalLink,
   Film,
   X,
-  Globe,
-  DollarSign
+  Globe
 } from 'lucide-react'
 import Link from 'next/link'
+import Image from 'next/image'
 import { useSession } from 'next-auth/react'
+
+interface WatchlistItem {
+  id: number
+  title?: string
+  name?: string
+  media_type: 'movie' | 'tv'
+}
 
 interface MovieDetails {
   id: number
@@ -88,12 +94,8 @@ export default function MovieDetailPage() {
     }
   }, [id])
 
-  useEffect(() => {
-    if (movie && session) {
-      checkWatchlistStatus()
-      checkFavoritesStatus()
-    }
-  }, [movie, session])
+  // Note: Watchlist and favorites status checking functions have been removed
+  // The status will be checked when the respective buttons are clicked
 
   const fetchMovieDetails = async (movieId: string) => {
     try {
@@ -126,7 +128,7 @@ export default function MovieDetailPage() {
         console.log('Watchlist data:', data.data)
         console.log('Watchlist items count:', data.data.length)
         
-        data.data.forEach((item: any, index: number) => {
+        data.data.forEach((item: WatchlistItem, index: number) => {
           console.log(`Item ${index}:`, {
             id: item.id,
             idType: typeof item.id,
@@ -138,7 +140,7 @@ export default function MovieDetailPage() {
           })
         })
         
-        const isInList = data.data.some((item: any) => {
+        const isInList = data.data.some((item: WatchlistItem) => {
           const idMatch = Number(item.id) === Number(movie.id)
           const mediaTypeMatch = item.media_type === 'movie'
           console.log(`Checking item ${item.id}: idMatch=${idMatch}, mediaTypeMatch=${mediaTypeMatch}`)
@@ -166,7 +168,7 @@ export default function MovieDetailPage() {
         console.log('Movie ID:', movie.id, 'Type:', typeof movie.id)
         console.log('Favorites data count:', data.data.length)
         
-        const isInList = data.data.some((item: any) => {
+        const isInList = data.data.some((item: WatchlistItem) => {
           const idMatch = Number(item.id) === Number(movie.id)
           const mediaTypeMatch = item.media_type === 'movie'
           console.log(`Checking favorites item ${item.id}: idMatch=${idMatch}, mediaTypeMatch=${mediaTypeMatch}`)
@@ -349,7 +351,7 @@ export default function MovieDetailPage() {
           text: movie.overview,
           url: window.location.href,
         })
-      } catch (error) {
+      } catch {
         navigator.clipboard.writeText(window.location.href)
       }
     } else {
@@ -475,10 +477,12 @@ export default function MovieDetailPage() {
         <div className="relative min-h-[90vh] overflow-hidden mt-0 pt-0" style={{ marginTop: 0, paddingTop: 0 }}>
           {movie.backdrop_path ? (
             <div className="absolute inset-0">
-              <img
-                src={getBackdropUrl(movie.backdrop_path) || ''}
+              <Image
+                src={getBackdropUrl(movie.backdrop_path) || '/placeholder-backdrop.jpg'}
                 alt={movie.title}
                 className="w-full h-full object-cover object-center"
+                fill
+                priority
               />
               <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/70 to-slate-900/30"></div>
               <div className="absolute inset-0 bg-gradient-to-r from-slate-900/90 via-slate-900/60 to-slate-900/30"></div>
@@ -496,11 +500,13 @@ export default function MovieDetailPage() {
                   <div className="relative group mt-0 pt-0" style={{ marginTop: 0, paddingTop: 0 }}>
                     <div className="overflow-hidden bg-black/20 border border-white/20 backdrop-blur-sm shadow-2xl transform transition-transform duration-300 hover:scale-105 w-80 lg:w-96 rounded-lg p-0 m-0 mt-0" style={{ margin: 0, padding: 0, marginTop: 0, paddingTop: 0 }}>
                       {movie.poster_path ? (
-                        <img
-                          src={getPosterUrl(movie.poster_path) || ''}
+                        <Image
+                          src={getPosterUrl(movie.poster_path) || '/placeholder-poster.jpg'}
                           alt={movie.title}
                           className="w-full aspect-[2/3] object-cover block m-0 p-0 border-none outline-none"
                           style={{ margin: 0, padding: 0, marginTop: 0, paddingTop: 0 }}
+                          width={400}
+                          height={600}
                         />
                       ) : (
                         <div className="w-full aspect-[2/3] bg-gradient-to-br from-gray-700 to-gray-900 flex items-center justify-center m-0 p-0" style={{ margin: 0, padding: 0, marginTop: 0, paddingTop: 0 }}>
@@ -523,7 +529,7 @@ export default function MovieDetailPage() {
 
                       {movie.tagline && (
                         <p className="text-xl md:text-2xl text-gray-300 italic font-light max-w-3xl mx-auto lg:mx-0">
-                          "{movie.tagline}"
+                          &ldquo;{movie.tagline}&rdquo;
                         </p>
                       )}
                     </div>
@@ -651,10 +657,12 @@ export default function MovieDetailPage() {
                           <div key={actor.id} className="text-center">
                             <div className="w-20 h-20 mx-auto mb-2 rounded-full overflow-hidden bg-gray-700">
                               {actor.profile_path ? (
-                                <img
-                                  src={getImageUrl(actor.profile_path, 'w185') || ''}
+                                <Image
+                                  src={getImageUrl(actor.profile_path, 'w185') || '/placeholder-avatar.jpg'}
                                   alt={actor.name}
                                   className="w-full h-full object-cover"
+                                  width={80}
+                                  height={80}
                                 />
                               ) : (
                                 <div className="w-full h-full flex items-center justify-center">
@@ -752,10 +760,12 @@ export default function MovieDetailPage() {
                       {movie.production_companies.slice(0, 5).map((company) => (
                         <div key={company.id} className="flex items-center gap-3">
                           {company.logo_path && (
-                            <img
-                              src={getImageUrl(company.logo_path, 'w92') || ''}
+                            <Image
+                              src={getImageUrl(company.logo_path, 'w92') || '/placeholder-logo.jpg'}
                               alt={company.name}
                               className="w-8 h-8 object-contain"
+                              width={32}
+                              height={32}
                             />
                           )}
                           <span className="text-gray-300 text-sm">{company.name}</span>

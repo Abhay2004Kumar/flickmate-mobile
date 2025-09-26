@@ -16,7 +16,7 @@ export default function SignInPage() {
       setIsLoading(true)
       setError('')
       await signIn(provider, { callbackUrl: '/' })
-    } catch (error) {
+    } catch {
       setError('Something went wrong. Please try again.')
       setIsLoading(false)
     }

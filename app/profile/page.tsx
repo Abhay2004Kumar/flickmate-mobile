@@ -1,8 +1,9 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
+import Image from 'next/image'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -10,8 +11,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
+
 import { 
   User, 
   Edit, 
@@ -78,19 +78,7 @@ export default function ProfilePage() {
     location: ''
   })
 
-  useEffect(() => {
-    if (status === 'unauthenticated') {
-      router.push('/auth/signin')
-      return
-    }
-    
-    if (session) {
-      fetchProfile()
-      fetchRecentActivity()
-    }
-  }, [session, status, router])
-
-  const fetchProfile = async () => {
+  const fetchProfile = useCallback(async () => {
     try {
       const response = await fetch('/api/profile')
       const data = await response.json()
@@ -139,9 +127,9 @@ export default function ProfilePage() {
     } finally {
       setLoading(false)
     }
-  }
+  }, [session])
 
-  const fetchRecentActivity = async () => {
+  const fetchRecentActivity = useCallback(async () => {
     try {
       // TODO: Replace with actual API call
       const mockActivity: RecentActivity[] = [
@@ -177,7 +165,19 @@ export default function ProfilePage() {
     } catch (error) {
       console.error('Failed to fetch recent activity:', error)
     }
-  }
+  }, [])
+
+  useEffect(() => {
+    if (status === 'unauthenticated') {
+      router.push('/auth/signin')
+      return
+    }
+    
+    if (session) {
+      fetchProfile()
+      fetchRecentActivity()
+    }
+  }, [session, status, router, fetchProfile, fetchRecentActivity])
 
   const handleSaveProfile = async () => {
     try {
@@ -452,10 +452,12 @@ export default function ProfilePage() {
                   <div key={activity.id} className="flex items-center gap-4 p-4 bg-black/20 rounded-lg">
                     <div className="w-12 h-12 flex-shrink-0">
                       {activity.poster_path ? (
-                        <img
-                          src={getImageUrl(activity.poster_path) || ''}
+                        <Image
+                          src={getImageUrl(activity.poster_path) || '/placeholder-poster.jpg'}
                           alt={activity.title}
                           className="w-full h-full object-cover rounded"
+                          width={48}
+                          height={48}
                         />
                       ) : (
                         <div className="w-full h-full bg-gray-600 rounded flex items-center justify-center">

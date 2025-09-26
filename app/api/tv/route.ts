@@ -2,6 +2,24 @@ import { NextRequest, NextResponse } from 'next/server'
 import { tmdbTV, getImageUrl } from '@/lib/tmdb'
 import { prisma } from '@/lib/prisma'
 
+// Interface for TMDB TV show data
+interface TMDBTVShow {
+  id: number
+  name: string
+  original_name: string
+  overview: string
+  first_air_date: string
+  poster_path: string | null
+  backdrop_path: string | null
+  genre_ids: number[]
+  original_language: string
+  vote_average: number
+  vote_count: number
+  popularity: number
+  origin_country: string[]
+  adult?: boolean
+}
+
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url)
@@ -28,7 +46,7 @@ export async function GET(request: NextRequest) {
     }
 
     // Transform TMDB data to match our schema and add image URLs
-    const transformedTVShows = data.results?.map((show: any) => ({
+    const transformedTVShows = data.results?.map((show: TMDBTVShow) => ({
       tmdbId: show.id,
       name: show.name,
       originalName: show.original_name,
@@ -43,8 +61,8 @@ export async function GET(request: NextRequest) {
       totalRatings: show.vote_count || 0,
       popularity: show.popularity || 0,
       // Add processed image URLs
-      posterUrl: getImageUrl(show.poster_path, 'poster', 'medium'),
-      backdropUrl: getImageUrl(show.backdrop_path, 'backdrop', 'large'),
+      posterUrl: show.poster_path ? getImageUrl(show.poster_path, 'poster', 'medium') : null,
+      backdropUrl: show.backdrop_path ? getImageUrl(show.backdrop_path, 'backdrop', 'large') : null,
       adult: show.adult || false
     })) || []
 

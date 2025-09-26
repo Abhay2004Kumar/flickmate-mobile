@@ -192,9 +192,9 @@ export class GeminiRecommendationService {
       
       // Validate and clean the recommendations
       return recommendations
-        .filter((rec: any) => rec.title && rec.reason)
+        .filter((rec: Partial<MovieRecommendation>) => rec.title && rec.reason)
         .slice(0, 8) // Ensure max 8 recommendations
-        .map((rec: any) => ({
+        .map((rec: Partial<MovieRecommendation>) => ({
           title: rec.title,
           year: rec.year || undefined,
           genre: rec.genre || 'Unknown',

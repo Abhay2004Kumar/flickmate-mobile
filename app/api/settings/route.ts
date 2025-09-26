@@ -3,7 +3,31 @@ import { getServerSession } from 'next-auth/next'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 
-export async function GET(request: NextRequest) {
+// Interfaces for settings data
+interface MoodPreferences {
+  theme?: string
+  autoplay?: boolean
+  enableNotifications?: boolean
+  emailNotifications?: boolean
+  maturityFilter?: boolean
+  preferredQuality?: string
+  privacy?: {
+    profileVisibility?: string
+    watchlistVisibility?: string
+    showWatchHistory?: boolean
+    allowRecommendations?: boolean
+  }
+  notificationSettings?: {
+    newReleases?: boolean
+    watchlistUpdates?: boolean
+    friendActivity?: boolean
+    systemUpdates?: boolean
+    emailDigest?: boolean
+    pushNotifications?: boolean
+  }
+}
+
+export async function GET() {
   try {
     const session = await getServerSession(authOptions)
     
@@ -41,7 +65,7 @@ export async function GET(request: NextRequest) {
     }
     
     // Get saved preferences or use defaults
-    const moodPrefs = user.preferences?.moodPreferences as any || {}
+    const moodPrefs = (user.preferences?.moodPreferences as MoodPreferences) || {}
     
     const settingsData = {
       profile: {

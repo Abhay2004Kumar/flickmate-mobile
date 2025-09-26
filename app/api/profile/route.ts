@@ -3,7 +3,7 @@ import { getServerSession } from 'next-auth/next'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 
-export async function GET(request: NextRequest) {
+export async function GET() {
   try {
     const session = await getServerSession(authOptions)
     
@@ -79,6 +79,8 @@ export async function GET(request: NextRequest) {
         totalHours: (movieFavoritesCount * 120) + (tvFavoritesCount * 45 * 10), // Estimated
         favoriteGenres: user.preferences?.favoriteGenres || ['Action', 'Thriller', 'Comedy'],
         watchlistCount: watchlistCount,
+        movieWatchlistCount: movieWatchlistCount,
+        tvWatchlistCount: tvWatchlistCount,
         reviewsCount: reviewsCount,
         favoritesCount: favoritesCount
       },

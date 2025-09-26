@@ -21,11 +21,26 @@ import {
 import { Icons } from '@/components/ui/icons'
 import { Search, Film, Tv, Users, Star, TrendingUp, PlayCircle, Menu, X, Bookmark, Settings, LogOut } from 'lucide-react'
 
+interface TrendingContent {
+  id: number
+  tmdbId: number
+  mediaType: string
+  media_type: string
+  title?: string
+  name?: string
+  overview?: string
+  poster_path?: string
+  backdrop_path?: string
+  release_date?: string
+  first_air_date?: string
+  vote_average?: number
+}
+
 export default function HomePage() {
   const { data: session, status } = useSession()
   const router = useRouter()
   const [searchQuery, setSearchQuery] = useState('')
-  const [trendingContent, setTrendingContent] = useState<any[]>([])
+  const [trendingContent, setTrendingContent] = useState<TrendingContent[]>([])
   const [loading, setLoading] = useState(true)
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [loadingMore, setLoadingMore] = useState(false)
@@ -264,7 +279,7 @@ export default function HomePage() {
                 type="text"
                 placeholder="Search movies, TV shows, actors..."
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearchQuery(e.target.value)}
                 className="pl-12 pr-4 py-6 text-lg bg-black/20 border-white/20 text-white placeholder:text-gray-400 focus:border-purple-500 rounded-full"
               />
             </form>
@@ -351,11 +366,13 @@ export default function HomePage() {
                 >
                   <div className="aspect-[2/3] relative overflow-hidden p-0 m-0">
                     {item.poster_path ? (
-                      <img
+                      <Image
                         src={`https://image.tmdb.org/t/p/w500${item.poster_path}`}
-                        alt={item.title || item.name}
+                        alt={item.title || item.name || 'Movie poster'}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 block p-0 m-0 border-0"
                         style={{ margin: 0, padding: 0 }}
+                        fill
+                        sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw"
                       />
                     ) : (
                       <div className="w-full h-full bg-gradient-to-br from-purple-500/20 to-pink-500/20 flex items-center justify-center p-0 m-0">
@@ -376,9 +393,10 @@ export default function HomePage() {
                     </h3>
                     <p className="text-sm text-gray-400 mb-2">
                       {item.media_type === 'tv' ? 'TV Show' : 'Movie'} • {
-                        item.release_date || item.first_air_date 
-                          ? new Date(item.release_date || item.first_air_date).getFullYear()
-                          : 'TBA'
+                        (() => {
+                          const date = item.release_date || item.first_air_date
+                          return date ? new Date(date).getFullYear() : 'TBA'
+                        })()
                       }
                     </p>
                     <div className="flex items-center justify-between">
@@ -513,33 +531,4 @@ const features = [
   }
 ]
 
-const trendingItems = [
-  {
-    title: 'Dune: Part Two',
-    year: '2024',
-    rating: 'PG-13',
-    score: '8.9',
-    type: Film
-  },
-  {
-    title: 'The Bear',
-    year: '2024',
-    rating: 'TV-MA',
-    score: '9.1',
-    type: Tv
-  },
-  {
-    title: 'Oppenheimer',
-    year: '2023',
-    rating: 'R',
-    score: '8.4',
-    type: Film
-  },
-  {
-    title: 'Wednesday',
-    year: '2022',
-    rating: 'TV-14',
-    score: '8.2',
-    type: Tv
-  }
-]
+

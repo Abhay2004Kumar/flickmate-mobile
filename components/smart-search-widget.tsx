@@ -59,7 +59,7 @@ const smartSuggestions: SmartSearchSuggestion[] = [
 ]
 
 export default function SmartSearchWidget({ onSearch, currentQuery }: SmartSearchProps) {
-  const [naturalQuery, setNaturalQuery] = useState('')
+  const [naturalQuery, setNaturalQuery] = useState(currentQuery || '')
   const [aiQuery, setAiQuery] = useState('')
   const [loading, setLoading] = useState(false)
 
@@ -156,7 +156,7 @@ export default function SmartSearchWidget({ onSearch, currentQuery }: SmartSearc
                     <Search className="w-4 h-4 text-purple-400 mt-0.5 shrink-0" />
                     <div>
                       <p className="text-white text-sm font-medium group-hover:text-purple-300 transition-colors">
-                        "{suggestion.query}"
+                        &quot;{suggestion.query}&quot;
                       </p>
                       <p className="text-xs text-gray-400 mt-1">
                         {suggestion.explanation}

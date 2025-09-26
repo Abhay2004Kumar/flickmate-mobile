@@ -29,7 +29,7 @@ export default function SignUpPage() {
       } else {
         router.push('/')
       }
-    } catch (err) {
+    } catch {
       setError('Something went wrong. Please try again.')
     } finally {
       setIsLoading(false)

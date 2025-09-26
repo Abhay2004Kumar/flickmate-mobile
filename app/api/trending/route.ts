@@ -1,5 +1,29 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { tmdbTrending, getImageUrl } from '@/lib/tmdb'
+import { tmdbTrending } from '@/lib/tmdb'
+
+// Trending result interface
+interface TrendingItem {
+  id: number
+  media_type: string
+  popularity?: number
+  adult?: boolean
+  title?: string
+  name?: string
+  original_title?: string
+  original_name?: string
+  overview?: string
+  poster_path?: string | null
+  backdrop_path?: string | null
+  release_date?: string
+  first_air_date?: string
+  vote_average?: number
+  vote_count?: number
+  genre_ids?: number[]
+  origin_country?: string[]
+  profile_path?: string | null
+  known_for_department?: string
+  known_for?: TrendingItem[]
+}
 
 export async function GET(request: NextRequest) {
   try {
@@ -13,7 +37,7 @@ export async function GET(request: NextRequest) {
     )
 
     // Transform trending results
-    const transformedResults = data.results?.map((item: any) => {
+    const transformedResults = data.results?.map((item: TrendingItem) => {
       const baseItem = {
         tmdbId: item.id,
         mediaType: item.media_type,
@@ -64,7 +88,7 @@ export async function GET(request: NextRequest) {
             name: item.name,
             profile_path: item.profile_path,
             known_for_department: item.known_for_department,
-            known_for: item.known_for?.slice(0, 3)?.map((knownItem: any) => ({
+            known_for: item.known_for?.slice(0, 3)?.map((knownItem: TrendingItem) => ({
               id: knownItem.id,
               media_type: knownItem.media_type,
               title: knownItem.title || knownItem.name,

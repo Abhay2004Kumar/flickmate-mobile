@@ -1,5 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server'
 
+// Interface for TMDB season data
+interface TMDBSeason {
+  id: number
+  name: string
+  season_number: number
+  episode_count: number
+  air_date: string | null
+  poster_path: string | null
+  overview: string
+}
+
 const TMDB_API_KEY = process.env.TMDB_API_KEY
 const TMDB_BASE_URL = 'https://api.themoviedb.org/3'
 
@@ -66,7 +77,7 @@ export async function GET(
       : { results: [] }
 
     // Fetch season details if available
-    const seasonPromises = details.seasons?.slice(0, 5).map((season: any) =>
+    const seasonPromises = details.seasons?.slice(0, 5).map((season: TMDBSeason) =>
       fetch(`${TMDB_BASE_URL}/tv/${tvId}/season/${season.season_number}?api_key=${TMDB_API_KEY}&language=en-US`)
         .then(res => res.ok ? res.json() : null)
         .catch(() => null)

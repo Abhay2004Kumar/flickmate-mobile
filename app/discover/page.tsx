@@ -1,21 +1,19 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { useSession } from 'next-auth/react'
+
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Separator } from '@/components/ui/separator'
 import { 
   Sparkles, 
   Star, 
-  Calendar, 
   Film, 
-  Tv, 
   Brain, 
   Heart,
   Zap,
@@ -26,11 +24,10 @@ import {
   Clock,
   Smile,
   Frown,
-  Meh,
-  Sun,
-  Moon
+  Meh
 } from 'lucide-react'
 import Link from 'next/link'
+import Image from 'next/image'
 import MovieMatchmaker from '@/components/movie-matchmaker'
 
 interface AIRecommendation {
@@ -74,7 +71,6 @@ const genres = [
 const decades = ['2020s', '2010s', '2000s', '1990s', '1980s', '1970s', '1960s', 'Classic (Pre-1960s)']
 
 export default function DiscoveryPage() {
-  const { data: session } = useSession()
   const [recommendations, setRecommendations] = useState<AIRecommendation[]>([])
   const [loading, setLoading] = useState(false)
   const [selectedMood, setSelectedMood] = useState('')
@@ -108,7 +104,17 @@ export default function DiscoveryPage() {
     }
   }
 
-  const generateRecommendations = async (customRequest?: any) => {
+  const generateRecommendations = async (customRequest?: Partial<{
+    currentMood: string
+    userPreferences: {
+      favoriteGenres?: string[]
+      favoriteActors?: string[]
+      favoriteDirectors?: string[]
+      preferredDecades?: string[]
+    }
+    specificRequest?: string
+    contextualInfo?: Record<string, unknown>
+  }>) => {
     setLoading(true)
     try {
       const requestBody = customRequest || {
@@ -425,11 +431,11 @@ export default function DiscoveryPage() {
                   >
                     <div className="aspect-[2/3] relative overflow-hidden p-0 m-0">
                       {rec.tmdbData?.poster_path ? (
-                        <img
+                        <Image
                           src={getImageUrl(rec.tmdbData.poster_path) || ''}
                           alt={rec.title}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 block p-0 m-0 border-0"
-                          style={{ margin: 0, padding: 0 }}
+                          fill
+                          className="object-cover group-hover:scale-105 transition-transform duration-300"
                         />
                       ) : (
                         <div className="w-full h-full bg-gradient-to-br from-purple-500/20 to-pink-500/20 flex items-center justify-center p-0 m-0">

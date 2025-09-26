@@ -1,6 +1,21 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { tmdbMovies, getImageUrl } from '@/lib/tmdb'
-import { prisma } from '@/lib/prisma'
+
+interface TMDBMovieResult {
+  id: number
+  title: string
+  original_title: string
+  overview: string
+  release_date: string | null
+  poster_path: string | null
+  backdrop_path: string | null
+  genre_ids: number[]
+  original_language: string
+  vote_average: number
+  vote_count: number
+  popularity: number
+  adult?: boolean
+}
 
 export async function GET(request: NextRequest) {
   try {
@@ -28,7 +43,7 @@ export async function GET(request: NextRequest) {
     }
 
     // Transform TMDB data to match our schema and add image URLs
-    const transformedMovies = data.results?.map((movie: any) => ({
+    const transformedMovies = data.results?.map((movie: TMDBMovieResult) => ({
       tmdbId: movie.id,
       title: movie.title,
       originalTitle: movie.original_title,
@@ -42,8 +57,8 @@ export async function GET(request: NextRequest) {
       totalRatings: movie.vote_count || 0,
       popularity: movie.popularity || 0,
       // Add processed image URLs
-      posterUrl: getImageUrl(movie.poster_path, 'poster', 'medium'),
-      backdropUrl: getImageUrl(movie.backdrop_path, 'backdrop', 'large'),
+      posterUrl: movie.poster_path ? getImageUrl(movie.poster_path, 'poster', 'medium') : null,
+      backdropUrl: movie.backdrop_path ? getImageUrl(movie.backdrop_path, 'backdrop', 'large') : null,
       adult: movie.adult || false
     })) || []
 

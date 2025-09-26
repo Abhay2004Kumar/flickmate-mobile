@@ -10,8 +10,7 @@ import { Switch } from '@/components/ui/switch'
 import { Label } from '@/components/ui/label'
 import { 
   Sparkles, 
-  Heart, 
-  Zap, 
+  Heart,  
   Clock, 
   Users, 
   Star,
@@ -22,6 +21,7 @@ import {
   Play
 } from 'lucide-react'
 import Link from 'next/link'
+import Image from 'next/image'
 
 interface MatchmakerPreferences {
   runtime: number[]
@@ -43,6 +43,24 @@ interface MovieMatch {
   reason: string
   matchScore: number
   runtime?: number
+  tmdbData?: {
+    id: number
+    title: string
+    overview: string
+    poster_path?: string
+    vote_average: number
+    release_date: string
+    media_type: 'movie' | 'tv'
+    runtime?: number
+  }
+}
+
+interface RecommendationData {
+  title: string
+  year?: number
+  genre: string
+  reason: string
+  confidence: number
   tmdbData?: {
     id: number
     title: string
@@ -113,7 +131,7 @@ export default function MovieMatchmaker() {
       const data = await response.json()
       
       if (data.success) {
-        const movieMatches: MovieMatch[] = data.data.recommendations.map((rec: any) => ({
+        const movieMatches: MovieMatch[] = data.data.recommendations.map((rec: RecommendationData) => ({
           title: rec.title,
           year: rec.year,
           rating: rec.tmdbData?.vote_average || 0,
@@ -222,7 +240,7 @@ export default function MovieMatchmaker() {
             </div>
 
             <div>
-              <Label className="text-white font-medium mb-4 block">What's your vibe?</Label>
+              <Label className="text-white font-medium mb-4 block">What&apos;s your vibe?</Label>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                 {vibes.map((vibe) => (
                   <Button
@@ -425,7 +443,7 @@ export default function MovieMatchmaker() {
             </CardHeader>
             <CardContent>
               <p className="text-gray-300 mb-4">
-                Based on: "{buildSearchQuery()}"
+                Based on: &quot;{buildSearchQuery()}&quot;
               </p>
             </CardContent>
           </Card>
@@ -442,10 +460,11 @@ export default function MovieMatchmaker() {
                 >
                   <div className="aspect-[2/3] relative overflow-hidden">
                     {match.tmdbData?.poster_path ? (
-                      <img
+                      <Image
                         src={getImageUrl(match.tmdbData.poster_path) || ''}
                         alt={match.title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        fill
+                        className="object-cover group-hover:scale-105 transition-transform duration-300"
                       />
                     ) : (
                       <div className="w-full h-full bg-gradient-to-br from-pink-500/20 to-purple-500/20 flex items-center justify-center">

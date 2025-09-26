@@ -34,8 +34,11 @@ export const getImageUrl = (path: string, type: 'poster' | 'backdrop' | 'profile
   return `${TMDB_IMAGE_BASE_URL}/${imageSize}${path}`
 }
 
+// Type definitions for API parameters
+type TMDBParams = Record<string, string | number | boolean | undefined>
+
 // Generic API request function
-export const tmdbRequest = async (endpoint: string, params?: Record<string, any>) => {
+export const tmdbRequest = async (endpoint: string, params?: TMDBParams) => {
   if (!TMDB_API_KEY) {
     throw new Error('TMDB API key is not configured')
   }
@@ -163,7 +166,7 @@ export const tmdbMovies = {
     withCompanies?: number[]
     withKeywords?: number[]
   } = {}) => {
-    const params: Record<string, any> = {
+    const params: TMDBParams = {
       page: filters.page || 1,
       sort_by: filters.sortBy || 'popularity.desc'
     }
@@ -251,7 +254,7 @@ export const tmdbTV = {
     withNetworks?: number[]
     withCompanies?: number[]
   } = {}) => {
-    const params: Record<string, any> = {
+    const params: TMDBParams = {
       page: filters.page || 1,
       sort_by: filters.sortBy || 'popularity.desc'
     }
@@ -355,7 +358,7 @@ export const tmdbTrending = {
     tmdbRequest(`/trending/${mediaType}/${timeWindow}`)
 }
 
-export default {
+const tmdbApi = {
   movies: tmdbMovies,
   tv: tmdbTV,
   people: tmdbPeople,
@@ -365,3 +368,5 @@ export default {
   getImageUrl,
   IMAGE_SIZES
 }
+
+export default tmdbApi

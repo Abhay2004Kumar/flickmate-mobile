@@ -3,8 +3,48 @@ import { getServerSession } from 'next-auth/next'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { tmdbMovies, tmdbTV } from '@/lib/tmdb'
+import { TVStatus } from '@prisma/client'
 
-export async function GET(request: NextRequest) {
+// Interfaces for TMDB data
+interface TMDBTVDetails {
+  id: number
+  name: string
+  original_name: string
+  overview: string
+  first_air_date: string
+  last_air_date: string | null
+  number_of_episodes: number | null
+  number_of_seasons: number | null
+  status: string
+  poster_path: string | null
+  backdrop_path: string | null
+  vote_average: number
+  vote_count: number
+  popularity: number
+  genre_ids?: number[]
+  genres?: Array<{ id: number; name: string }>
+  origin_country: string[]
+  spoken_languages?: Array<{ iso_639_1: string; name: string; english_name: string }>
+  external_ids?: {
+    imdb_id: string | null;
+    freebase_mid: string | null;
+    freebase_id: string | null;
+    tvdb_id: number | null;
+    tvrage_id: number | null;
+    wikidata_id: string | null;
+    facebook_id: string | null;
+    instagram_id: string | null;
+    twitter_id: string | null;
+  };
+  tagline?: string;
+}
+
+// Status mapping type
+type StatusMap = {
+  [key: string]: string
+}
+
+export async function GET() {
   try {
     const session = await getServerSession(authOptions)
     
@@ -115,7 +155,7 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json()
-    const { movieId, tvShowId, mediaType } = body
+    const { movieId, tvShowId } = body
     const userId = session.user.id
 
     if (!userId) {
@@ -148,7 +188,7 @@ export async function POST(request: NextRequest) {
           
           // Map TMDB status to ContentStatus enum
           const mapStatus = (tmdbStatus: string) => {
-            const statusMap: { [key: string]: any } = {
+            const statusMap: StatusMap = {
               'Rumored': 'RUMORED',
               'Planned': 'PLANNED', 
               'In Production': 'IN_PRODUCTION',
@@ -176,16 +216,16 @@ export async function POST(request: NextRequest) {
               posterPath: tmdbMovie.poster_path,
               backdropPath: tmdbMovie.backdrop_path,
               genreIds: [], // TODO: Map TMDB genre IDs to Genre ObjectIds
-              languages: tmdbMovie.spoken_languages?.map((l: any) => l.iso_639_1) || [],
-              countries: tmdbMovie.production_countries?.map((c: any) => c.iso_3166_1) || [],
+              languages: tmdbMovie.spoken_languages?.map((l: { iso_639_1: string }) => l.iso_639_1) || [],
+              countries: tmdbMovie.production_countries?.map((c: { iso_3166_1: string }) => c.iso_3166_1) || [],
               averageRating: tmdbMovie.vote_average || 0,
               totalRatings: tmdbMovie.vote_count || 0,
               popularity: tmdbMovie.popularity || 0
             }
           })
           console.log('✅ Created new movie:', movie.title, 'DB ID:', movie.id, 'TMDB ID:', movie.tmdbId)
-        } catch (createError: any) {
-          if (createError.code === 'P2002') {
+        } catch (createError) {
+          if ((createError as { code?: string }).code === 'P2002') {
             // Unique constraint violation, try to find existing movie
             console.log('🔄 Unique constraint violation, looking for existing movie...')
             const existingMovie = await prisma.movie.findFirst({
@@ -224,17 +264,17 @@ export async function POST(request: NextRequest) {
     // Handle TV shows - find or create in database
     if (tvShowId) {
       // TV Status mapping function for use throughout TV show handling
-      const mapTvStatus = (tmdbStatus: string) => {
-        const statusMap: { [key: string]: any } = {
-          'Returning Series': 'RETURNING_SERIES',
-          'In Production': 'IN_PRODUCTION', 
-          'Planned': 'PLANNED',
-          'Ended': 'ENDED',
-          'Canceled': 'CANCELED',
-          'Cancelled': 'CANCELED',
-          'Pilot': 'PILOT'
+      const mapTvStatus = (tmdbStatus: string): TVStatus => {
+        const statusMap: { [key: string]: TVStatus } = {
+          'Returning Series': TVStatus.RETURNING_SERIES,
+          'In Production': TVStatus.IN_PRODUCTION, 
+          'Planned': TVStatus.PLANNED,
+          'Ended': TVStatus.ENDED,
+          'Canceled': TVStatus.CANCELED,
+          'Cancelled': TVStatus.CANCELED,
+          'Pilot': TVStatus.PILOT
         }
-        return statusMap[tmdbStatus] || 'PLANNED'
+        return statusMap[tmdbStatus] || TVStatus.PLANNED
       }
 
       // Check if TV show already exists in database by TMDB ID
@@ -248,46 +288,47 @@ export async function POST(request: NextRequest) {
       if (!tvShow) {
         // Fetch TV show details from TMDB and create in database
         console.log('🔍 TV show not found in DB, fetching from TMDB:', tvShowId)
-        let tmdbTvShow: any = null
+        let tmdbTvShow: TMDBTVDetails | null = null
         try {
           // Use the robust TMDB TV API with retry logic and proper error handling
           tmdbTvShow = await tmdbTV.getDetails(parseInt(tvShowId), ['external_ids'])
           
-          console.log('📝 Creating TV show with data:', {
-            tmdbId: tmdbTvShow.id,
-            name: tmdbTvShow.name,
-            imdbId: tmdbTvShow.external_ids?.imdb_id || 'none',
-            hasImdbId: !!tmdbTvShow.external_ids?.imdb_id
-          })
-          
-          // Double-check if TV show exists before creating
-          console.log('🔍 Double-checking if TV show exists before creation...')
-          const preCreateCheck = await prisma.tVShow.findFirst({
-            where: { tmdbId: tmdbTvShow.id }
-          })
-          
-          if (preCreateCheck) {
-            console.log('✅ Found TV show in pre-create check:', preCreateCheck.name, 'DB ID:', preCreateCheck.id)
-            tvShow = preCreateCheck
-          } else {
-            console.log('📝 Proceeding with TV show creation')
-            tvShow = await prisma.tVShow.create({
-              data: {
-                tmdbId: tmdbTvShow.id,
-                ...(tmdbTvShow.external_ids?.imdb_id && { imdbId: tmdbTvShow.external_ids.imdb_id }), // Only include imdbId if it exists
-                name: tmdbTvShow.name,
-              originalName: tmdbTvShow.original_name,
-              overview: tmdbTvShow.overview || '',
-              tagline: tmdbTvShow.tagline || '',
-              firstAirDate: tmdbTvShow.first_air_date ? new Date(tmdbTvShow.first_air_date) : null,
-              lastAirDate: tmdbTvShow.last_air_date ? new Date(tmdbTvShow.last_air_date) : null,
-              numberOfSeasons: tmdbTvShow.number_of_seasons || 0,
-              numberOfEpisodes: tmdbTvShow.number_of_episodes || 0,
+          if (tmdbTvShow) {
+            console.log('📝 Creating TV show with data:', {
+              tmdbId: tmdbTvShow.id,
+              name: tmdbTvShow.name,
+              imdbId: tmdbTvShow.external_ids?.imdb_id || 'none',
+              hasImdbId: !!tmdbTvShow.external_ids?.imdb_id
+            })
+            
+            // Double-check if TV show exists before creating
+            console.log('🔍 Double-checking if TV show exists before creation...')
+            const preCreateCheck = await prisma.tVShow.findFirst({
+              where: { tmdbId: tmdbTvShow.id }
+            })
+            
+            if (preCreateCheck) {
+              console.log('✅ Found TV show in pre-create check:', preCreateCheck.name, 'DB ID:', preCreateCheck.id)
+              tvShow = preCreateCheck
+            } else {
+              console.log('📝 Proceeding with TV show creation')
+              tvShow = await prisma.tVShow.create({
+                data: {
+                  tmdbId: tmdbTvShow.id,
+                  ...(tmdbTvShow.external_ids?.imdb_id && { imdbId: tmdbTvShow.external_ids.imdb_id }), // Only include imdbId if it exists
+                  name: tmdbTvShow.name,
+                originalName: tmdbTvShow.original_name,
+                overview: tmdbTvShow.overview || '',
+                tagline: tmdbTvShow.tagline || '',
+                firstAirDate: tmdbTvShow.first_air_date ? new Date(tmdbTvShow.first_air_date) : null,
+                lastAirDate: tmdbTvShow.last_air_date ? new Date(tmdbTvShow.last_air_date) : null,
+                numberOfSeasons: tmdbTvShow.number_of_seasons || 0,
+                numberOfEpisodes: tmdbTvShow.number_of_episodes || 0,
               status: mapTvStatus(tmdbTvShow.status || 'Planned'),
               posterPath: tmdbTvShow.poster_path,
               backdropPath: tmdbTvShow.backdrop_path,
               genreIds: [], // TODO: Map TMDB genre IDs to Genre ObjectIds
-              languages: tmdbTvShow.spoken_languages?.map((l: any) => l.iso_639_1) || [],
+              languages: tmdbTvShow.spoken_languages?.map((l: { iso_639_1: string }) => l.iso_639_1) || [],
               countries: tmdbTvShow.origin_country || [],
               averageRating: tmdbTvShow.vote_average || 0,
               totalRatings: tmdbTvShow.vote_count || 0,
@@ -295,19 +336,21 @@ export async function POST(request: NextRequest) {
             }
           })
           console.log('✅ Created new TV show:', tvShow.name, 'DB ID:', tvShow.id, 'TMDB ID:', tvShow.tmdbId)
+            }
           }
-        } catch (createError: any) {
-          if (createError.code === 'P2002') {
+        } catch (createError: unknown) {
+          const prismaError = createError as { code?: string }
+          if (prismaError.code === 'P2002' && tmdbTvShow) {
             // Unique constraint violation, try to find existing TV show
             console.log('🔄 Unique constraint violation, looking for existing TV show...')
             console.log('🔍 Searching for TV show with TMDB ID:', tmdbTvShow.id)
-            console.log('🔍 Searching for TV show with IMDB ID:', tmdbTvShow?.external_ids?.imdb_id || 'none')
+            console.log('🔍 Searching for TV show with IMDB ID:', tmdbTvShow.external_ids?.imdb_id || 'none')
             
             const existingTvShow = await prisma.tVShow.findFirst({
               where: {
                 OR: [
                   { tmdbId: tmdbTvShow.id },
-                  ...(tmdbTvShow?.external_ids?.imdb_id ? [{ imdbId: tmdbTvShow.external_ids.imdb_id }] : [])
+                  ...(tmdbTvShow.external_ids?.imdb_id ? [{ imdbId: tmdbTvShow.external_ids.imdb_id }] : [])
                 ]
               }
             })
@@ -337,7 +380,7 @@ export async function POST(request: NextRequest) {
               })
               
               // Try to find one with our TMDB ID
-              const matchingShow = tvShowsWithNullImdb.find(show => show.tmdbId === tmdbTvShow.id)
+              const matchingShow = tmdbTvShow ? tvShowsWithNullImdb.find(show => tmdbTvShow && show.tmdbId === tmdbTvShow.id) : undefined
               if (matchingShow) {
                 tvShow = matchingShow
                 console.log('✅ Found matching TV show with null imdbId:', tvShow.name, 'DB ID:', tvShow.id)
@@ -361,7 +404,7 @@ export async function POST(request: NextRequest) {
                       posterPath: tmdbTvShow.poster_path,
                       backdropPath: tmdbTvShow.backdrop_path,
                       genreIds: [],
-                      languages: tmdbTvShow.spoken_languages?.map((l: any) => l.iso_639_1) || [],
+                      languages: tmdbTvShow.spoken_languages?.map((l: { iso_639_1: string }) => l.iso_639_1) || [],
                       countries: tmdbTvShow.origin_country || [],
                       averageRating: tmdbTvShow.vote_average || 0,
                       totalRatings: tmdbTvShow.vote_count || 0,
@@ -388,10 +431,12 @@ export async function POST(request: NextRequest) {
           }
         }
       } else {
-        console.log('✅ Found existing TV show:', tvShow.name, 'DB ID:', tvShow.id, 'TMDB ID:', tvShow.tmdbId)
+        console.log('✅ Found existing TV show:', tvShow?.name, 'DB ID:', tvShow?.id, 'TMDB ID:', tvShow?.tmdbId)
       }
       
-      dbTvShowId = tvShow.id  // Use database ID, not TMDB ID
+      if (tvShow) {
+        dbTvShowId = tvShow.id  // Use database ID, not TMDB ID
+      }
     }
 
     // Get or create user's watchlist entry
@@ -424,7 +469,10 @@ export async function POST(request: NextRequest) {
     }
 
     // Add to appropriate array
-    const updateData: any = {}
+    const updateData: {
+      movieIds?: { push: string }
+      tvShowIds?: { push: string }
+    } = {}
     
     if (dbMovieId) {
       updateData.movieIds = {
@@ -538,10 +586,6 @@ export async function DELETE(request: NextRequest) {
       )
     }
 
-    // Check if item exists in arrays
-    const movieExists = dbMovieId && watchlistEntry.movieIds.includes(dbMovieId)
-    const tvShowExists = dbTvShowId && watchlistEntry.tvShowIds.includes(dbTvShowId)
-
     // Special case: if movie wasn't found in database, try to remove by searching all entries
     // This handles cases where a movie was deleted from DB but still exists in user's watchlist
     let movieFoundInWatchlist = false
@@ -592,7 +636,10 @@ export async function DELETE(request: NextRequest) {
     }
 
     // Remove from appropriate array
-    const updateData: any = {}
+    const updateData: {
+      movieIds?: string[]
+      tvShowIds?: string[]
+    } = {}
     
     if (dbMovieId && finalMovieExists) {
       updateData.movieIds = watchlistEntry.movieIds.filter(id => id !== dbMovieId)

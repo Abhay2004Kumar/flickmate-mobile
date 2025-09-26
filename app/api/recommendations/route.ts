@@ -4,6 +4,20 @@ import { authOptions } from '@/lib/auth'
 import { geminiService, RecommendationRequest } from '@/lib/gemini'
 import { tmdbSearch } from '@/lib/tmdb'
 
+// TMDB search result interface
+interface TMDBSearchResult {
+  id: number
+  media_type: 'movie' | 'tv'
+  title?: string
+  name?: string
+  release_date?: string
+  first_air_date?: string
+  poster_path?: string | null
+  backdrop_path?: string | null
+  overview?: string
+  vote_average?: number
+}
+
 export async function POST(request: NextRequest) {
   try {
     const session = await getServerSession(authOptions)
@@ -34,7 +48,7 @@ export async function POST(request: NextRequest) {
           let tmdbData = null
           if (searchResults.results && searchResults.results.length > 0) {
             // Find the best match (preferably with matching year)
-            const exactMatch = searchResults.results.find((result: any) => {
+            const exactMatch = searchResults.results.find((result: TMDBSearchResult) => {
               const resultYear = result.release_date 
                 ? new Date(result.release_date).getFullYear()
                 : result.first_air_date 
@@ -97,11 +111,15 @@ export async function GET(request: NextRequest) {
     const mood = searchParams.get('mood') || 'relaxed'
     const genre = searchParams.get('genre')
     const decade = searchParams.get('decade')
-    const type = searchParams.get('type') || 'movie'
     
     // Create a basic recommendation request
+    const validMoods = ['relaxed', 'happy', 'sad', 'excited', 'adventurous', 'romantic', 'thrilled', 'nostalgic', 'curious'] as const
+    type ValidMood = typeof validMoods[number]
+    const isValidMood = (value: string): value is ValidMood => validMoods.includes(value as ValidMood)
+    const validMood: ValidMood = isValidMood(mood) ? mood : 'relaxed'
+    
     const recommendationRequest: RecommendationRequest = {
-      currentMood: mood as any,
+      currentMood: validMood,
       userPreferences: {
         favoriteGenres: genre ? [genre] : undefined,
         preferredDecades: decade ? [decade] : undefined
@@ -140,7 +158,7 @@ export async function GET(request: NextRequest) {
               genre_ids: tmdbData.genre_ids
             } : null
           }
-        } catch (error) {
+        } catch {
           return recommendation
         }
       })

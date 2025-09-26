@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useCallback } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { useSession } from 'next-auth/react'
@@ -10,7 +10,7 @@ import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Search, Filter, Grid, List, Star, Calendar, Users, Tv, Plus, Check } from 'lucide-react'
+import { Search, Grid, List, Star, Tv, Plus, Check } from 'lucide-react'
 
 interface TVShow {
   tmdbId: number
@@ -31,12 +31,25 @@ interface TVShow {
   adult: boolean
 }
 
-interface TVShowsResponse {
-  tvShows: TVShow[]
-  page: number
-  totalPages: number
-  totalResults: number
+interface SearchResultItem {
+  media_type: 'tv' | 'movie'
+  id: number
+  name?: string
+  title?: string
+  overview: string
+  first_air_date?: string
+  release_date?: string
+  poster_path: string
+  backdrop_path: string
+  vote_average: number
 }
+
+// interface TVShowsResponse {
+//   tvShows: TVShow[]
+//   page: number
+//   totalPages: number
+//   totalResults: number
+// }
 
 const categories = [
   { id: 'popular', name: 'Popular' },
@@ -56,11 +69,7 @@ export default function TVShowsPage() {
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid')
   const [watchlist, setWatchlist] = useState<number[]>([])
 
-  useEffect(() => {
-    fetchTVShows()
-  }, [selectedCategory, currentPage])
-
-  const fetchTVShows = async () => {
+  const fetchTVShows = useCallback(async () => {
     try {
       setLoading(true)
       const response = await fetch(`/api/tv?category=${selectedCategory}&page=${currentPage}`)
@@ -77,7 +86,11 @@ export default function TVShowsPage() {
     } finally {
       setLoading(false)
     }
-  }
+  }, [selectedCategory, currentPage])
+
+  useEffect(() => {
+    fetchTVShows()
+  }, [fetchTVShows])
 
   const handleSearch = async () => {
     if (!searchQuery.trim()) {
@@ -91,7 +104,7 @@ export default function TVShowsPage() {
       const data = await response.json()
 
       if (data.success) {
-        setTvShows(data.data.filter((item: any) => item.media_type === 'tv'))
+        setTvShows(data.data.filter((item: SearchResultItem) => item.media_type === 'tv'))
         setCurrentPage(1)
         setTotalPages(1)
       }

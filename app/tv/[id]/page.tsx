@@ -1,16 +1,13 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import Image from 'next/image'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { Separator } from '@/components/ui/separator'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { Progress } from '@/components/ui/progress'
 import { 
   Star, 
   Calendar, 
@@ -20,16 +17,8 @@ import {
   Bookmark,
   Share2,
   Play,
-  ArrowLeft,
-  Globe,
-  Film,
-  Award,
-  PlayCircle,
-  User,
-  ChevronRight,
-  Info
+  ArrowLeft
 } from 'lucide-react'
-import Link from 'next/link'
 import { useSession } from 'next-auth/react'
 
 interface TVShowDetails {
@@ -111,6 +100,26 @@ interface TVShowDetails {
   spoken_languages: Array<{ iso_639_1: string; name: string }>
 }
 
+// interface Season {
+//   id: number
+//   name: string
+//   season_number: number
+//   episode_count: number
+//   air_date: string
+//   poster_path?: string
+//   overview?: string
+// }
+
+interface WatchlistItem {
+  id: string
+  media_type: 'movie' | 'tv'
+}
+
+interface FavoriteItem {
+  id: string
+  media_type: 'movie' | 'tv'
+}
+
 export default function TVShowDetailPage() {
   const params = useParams()
   const router = useRouter()
@@ -120,26 +129,11 @@ export default function TVShowDetailPage() {
   const [error, setError] = useState<string | null>(null)
   const [isInWatchlist, setIsInWatchlist] = useState(false)
   const [isFavorite, setIsFavorite] = useState(false)
-  const [selectedSeason, setSelectedSeason] = useState<number>(1)
+
   const [showTrailerModal, setShowTrailerModal] = useState(false)
   const [notification, setNotification] = useState<{message: string, type: 'success' | 'error'} | null>(null)
 
-  useEffect(() => {
-    if (params?.id) {
-      fetchTVShowDetails(params.id as string)
-    }
-  }, [params?.id])
-
-  useEffect(() => {
-    if (notification) {
-      const timer = setTimeout(() => {
-        setNotification(null)
-      }, 3000)
-      return () => clearTimeout(timer)
-    }
-  }, [notification])
-
-  const fetchTVShowDetails = async (tvId: string) => {
+  const fetchTVShowDetails = useCallback(async (tvId: string) => {
     setLoading(true)
     setError(null)
     try {
@@ -148,7 +142,6 @@ export default function TVShowDetailPage() {
       
       if (data.success) {
         setTVShow(data.data)
-        setSelectedSeason(data.data.seasons?.find((s: any) => s.season_number > 0)?.season_number || 1)
         
         // Check if TV show is in user's watchlist and favorites
         if (session) {
@@ -164,9 +157,10 @@ export default function TVShowDetailPage() {
     } finally {
       setLoading(false)
     }
-  }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [session])
 
-  const checkWatchlistStatus = async (tvId: string) => {
+  const checkWatchlistStatus = useCallback(async (tvId: string) => {
     if (!tvShow || !session) return
     
     try {
@@ -178,7 +172,7 @@ export default function TVShowDetailPage() {
         console.log('TV Show ID:', tvId, 'Type:', typeof tvId)
         console.log('Watchlist data count:', data.data.length)
         
-        const isInList = data.data.some((item: any) => {
+        const isInList = data.data.some((item: WatchlistItem) => {
           const idMatch = Number(item.id) === Number(tvId)
           const mediaTypeMatch = item.media_type === 'tv'
           console.log(`Checking watchlist item ${item.id}: idMatch=${idMatch}, mediaTypeMatch=${mediaTypeMatch}`)
@@ -192,9 +186,9 @@ export default function TVShowDetailPage() {
     } catch (error) {
       console.error('Failed to check watchlist status:', error)
     }
-  }
+  }, [tvShow, session])
 
-  const checkFavoriteStatus = async (tvId: string) => {
+  const checkFavoriteStatus = useCallback(async (tvId: string) => {
     if (!tvShow || !session) return
     
     try {
@@ -206,7 +200,7 @@ export default function TVShowDetailPage() {
         console.log('TV Show ID:', tvId, 'Type:', typeof tvId)
         console.log('Favorites data count:', data.data.length)
         
-        const isInList = data.data.some((item: any) => {
+        const isInList = data.data.some((item: FavoriteItem) => {
           const idMatch = Number(item.id) === Number(tvId)
           const mediaTypeMatch = item.media_type === 'tv'
           console.log(`Checking favorites item ${item.id}: idMatch=${idMatch}, mediaTypeMatch=${mediaTypeMatch}`)
@@ -220,22 +214,17 @@ export default function TVShowDetailPage() {
     } catch (error) {
       console.error('Failed to check favorites status:', error)
     }
-  }
+  }, [tvShow, session])
 
   const getImageUrl = (path: string, size = 'w500') => {
     return path ? `https://image.tmdb.org/t/p/${size}${path}` : null
   }
 
-
-
-  const formatDate = (dateString: string) => {
-    if (!dateString) return 'TBA'
-    return new Date(dateString).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric'
-    })
-  }
+  useEffect(() => {
+    if (params?.id && typeof params.id === 'string') {
+      fetchTVShowDetails(params.id)
+    }
+  }, [params?.id, fetchTVShowDetails])
 
   const formatYear = (dateString: string) => {
     if (!dateString) return 'TBA'
@@ -370,7 +359,7 @@ export default function TVShowDetailPage() {
           text: tvShow.overview,
           url: window.location.href,
         })
-      } catch (error) {
+      } catch {
         navigator.clipboard.writeText(window.location.href)
       }
     } else {
@@ -385,9 +374,7 @@ export default function TVShowDetailPage() {
     return trailer ? `https://www.youtube.com/watch?v=${trailer.key}` : null
   }
 
-  const currentSeasonDetails = tvShow?.seasonsDetails?.find(
-    season => season.season_number === selectedSeason
-  )
+
 
   if (loading) {
     return (
@@ -661,12 +648,13 @@ export default function TVShowDetailPage() {
                 <Card key={season.id} className="bg-black/20 border-white/10">
                   <CardContent className="p-4">
                     <div className="flex gap-3">
-                      <div className="w-16 h-24 flex-shrink-0 rounded overflow-hidden bg-gray-600">
+                      <div className="w-16 h-24 flex-shrink-0 rounded overflow-hidden bg-gray-600 relative">
                         {season.poster_path ? (
-                          <img
+                          <Image
                             src={getImageUrl(season.poster_path, 'w185') || ''}
                             alt={season.name}
-                            className="w-full h-full object-cover"
+                            fill
+                            className="object-cover"
                           />
                         ) : (
                           <Tv className="w-6 h-6 text-gray-400 m-auto mt-9" />
@@ -701,12 +689,13 @@ export default function TVShowDetailPage() {
                     <Card key={actor.id} className="bg-black/20 border-white/10">
                       <CardContent className="p-4">
                         <div className="flex items-center gap-3">
-                          <div className="w-12 h-12 rounded-full overflow-hidden bg-gray-600 flex-shrink-0">
+                          <div className="w-12 h-12 rounded-full overflow-hidden bg-gray-600 flex-shrink-0 relative">
                             {actor.profile_path ? (
-                              <img
+                              <Image
                                 src={getImageUrl(actor.profile_path, 'w185') || ''}
                                 alt={actor.name}
-                                className="w-full h-full object-cover"
+                                fill
+                                className="object-cover"
                               />
                             ) : (
                               <Users className="w-6 h-6 text-gray-400 m-auto mt-3" />
@@ -791,11 +780,14 @@ export default function TVShowDetailPage() {
                     {tvShow.networks.slice(0, 5).map((network) => (
                       <div key={network.id} className="flex items-center gap-3">
                         {network.logo_path && (
-                          <img
-                            src={getImageUrl(network.logo_path, 'w185') || ''}
-                            alt={network.name}
-                            className="w-8 h-8 object-contain"
-                          />
+                          <div className="w-8 h-8 relative">
+                            <Image
+                              src={getImageUrl(network.logo_path, 'w185') || ''}
+                              alt={network.name}
+                              fill
+                              className="object-contain"
+                            />
+                          </div>
                         )}
                         <span className="text-gray-300">{network.name}</span>
                       </div>

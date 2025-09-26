@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { useSession, signOut } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
@@ -11,7 +11,6 @@ import { Textarea } from '@/components/ui/textarea'
 import { Switch } from '@/components/ui/switch'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Badge } from '@/components/ui/badge'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from '@/components/ui/dialog'
 import { 
@@ -20,23 +19,16 @@ import {
   Shield, 
   Bell, 
   Palette, 
-  Globe, 
-  Download, 
   Trash2, 
   LogOut, 
   Save, 
   ArrowLeft, 
   Film, 
-  Eye, 
-  EyeOff,
   Camera,
   AlertTriangle,
   Moon,
   Sun,
-  Volume2,
-  VolumeX,
-  Smartphone,
-  Mail
+  Smartphone
 } from 'lucide-react'
 import Link from 'next/link'
 
@@ -109,18 +101,7 @@ export default function SettingsPage() {
   const [showDeleteDialog, setShowDeleteDialog] = useState(false)
   const [deleteConfirmation, setDeleteConfirmation] = useState('')
 
-  useEffect(() => {
-    if (status === 'unauthenticated') {
-      router.push('/auth/signin')
-      return
-    }
-    
-    if (session) {
-      loadSettings()
-    }
-  }, [session, status, router])
-
-  const loadSettings = async () => {
+  const loadSettings = useCallback(async () => {
     try {
       const response = await fetch('/api/settings')
       const data = await response.json()
@@ -171,7 +152,18 @@ export default function SettingsPage() {
     } finally {
       setLoading(false)
     }
-  }
+  }, [session])
+
+  useEffect(() => {
+    if (status === 'unauthenticated') {
+      router.push('/auth/signin')
+      return
+    }
+    
+    if (session) {
+      loadSettings()
+    }
+  }, [session, status, router, loadSettings])
 
   const saveSettings = async () => {
     if (!settings) return
@@ -202,7 +194,7 @@ export default function SettingsPage() {
     }
   }
 
-  const updateProfile = (field: string, value: any) => {
+  const updateProfile = (field: string, value: string) => {
     if (!settings) return
     setSettings({
       ...settings,
@@ -213,7 +205,7 @@ export default function SettingsPage() {
     })
   }
 
-  const updatePreferences = (field: string, value: any) => {
+  const updatePreferences = (field: string, value: string | boolean) => {
     if (!settings) return
     setSettings({
       ...settings,
@@ -224,7 +216,7 @@ export default function SettingsPage() {
     })
   }
 
-  const updatePrivacy = (field: string, value: any) => {
+  const updatePrivacy = (field: string, value: unknown) => {
     if (!settings) return
     setSettings({
       ...settings,
@@ -235,7 +227,7 @@ export default function SettingsPage() {
     })
   }
 
-  const updateNotifications = (field: string, value: any) => {
+  const updateNotifications = (field: string, value: boolean) => {
     if (!settings) return
     setSettings({
       ...settings,
@@ -567,7 +559,7 @@ export default function SettingsPage() {
                   <div className="flex items-center justify-between">
                     <div>
                       <Label className="text-white">Show watch history</Label>
-                      <p className="text-sm text-gray-400">Allow others to see what you've watched</p>
+                      <p className="text-sm text-gray-400">Allow others to see what you&apos;ve watched</p>
                     </div>
                     <Switch
                       checked={settings.privacy.showWatchHistory}

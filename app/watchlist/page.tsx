@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
@@ -11,23 +11,19 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { 
   Bookmark, 
   Search, 
-  Filter, 
   Star, 
-  Calendar, 
-  Clock, 
   Film, 
   Tv, 
-  X, 
   ArrowLeft,
   Heart,
   Play,
   Trash2,
   Grid,
   List,
-  SortAsc,
-  SortDesc
+
 } from 'lucide-react'
 import Link from 'next/link'
+import Image from 'next/image'
 
 interface WatchlistItem {
   id: number
@@ -94,30 +90,7 @@ export default function WatchlistPage() {
     }
   }, [session, status, router])
 
-  useEffect(() => {
-    applyFiltersAndSearch()
-  }, [watchlist, searchQuery, filterType, filterPriority, filterWatched, sortBy, sortOrder])
-
-  const fetchWatchlist = async () => {
-    try {
-      const response = await fetch('/api/watchlist')
-      const data = await response.json()
-      
-      if (data.success) {
-        setWatchlist(data.data)
-      } else {
-        console.error('Failed to fetch watchlist:', data.error)
-        // Start with empty watchlist if API fails
-        setWatchlist([])
-      }
-    } catch (error) {
-      console.error('Failed to fetch watchlist:', error)
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  const applyFiltersAndSearch = () => {
+  const applyFiltersAndSearch = useCallback(() => {
     let filtered = [...watchlist]
 
     // Search filter
@@ -147,7 +120,7 @@ export default function WatchlistPage() {
 
     // Sort
     filtered.sort((a, b) => {
-      let aValue: any, bValue: any
+      let aValue: string | number | Date, bValue: string | number | Date
       
       switch (sortBy) {
         case 'title':
@@ -178,6 +151,29 @@ export default function WatchlistPage() {
     })
 
     setFilteredWatchlist(filtered)
+  }, [watchlist, searchQuery, filterType, filterPriority, filterWatched, sortBy, sortOrder])
+
+  useEffect(() => {
+    applyFiltersAndSearch()
+  }, [applyFiltersAndSearch])
+
+  const fetchWatchlist = async () => {
+    try {
+      const response = await fetch('/api/watchlist')
+      const data = await response.json()
+      
+      if (data.success) {
+        setWatchlist(data.data)
+      } else {
+        console.error('Failed to fetch watchlist:', data.error)
+        // Start with empty watchlist if API fails
+        setWatchlist([])
+      }
+    } catch (error) {
+      console.error('Failed to fetch watchlist:', error)
+    } finally {
+      setLoading(false)
+    }
   }
 
   const removeFromWatchlist = async (item: WatchlistItem) => {
@@ -433,10 +429,11 @@ export default function WatchlistPage() {
                   <>
                     <div className="aspect-[2/3] relative overflow-hidden">
                       {item.poster_path ? (
-                        <img
+                        <Image
                           src={getImageUrl(item.poster_path) || ''}
-                          alt={item.title || item.name}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                          alt={item.title || item.name || 'Poster'}
+                          fill
+                          className="object-cover group-hover:scale-105 transition-transform duration-300"
                         />
                       ) : (
                         <div className="w-full h-full bg-gradient-to-br from-purple-500/20 to-pink-500/20 flex items-center justify-center">
@@ -514,12 +511,13 @@ export default function WatchlistPage() {
                   </>
                 ) : (
                   <div className="flex gap-4 p-4">
-                    <div className="w-20 h-28 flex-shrink-0 overflow-hidden rounded">
+                    <div className="w-20 h-28 flex-shrink-0 overflow-hidden rounded relative">
                       {item.poster_path ? (
-                        <img
+                        <Image
                           src={getImageUrl(item.poster_path, 'w200') || ''}
-                          alt={item.title || item.name}
-                          className="w-full h-full object-cover"
+                          alt={item.title || item.name || 'Poster'}
+                          fill
+                          className="object-cover"
                         />
                       ) : (
                         <div className="w-full h-full bg-gradient-to-br from-purple-500/20 to-pink-500/20 flex items-center justify-center">
