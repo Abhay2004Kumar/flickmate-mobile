@@ -20,15 +20,15 @@ FlickMate is a modern, feature-rich movie discovery and community platform built
 
 ## 🚀 Tech Stack
 
-- **Frontend**: Next.js 14, React 19, TypeScript, Tailwind CSS
+- **Frontend**: Next.js 15, React 19, TypeScript, Tailwind CSS
 - **Backend**: Next.js API Routes
-- **Database**: PostgreSQL with Prisma ORM
+- **Database**: MongoDB with Prisma ORM
 - **Authentication**: NextAuth.js
-- **UI Components**: Radix UI, Shadcn/ui
+- **UI Components**:  Shadcn/ui
 - **State Management**: React Query
 - **Styling**: Tailwind CSS
 - **Deployment**: Vercel
-- **Other Tools**: ESLint, Prettier, TypeScript
+- **Other Tools**: ESLint, TypeScript
 
 ## 🛠️ Prerequisites
 
