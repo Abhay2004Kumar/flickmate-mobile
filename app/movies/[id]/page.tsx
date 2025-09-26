@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -110,9 +110,6 @@ export default function MovieDetailPage() {
     return () => document.removeEventListener('keydown', handleKeyDown)
   }, [])
 
-  // Note: Watchlist and favorites status checking functions have been removed
-  // The status will be checked when the respective buttons are clicked
-
   const fetchMovieDetails = async (movieId: string) => {
     try {
       // Set loading to true and show a message about saving to database
@@ -139,7 +136,7 @@ export default function MovieDetailPage() {
     }
   }
 
-  const checkWatchlistStatus = async () => {
+  const checkWatchlistStatus = useCallback(async () => {
     if (!movie || !session) return
     
     try {
@@ -179,9 +176,9 @@ export default function MovieDetailPage() {
     } catch (error) {
       console.error('Failed to check watchlist status:', error)
     }
-  }
+  }, [movie, session])
 
-  const checkFavoritesStatus = async () => {
+  const checkFavoritesStatus = useCallback(async () => {
     if (!movie || !session) return
     
     try {
@@ -207,7 +204,15 @@ export default function MovieDetailPage() {
     } catch (error) {
       console.error('Failed to check favorites status:', error)
     }
-  }
+  }, [movie, session])
+
+  // Check watchlist and favorites status when movie and session are available
+  useEffect(() => {
+    if (movie && session) {
+      checkWatchlistStatus()
+      checkFavoritesStatus()
+    }
+  }, [movie, session, checkWatchlistStatus, checkFavoritesStatus])
 
   const getImageUrl = (path: string, size = 'w500') => {
     return path ? `https://image.tmdb.org/t/p/${size}${path}` : null

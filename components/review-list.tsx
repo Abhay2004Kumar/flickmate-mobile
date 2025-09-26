@@ -1,21 +1,26 @@
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { StarRating } from '@/components/ui/star-rating';
+import { Textarea } from '@/components/ui/textarea';
+import { EmojiPicker } from '@/components/ui/emoji-picker';
 import { 
   MoreVertical, 
   Edit, 
   Trash2, 
   AlertTriangle, 
   Calendar,
-  ThumbsUp,
   MessageSquare,
   Eye,
-  EyeOff
+  EyeOff,
+  Send,
+  Heart,
+  ChevronDown,
+  ChevronUp
 } from 'lucide-react';
 import {
   DropdownMenu,
@@ -23,7 +28,11 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { useSession } from 'next-auth/react';
+import {
+  Collapsible,
+  CollapsibleContent,
+} from '@/components/ui/collapsible';
+import { useSession, signIn } from 'next-auth/react';
 import { toast } from 'sonner';
 import { formatDistanceToNow } from 'date-fns';
 
@@ -45,6 +54,23 @@ interface Review {
   };
 }
 
+interface Comment {
+  id: string;
+  content: string;
+  createdAt: string;
+  user: {
+    id: string;
+    username?: string;
+    name?: string;
+    image?: string;
+  };
+}
+
+interface LikeStatus {
+  isLiked: boolean;
+  likesCount: number;
+}
+
 interface ReviewListProps {
   reviews: Review[];
   onEditReview: (review: Review) => void;
@@ -56,11 +82,185 @@ export function ReviewList({ reviews, onEditReview, onDeleteReview, loading }: R
   const { data: session } = useSession();
   const [spoilerVisibility, setSpoilerVisibility] = useState<Record<string, boolean>>({});
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [likeStatuses, setLikeStatuses] = useState<Record<string, LikeStatus>>({});
+  const [comments, setComments] = useState<Record<string, Comment[]>>({});
+  const [showComments, setShowComments] = useState<Record<string, boolean>>({});
+  const [newComment, setNewComment] = useState<Record<string, string>>({});
+  const [loadingComments, setLoadingComments] = useState<Record<string, boolean>>({});
+  const [submittingComment, setSubmittingComment] = useState<Record<string, boolean>>({});
+  const [likingReview, setLikingReview] = useState<Record<string, boolean>>({});
 
   const toggleSpoiler = (reviewId: string) => {
     setSpoilerVisibility(prev => ({
       ...prev,
       [reviewId]: !prev[reviewId]
+    }));
+  };
+
+  // Load like status for each review
+  useEffect(() => {
+    const loadLikeStatuses = async () => {
+      const statuses: Record<string, LikeStatus> = {};
+      
+      for (const review of reviews) {
+        try {
+          const response = await fetch(`/api/reviews/${review.id}/likes`);
+          if (response.ok) {
+            const status = await response.json();
+            statuses[review.id] = status;
+          } else {
+            // Fallback to review data if API fails
+            statuses[review.id] = {
+              isLiked: false,
+              likesCount: review.likesCount
+            };
+          }
+        } catch {
+          statuses[review.id] = {
+            isLiked: false,
+            likesCount: review.likesCount
+          };
+        }
+      }
+      
+      setLikeStatuses(statuses);
+    };
+
+    if (reviews.length > 0) {
+      loadLikeStatuses();
+    }
+  }, [reviews]);
+
+  const handleLike = async (reviewId: string) => {
+    if (!session?.user) {
+      toast.error('Please sign in to like reviews');
+      signIn();
+      return;
+    }
+
+    if (likingReview[reviewId]) return;
+
+    setLikingReview(prev => ({ ...prev, [reviewId]: true }));
+
+    try {
+      const currentStatus = likeStatuses[reviewId];
+      const method = currentStatus?.isLiked ? 'DELETE' : 'POST';
+      
+      const response = await fetch(`/api/reviews/${reviewId}/likes`, {
+        method
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to update like');
+      }
+
+      // Update like status optimistically
+      setLikeStatuses(prev => ({
+        ...prev,
+        [reviewId]: {
+          isLiked: !currentStatus?.isLiked,
+          likesCount: currentStatus?.isLiked 
+            ? (currentStatus.likesCount - 1) 
+            : ((currentStatus?.likesCount || 0) + 1)
+        }
+      }));
+
+    } catch (error) {
+      console.error('Error updating like:', error);
+      toast.error(error instanceof Error ? error.message : 'Failed to update like');
+    } finally {
+      setLikingReview(prev => ({ ...prev, [reviewId]: false }));
+    }
+  };
+
+  const loadComments = async (reviewId: string) => {
+    if (loadingComments[reviewId]) return;
+
+    setLoadingComments(prev => ({ ...prev, [reviewId]: true }));
+
+    try {
+      const response = await fetch(`/api/reviews/${reviewId}/comments`);
+      
+      if (!response.ok) {
+        throw new Error('Failed to load comments');
+      }
+
+      const data = await response.json();
+      setComments(prev => ({ ...prev, [reviewId]: data.comments }));
+    } catch (error) {
+      console.error('Error loading comments:', error);
+      toast.error('Failed to load comments');
+    } finally {
+      setLoadingComments(prev => ({ ...prev, [reviewId]: false }));
+    }
+  };
+
+  const toggleComments = async (reviewId: string) => {
+    const isCurrentlyShown = showComments[reviewId];
+    
+    setShowComments(prev => ({ ...prev, [reviewId]: !isCurrentlyShown }));
+    
+    if (!isCurrentlyShown && !comments[reviewId]) {
+      await loadComments(reviewId);
+    }
+  };
+
+  const handleSubmitComment = async (reviewId: string) => {
+    if (!session?.user) {
+      toast.error('Please sign in to comment on reviews');
+      signIn();
+      return;
+    }
+
+    const content = newComment[reviewId]?.trim();
+    if (!content) {
+      toast.error('Comment cannot be empty');
+      return;
+    }
+
+    if (submittingComment[reviewId]) return;
+
+    setSubmittingComment(prev => ({ ...prev, [reviewId]: true }));
+
+    try {
+      const response = await fetch(`/api/reviews/${reviewId}/comments`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ content })
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to add comment');
+      }
+
+      const data = await response.json();
+      
+      // Update comments list
+      setComments(prev => ({
+        ...prev,
+        [reviewId]: [data.comment, ...(prev[reviewId] || [])]
+      }));
+
+      // Clear the comment input
+      setNewComment(prev => ({ ...prev, [reviewId]: '' }));
+
+      toast.success('Comment added successfully');
+    } catch (error) {
+      console.error('Error adding comment:', error);
+      toast.error(error instanceof Error ? error.message : 'Failed to add comment');
+    } finally {
+      setSubmittingComment(prev => ({ ...prev, [reviewId]: false }));
+    }
+  };
+
+  const handleEmojiSelect = (reviewId: string, emoji: string) => {
+    setNewComment(prev => ({
+      ...prev,
+      [reviewId]: (prev[reviewId] || '') + emoji
     }));
   };
 
@@ -281,15 +481,179 @@ export function ReviewList({ reviews, onEditReview, onDeleteReview, loading }: R
               )}
 
               {/* Engagement */}
-              <div className="flex items-center gap-4 pt-3 border-t border-slate-700/50">
-                <button className="flex items-center gap-1 text-slate-400 hover:text-purple-300 transition-colors">
-                  <ThumbsUp className="w-4 h-4" />
-                  <span className="text-sm">{review.likesCount}</span>
-                </button>
-                <button className="flex items-center gap-1 text-slate-400 hover:text-purple-300 transition-colors">
-                  <MessageSquare className="w-4 h-4" />
-                  <span className="text-sm">{review.commentsCount}</span>
-                </button>
+              <div className="pt-3 border-t border-slate-700/50">
+                <div className="flex items-center gap-4 mb-3">
+                  <button 
+                    onClick={() => handleLike(review.id)}
+                    disabled={likingReview[review.id] || !session?.user || session.user.id === review.user.id}
+                    className={`flex items-center gap-2 transition-colors ${
+                      likeStatuses[review.id]?.isLiked 
+                        ? 'text-red-400 hover:text-red-300' 
+                        : 'text-slate-400 hover:text-purple-300'
+                    } ${!session?.user || session.user.id === review.user.id ? 'opacity-50 cursor-not-allowed' : ''}`}
+                  >
+                    <Heart 
+                      className={`w-4 h-4 ${likeStatuses[review.id]?.isLiked ? 'fill-current' : ''}`} 
+                    />
+                    <span className="text-sm">
+                      {likeStatuses[review.id]?.likesCount ?? review.likesCount}
+                    </span>
+                    {!session?.user && (
+                      <span className="text-xs text-slate-500">Sign in to like</span>
+                    )}
+                  </button>
+                  
+                  <button 
+                    onClick={() => toggleComments(review.id)}
+                    className="flex items-center gap-2 text-slate-400 hover:text-purple-300 transition-colors"
+                  >
+                    <MessageSquare className="w-4 h-4" />
+                    <span className="text-sm">
+                      {comments[review.id]?.length ?? review.commentsCount}
+                    </span>
+                    {showComments[review.id] ? (
+                      <ChevronUp className="w-3 h-3" />
+                    ) : (
+                      <ChevronDown className="w-3 h-3" />
+                    )}
+                  </button>
+                </div>
+
+                {/* Comments Section */}
+                <Collapsible open={showComments[review.id]}>
+                  <CollapsibleContent>
+                    <div className="space-y-3 mt-3">
+                      {/* Add Comment Form */}
+                      {session?.user && session.user.id !== review.user.id && (
+                        <div className="flex gap-3">
+                          <Avatar className="w-8 h-8">
+                            <AvatarImage src={session.user.image || undefined} />
+                            <AvatarFallback className="bg-gradient-to-br from-purple-600 to-pink-600 text-white text-xs">
+                              {session.user.name?.charAt(0) || session.user.email?.charAt(0) || 'U'}
+                            </AvatarFallback>
+                          </Avatar>
+                          <div className="flex-1">
+                            <div className="relative">
+                              <Textarea
+                                placeholder="Write a comment... 😊"
+                                value={newComment[review.id] || ''}
+                                onChange={(e) => setNewComment(prev => ({ 
+                                  ...prev, 
+                                  [review.id]: e.target.value 
+                                }))}
+                                className="bg-slate-800/50 border-slate-600 text-slate-200 placeholder-slate-400 resize-none pr-12"
+                                rows={2}
+                                maxLength={1000}
+                              />
+                              <div className="absolute bottom-2 right-2">
+                                <EmojiPicker onEmojiSelect={(emoji) => handleEmojiSelect(review.id, emoji)} />
+                              </div>
+                            </div>
+                            {/* Quick Reactions */}
+                            <div className="flex items-center gap-1 mt-2 mb-2">
+                              <span className="text-xs text-slate-500 mr-2">Quick:</span>
+                              {['🎬', '⭐', '🔥', '😍', '😱', '😭', '😂'].map((emoji) => (
+                                <button
+                                  key={emoji}
+                                  type="button"
+                                  onClick={() => handleEmojiSelect(review.id, emoji + ' ')}
+                                  className="text-lg hover:scale-110 transition-transform p-1 rounded hover:bg-slate-700/50"
+                                  title={`Add ${emoji}`}
+                                >
+                                  {emoji}
+                                </button>
+                              ))}
+                            </div>
+                            
+                            <div className="flex justify-between items-center">
+                              <div className="flex items-center gap-3">
+                                <span className="text-xs text-slate-500">
+                                  {(newComment[review.id] || '').length}/1000
+                                </span>
+                              </div>
+                              <Button
+                                onClick={() => handleSubmitComment(review.id)}
+                                disabled={
+                                  submittingComment[review.id] || 
+                                  !newComment[review.id]?.trim()
+                                }
+                                size="sm"
+                                className="bg-purple-600 hover:bg-purple-700"
+                              >
+                                <Send className="w-3 h-3 mr-1" />
+                                Comment
+                              </Button>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+
+                      {!session?.user && (
+                        <div className="text-center py-4">
+                          <p className="text-slate-400 text-sm mb-2">Sign in to comment on this review</p>
+                          <Button 
+                            onClick={() => signIn()}
+                            size="sm" 
+                            variant="outline" 
+                            className="border-slate-600 text-slate-300 hover:bg-slate-800"
+                          >
+                            Sign In
+                          </Button>
+                        </div>
+                      )}
+
+                      {/* Comments List */}
+                      {loadingComments[review.id] ? (
+                        <div className="space-y-3">
+                          {[...Array(3)].map((_, idx) => (
+                            <div key={idx} className="flex gap-3 animate-pulse">
+                              <div className="w-8 h-8 bg-slate-700 rounded-full"></div>
+                              <div className="flex-1 space-y-2">
+                                <div className="h-3 bg-slate-700 rounded w-24"></div>
+                                <div className="h-4 bg-slate-700 rounded w-full"></div>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      ) : comments[review.id] && comments[review.id].length > 0 ? (
+                        <div className="space-y-3">
+                          {comments[review.id].map((comment) => {
+                            const commentAuthorName = comment.user.name || comment.user.username || 'Anonymous';
+                            const commentAuthorInitials = commentAuthorName.split(' ').map(n => n[0]).join('').toUpperCase();
+                            
+                            return (
+                              <div key={comment.id} className="flex gap-3 bg-slate-800/30 p-3 rounded-lg">
+                                <Avatar className="w-8 h-8">
+                                  <AvatarImage src={comment.user.image || undefined} />
+                                  <AvatarFallback className="bg-gradient-to-br from-blue-600 to-purple-600 text-white text-xs">
+                                    {commentAuthorInitials}
+                                  </AvatarFallback>
+                                </Avatar>
+                                <div className="flex-1 min-w-0">
+                                  <div className="flex items-center gap-2 mb-1">
+                                    <span className="font-medium text-slate-200 text-sm">
+                                      {commentAuthorName}
+                                    </span>
+                                    <span className="text-xs text-slate-500">
+                                      {formatDistanceToNow(new Date(comment.createdAt), { addSuffix: true })}
+                                    </span>
+                                  </div>
+                                  <p className="text-slate-300 text-sm leading-relaxed whitespace-pre-wrap break-words">
+                                    {comment.content}
+                                  </p>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      ) : showComments[review.id] && (
+                        <p className="text-slate-400 text-sm text-center py-4">
+                          No comments yet. Be the first to comment!
+                        </p>
+                      )}
+                    </div>
+                  </CollapsibleContent>
+                </Collapsible>
               </div>
             </CardContent>
           </Card>
