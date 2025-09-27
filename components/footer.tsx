@@ -104,7 +104,7 @@ export default function Footer() {
         <div className="border-t border-white/10 mt-12 pt-8">
           <div className="flex flex-col md:flex-row justify-between items-center gap-4">
             <div className="flex items-center gap-6 text-gray-400 text-sm">
-              <p>&copy; 2024 FlickMate. All rights reserved.</p>
+              <p>&copy; 2025 FlickMate. All rights reserved.</p>
               <div className="flex items-center gap-2">
                 <Heart className="w-4 h-4 text-red-500" />
                 <span>Made for movie lovers</span>
