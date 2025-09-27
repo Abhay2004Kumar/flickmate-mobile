@@ -38,37 +38,66 @@ export const authOptions: NextAuthOptions = {
     strategy: 'jwt'
   },
   callbacks: {
-    async signIn({ user, account }) {
-      // For OAuth providers, create username if it doesn't exist
-      if (account?.provider !== 'credentials' && user.email) {
+    async signIn({ user, account, profile }) {
+      console.log('SignIn callback triggered:', { user, account, profile });
+      if (account?.provider === 'google') {
+        console.log('Google OAuth sign in attempt');
         try {
+          // Check if user exists by email
           const existingUser = await prisma.user.findUnique({
-            where: { email: user.email }
-          })
-          
-          // If user exists but has no username, generate one
-          if (existingUser && !existingUser.username) {
-            const baseUsername = user.email.split('@')[0].toLowerCase().replace(/[^a-z0-9]/g, '')
-            let username = baseUsername
-            let counter = 1
+            where: { email: user.email! },
+            include: { accounts: true }
+          });
+
+          if (!existingUser) {
+            console.log('Creating new user with email:', user.email);
+            // Generate a username from email
+            const baseUsername = user.email!.split('@')[0].toLowerCase().replace(/[^a-z0-9]/g, '');
+            let username = baseUsername;
+            let counter = 1;
             
-            // Check if username exists and increment if needed
+            // Ensure username is unique
             while (await prisma.user.findUnique({ where: { username } })) {
-              username = `${baseUsername}${counter}`
-              counter++
+              username = `${baseUsername}${counter}`;
+              counter++;
             }
-            
-            await prisma.user.update({
-              where: { email: user.email },
-              data: { username }
-            })
+
+            // Create the user with all required fields
+            await prisma.user.create({
+              data: {
+                email: user.email!,
+                name: user.name || user.email?.split('@')[0] || 'User',
+                image: user.image || null,
+                username: username,
+                emailVerified: new Date(),
+                isVerified: true,
+                role: 'USER',
+                accounts: {
+                  create: {
+                    type: account.type,
+                    provider: account.provider,
+                    providerAccountId: account.providerAccountId,
+                    refresh_token: account.refresh_token,
+                    access_token: account.access_token,
+                    expires_at: account.expires_at,
+                    token_type: account.token_type,
+                    scope: account.scope,
+                    id_token: account.id_token
+                  }
+                }
+              }
+            });
+            return true;
           }
+          return true;
         } catch (error) {
-          console.error('Error updating user username:', error)
+          console.error('Error in signIn callback:', error);
+          return false;
         }
       }
-      return true
+      return true;
     },
+    
     async redirect({ url, baseUrl }) {
       // Allows relative callback URLs
       if (url.startsWith("/")) return `${baseUrl}${url}`
@@ -99,7 +128,7 @@ export const authOptions: NextAuthOptions = {
     },
   },
   pages: {
-    signIn: '/auth/signin',
+    error: '/auth/error',
   },
   secret: process.env.NEXTAUTH_SECRET,
 }

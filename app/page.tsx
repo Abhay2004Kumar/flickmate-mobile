@@ -214,14 +214,9 @@ export default function HomePage() {
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : (
-              <div className="flex items-center space-x-2">
-                <Button variant="ghost" asChild className="text-gray-300 hover:text-white">
-                  <Link href="/auth/signin">Sign In</Link>
-                </Button>
-                <Button asChild className="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600">
-                  <Link href="/auth/signup">Sign Up</Link>
-                </Button>
-              </div>
+              <Button asChild className="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600">
+                <Link href="/auth/signup">Get Started</Link>
+              </Button>
             )}
           </div>
         </div>
@@ -264,20 +259,13 @@ export default function HomePage() {
               </Link>
               
               {!session && (
-                <div className="pt-4 border-t border-white/10 space-y-2">
-                  <Link 
-                    href="/auth/signin" 
-                    className="block text-gray-300 hover:text-white transition-colors py-3 px-2 rounded-md hover:bg-white/10 btn-touch"
-                    onClick={() => setIsMenuOpen(false)}
-                  >
-                    Sign In
-                  </Link>
+                <div className="pt-4 border-t border-white/10">
                   <Link 
                     href="/auth/signup" 
-                    className="block text-purple-400 hover:text-purple-300 transition-colors py-3 px-2 rounded-md hover:bg-purple-500/10 btn-touch"
+                    className="block text-center text-purple-400 hover:text-purple-300 transition-colors py-3 px-2 rounded-md hover:bg-purple-500/10 btn-touch"
                     onClick={() => setIsMenuOpen(false)}
                   >
-                    Sign Up
+                    Get Started
                   </Link>
                 </div>
               )}

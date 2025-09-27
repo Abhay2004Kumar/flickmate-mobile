@@ -75,14 +75,14 @@ function SignUpContent() {
             <p>By signing up, you agree to our Terms of Service and Privacy Policy</p>
           </div>
 
-          <div className="text-center pt-4 border-t">
+          {/* <div className="text-center pt-4 border-t">
             <p className="text-sm text-muted-foreground">
               Already have an account?{' '}
               <Link href="/auth/signin" className="text-primary hover:underline font-medium">
                 Sign in
               </Link>
             </p>
-          </div>
+          </div> */}
         </CardContent>
       </Card>
     </div>
