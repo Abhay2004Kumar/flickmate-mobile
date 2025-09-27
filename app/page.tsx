@@ -493,20 +493,15 @@ const features = [
     title: 'Verified Reviews',
     description: 'Read authentic reviews from verified users and critics with our gamified review system.'
   },
-  {
-    icon: Film,
-    title: 'Multi-Platform Search',
-    description: 'Find where to stream your favorite movies across Netflix, Prime, Disney+, and more.'
-  },
+  // {
+  //   icon: Film,
+  //   title: 'Multi-Platform Search',
+  //   description: 'Find where to stream your favorite movies across Netflix, Prime, Disney+, and more.'
+  // },
   {
     icon: Tv,
     title: 'Comprehensive Database',
-    description: 'Explore movies, TV shows, anime, web series, and even YouTube originals in one place.'
-  },
-  {
-    icon: TrendingUp,
-    title: 'Smart Analytics',
-    description: 'Track your viewing habits, get insights, and discover your viewing patterns.'
+    description: 'Explore movies, TV shows and web series in one place.'
   }
 ]
 

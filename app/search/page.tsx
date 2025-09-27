@@ -173,7 +173,7 @@ function SearchPageContent() {
           </p>
 
           {/* Search Bar */}
-          <form onSubmit={handleSearch} className="relative max-w-4xl mx-auto mb-4 sm:mb-6">
+          <form onSubmit={handleSearch} className="relative w-full max-w-4xl mx-auto mb-4 sm:mb-6">
             <Search className="absolute left-4 sm:left-5 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5 sm:w-6 sm:h-6" />
             <Input
               type="text"
@@ -361,7 +361,7 @@ function SearchPageContent() {
                     {viewMode === 'grid' ? (
                     /* Grid View */
                     <>
-                      <div className="aspect-[2/3] relative overflow-hidden">
+                      <div className="aspect-[2/3] relative overflow-hidden rounded-t-lg">
                         {(item.poster_path || item.profile_path) ? (
                           <Image
                             src={getImageUrl(item.poster_path || item.profile_path) || '/placeholder-poster.jpg'}
@@ -382,11 +382,11 @@ function SearchPageContent() {
                           </div>
                         )}
                       </div>
-                      <CardContent className="p-2 sm:p-3">
-                        <h3 className="font-semibold text-white mb-1 truncate text-xs sm:text-sm leading-tight">
+                      <CardContent className="p-2 sm:p-3 flex-grow flex flex-col">
+                        <h3 className="font-semibold text-white mb-1 line-clamp-2 text-xs sm:text-sm leading-tight min-h-[2.5rem] flex items-center">
                           {item.title || item.name}
                         </h3>
-                        <div className="flex items-center justify-between mb-1 gap-1">
+                        <div className="flex items-center justify-between mb-1 gap-1 mt-auto pt-2">
                           <Badge variant="secondary" className="bg-purple-500/20 text-purple-300 capitalize text-xs px-1.5 py-0.5">
                             {item.media_type}
                           </Badge>
