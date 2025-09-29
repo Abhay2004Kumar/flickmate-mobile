@@ -98,36 +98,48 @@ export async function GET() {
     // Transform to expected format
     const watchlistData = [
       // Transform movies
-      ...movies.map(movie => ({
-        id: movie.tmdbId || 0,
-        title: movie.title,
-        poster_path: movie.posterPath,
-        backdrop_path: movie.backdropPath,
-        overview: movie.overview || '',
-        media_type: 'movie' as const,
-        release_date: movie.releaseDate?.toISOString().split('T')[0] || '',
-        vote_average: movie.averageRating || 0,
-        genre_ids: movie.genreIds || [],
-        addedAt: watchlistEntry.createdAt.toISOString(),
-        priority: 'medium' as const,
-        watched: false
-      })),
+      ...movies.map(movie => {
+        const movieData = {
+          id: movie.tmdbId || 0,
+          title: movie.title,
+          poster_path: movie.posterPath,
+          backdrop_path: movie.backdropPath,
+          overview: movie.overview || '',
+          media_type: 'movie' as const,
+          release_date: movie.releaseDate?.toISOString().split('T')[0] || '',
+          vote_average: movie.averageRating || 0,
+          genre_ids: movie.genreIds || [],
+          addedAt: watchlistEntry.createdAt.toISOString(),
+          priority: 'medium' as const,
+          watched: false
+        }
+        console.log(`🎬 Movie Debug - ${movie.title}:`)
+        console.log(`   - DB averageRating: ${movie.averageRating} (type: ${typeof movie.averageRating})`)
+        console.log(`   - Transformed vote_average: ${movieData.vote_average}`)
+        return movieData
+      }),
       // Transform TV shows
-      ...tvShows.map(tvShow => ({
-        id: tvShow.tmdbId || 0,
-        title: tvShow.name,
-        name: tvShow.name,
-        poster_path: tvShow.posterPath,
-        backdrop_path: tvShow.backdropPath,
-        overview: tvShow.overview || '',
-        media_type: 'tv' as const,
-        first_air_date: tvShow.firstAirDate?.toISOString().split('T')[0] || '',
-        vote_average: tvShow.averageRating || 0,
-        genre_ids: tvShow.genreIds || [],
-        addedAt: watchlistEntry.createdAt.toISOString(),
-        priority: 'medium' as const,
-        watched: false
-      }))
+      ...tvShows.map(tvShow => {
+        const tvShowData = {
+          id: tvShow.tmdbId || 0,
+          title: tvShow.name,
+          name: tvShow.name,
+          poster_path: tvShow.posterPath,
+          backdrop_path: tvShow.backdropPath,
+          overview: tvShow.overview || '',
+          media_type: 'tv' as const,
+          first_air_date: tvShow.firstAirDate?.toISOString().split('T')[0] || '',
+          vote_average: tvShow.averageRating || 0,
+          genre_ids: tvShow.genreIds || [],
+          addedAt: watchlistEntry.createdAt.toISOString(),
+          priority: 'medium' as const,
+          watched: false
+        }
+        console.log(`📺 TV Show Debug - ${tvShow.name}:`)
+        console.log(`   - DB averageRating: ${tvShow.averageRating} (type: ${typeof tvShow.averageRating})`)
+        console.log(`   - Transformed vote_average: ${tvShowData.vote_average}`)
+        return tvShowData
+      })
     ]
 
     return NextResponse.json({
@@ -177,88 +189,69 @@ export async function POST(request: NextRequest) {
 
     // Find or create Movie record if movieId provided (movieId is TMDB ID)
     if (movieId) {
+      // Always fetch latest TMDB data and update rating
+      const tmdbMovie = await tmdbMovies.getDetails(parseInt(movieId.toString()))
+      if (!tmdbMovie) {
+        return NextResponse.json(
+          { success: false, error: 'Failed to fetch movie details from TMDB' },
+          { status: 400 }
+        )
+      }
+      // Map TMDB status to ContentStatus enum
+      const mapStatus = (tmdbStatus: string) => {
+        const statusMap: StatusMap = {
+          'Rumored': 'RUMORED',
+          'Planned': 'PLANNED', 
+          'In Production': 'IN_PRODUCTION',
+          'Post Production': 'POST_PRODUCTION',
+          'Released': 'RELEASED',
+          'Canceled': 'CANCELED',
+          'Cancelled': 'CANCELED'
+        }
+        return statusMap[tmdbStatus] || 'PLANNED'
+      }
       let movie = await prisma.movie.findUnique({
         where: { tmdbId: parseInt(movieId.toString()) }
       })
-
       if (!movie) {
-        // Create movie from TMDB data
-        try {
-          const tmdbMovie = await tmdbMovies.getDetails(parseInt(movieId.toString()))
-          
-          // Map TMDB status to ContentStatus enum
-          const mapStatus = (tmdbStatus: string) => {
-            const statusMap: StatusMap = {
-              'Rumored': 'RUMORED',
-              'Planned': 'PLANNED', 
-              'In Production': 'IN_PRODUCTION',
-              'Post Production': 'POST_PRODUCTION',
-              'Released': 'RELEASED',
-              'Canceled': 'CANCELED',
-              'Cancelled': 'CANCELED'
-            }
-            return statusMap[tmdbStatus] || 'PLANNED'
+        // Create movie if not exists
+        movie = await prisma.movie.create({
+          data: {
+            tmdbId: tmdbMovie.id,
+            ...(tmdbMovie.imdb_id && { imdbId: tmdbMovie.imdb_id }),
+            title: tmdbMovie.title,
+            originalTitle: tmdbMovie.original_title,
+            overview: tmdbMovie.overview || '',
+            tagline: tmdbMovie.tagline || '',
+            releaseDate: tmdbMovie.release_date ? new Date(tmdbMovie.release_date) : null,
+            runtime: tmdbMovie.runtime || 0,
+            budget: tmdbMovie.budget || 0,
+            revenue: tmdbMovie.revenue || 0,
+            status: mapStatus(tmdbMovie.status || 'Planned'),
+            posterPath: tmdbMovie.poster_path,
+            backdropPath: tmdbMovie.backdrop_path,
+            genreIds: [],
+            languages: tmdbMovie.spoken_languages?.map((l: { iso_639_1: string }) => l.iso_639_1) || [],
+            countries: tmdbMovie.production_countries?.map((c: { iso_3166_1: string }) => c.iso_3166_1) || [],
+            averageRating: tmdbMovie.vote_average || 0,
+            totalRatings: tmdbMovie.vote_count || 0,
+            popularity: tmdbMovie.popularity || 0
           }
-          
-          movie = await prisma.movie.create({
-            data: {
-              tmdbId: tmdbMovie.id,
-              ...(tmdbMovie.imdb_id && { imdbId: tmdbMovie.imdb_id }), // Only include imdbId if it exists
-              title: tmdbMovie.title,
-              originalTitle: tmdbMovie.original_title,
-              overview: tmdbMovie.overview || '',
-              tagline: tmdbMovie.tagline || '',
-              releaseDate: tmdbMovie.release_date ? new Date(tmdbMovie.release_date) : null,
-              runtime: tmdbMovie.runtime || 0,
-              budget: tmdbMovie.budget || 0,
-              revenue: tmdbMovie.revenue || 0,
-              status: mapStatus(tmdbMovie.status || 'Planned'),
-              posterPath: tmdbMovie.poster_path,
-              backdropPath: tmdbMovie.backdrop_path,
-              genreIds: [], // TODO: Map TMDB genre IDs to Genre ObjectIds
-              languages: tmdbMovie.spoken_languages?.map((l: { iso_639_1: string }) => l.iso_639_1) || [],
-              countries: tmdbMovie.production_countries?.map((c: { iso_3166_1: string }) => c.iso_3166_1) || [],
-              averageRating: tmdbMovie.vote_average || 0,
-              totalRatings: tmdbMovie.vote_count || 0,
-              popularity: tmdbMovie.popularity || 0
-            }
-          })
-          console.log('✅ Created new movie:', movie.title, 'DB ID:', movie.id, 'TMDB ID:', movie.tmdbId)
-        } catch (createError) {
-          if ((createError as { code?: string }).code === 'P2002') {
-            // Unique constraint violation, try to find existing movie
-            console.log('🔄 Unique constraint violation, looking for existing movie...')
-            const existingMovie = await prisma.movie.findFirst({
-              where: {
-                OR: [
-                  { tmdbId: parseInt(movieId.toString()) }
-                ]
-              }
-            })
-            
-            if (existingMovie) {
-              movie = existingMovie
-              console.log('✅ Found existing movie:', movie.title, 'DB ID:', movie.id)
-            } else {
-              console.error('Failed to resolve movie conflict:', createError)
-              return NextResponse.json(
-                { success: false, error: 'Failed to create movie due to data conflict' },
-                { status: 500 }
-              )
-            }
-          } else {
-            console.error('Failed to fetch from TMDB:', createError)
-            return NextResponse.json(
-              { success: false, error: 'Failed to fetch movie details' },
-              { status: 400 }
-            )
-          }
-        }
+        })
+        console.log('✅ Created new movie:', movie.title, 'DB ID:', movie.id, 'TMDB ID:', movie.tmdbId)
       } else {
-        console.log('✅ Found existing movie:', movie.title, 'DB ID:', movie.id, 'TMDB ID:', movie.tmdbId)
+        // Always update the rating and related fields
+        await prisma.movie.update({
+          where: { id: movie.id },
+          data: {
+            averageRating: tmdbMovie.vote_average || 0,
+            totalRatings: tmdbMovie.vote_count || 0,
+            popularity: tmdbMovie.popularity || 0
+          }
+        })
+        console.log('✅ Updated movie rating:', movie.title, 'TMDB ID:', movie.tmdbId, 'New rating:', tmdbMovie.vote_average)
       }
-      
-      dbMovieId = movie.id  // Use database ID, not TMDB ID
+      dbMovieId = movie.id
     }
 
     // Handle TV shows - find or create in database

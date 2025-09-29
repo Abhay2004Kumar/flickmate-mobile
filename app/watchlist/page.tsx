@@ -163,6 +163,13 @@ export default function WatchlistPage() {
       const data = await response.json()
       
       if (data.success) {
+        // Debug logging to check rating values
+        console.log('🔍 Watchlist Debug - Full response:', data.data)
+        data.data.forEach((item: WatchlistItem) => {
+          console.log(`🔍 Item: ${item.title || item.name} (${item.media_type})`)
+          console.log(`   - vote_average: ${item.vote_average} (type: ${typeof item.vote_average})`)
+          console.log(`   - Raw data:`, item)
+        })
         setWatchlist(data.data)
       } else {
         console.error('Failed to fetch watchlist:', data.error)
@@ -495,7 +502,7 @@ export default function WatchlistPage() {
                       <div className="flex items-center justify-between mb-2">
                         <div className="flex items-center text-yellow-400">
                           <Star className="w-4 h-4 fill-current mr-1" />
-                          <span className="text-sm">{item.vote_average.toFixed(1)}</span>
+                          <span className="text-sm">{(item.vote_average || 0).toFixed(1)}</span>
                         </div>
                         {item.userRating && (
                           <div className="flex items-center text-blue-400">
@@ -558,7 +565,7 @@ export default function WatchlistPage() {
                         <div className="flex items-center gap-4">
                           <div className="flex items-center text-yellow-400">
                             <Star className="w-4 h-4 fill-current mr-1" />
-                            <span className="text-sm">{item.vote_average.toFixed(1)}</span>
+                            <span className="text-sm">{(item.vote_average || 0).toFixed(1)}</span>
                           </div>
                           {item.userRating && (
                             <div className="flex items-center text-blue-400">
