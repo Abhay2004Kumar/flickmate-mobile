@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
-import { checkAndAwardBadges } from '@/lib/badge-utils'
+import { checkAndAwardBadges } from '@/lib/badges'
 
 export async function POST() {
   try {
@@ -19,8 +19,8 @@ export async function POST() {
     return NextResponse.json({
       success: true,
       data: {
-        newBadges,
-        count: newBadges.length
+        newBadges: newBadges || [],
+        count: newBadges?.length || 0
       }
     })
 

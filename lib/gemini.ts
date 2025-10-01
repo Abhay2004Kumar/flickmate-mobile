@@ -245,6 +245,124 @@ export class GeminiRecommendationService {
       }
     ]
   }
+
+  async generateQuiz(topic: string, type: 'movie' | 'actor'): Promise<QuizQuestion[]> {
+    try {
+      const prompt = this.buildQuizPrompt(topic, type)
+      
+      const result = await this.model.generateContent(prompt)
+      const response = await result.response
+      let text = response.text()
+      
+      // Clean the response - remove markdown code blocks and extra text
+      text = text.replace(/```json\s*/gi, '')
+                 .replace(/```\s*$/gi, '')
+                 .replace(/^[^{]*({[\s\S]*})[^}]*$/gi, '$1')
+                 .trim()
+      
+      try {
+        const parsedResponse = JSON.parse(text)
+        return this.validateQuizQuestions(parsedResponse.questions || [])
+      } catch (parseError) {
+        console.error('Quiz parsing error:', parseError)
+        console.error('Raw response text (first 500 chars):', text.substring(0, 500))
+        
+        // Try to extract JSON from the response if it's embedded in other text
+        const jsonMatch = text.match(/{[\s\S]*}/);
+        if (jsonMatch) {
+          try {
+            const parsedResponse = JSON.parse(jsonMatch[0])
+            return this.validateQuizQuestions(parsedResponse.questions || [])
+          } catch (secondParseError) {
+            console.error('Second JSON parse attempt failed:', secondParseError)
+          }
+        }
+        
+        return []
+      }
+    } catch (error) {
+      console.error('Quiz generation error:', error)
+      return []
+    }
+  }
+
+  private buildQuizPrompt(topic: string, type: 'movie' | 'actor'): string {
+    const topicType = type === 'movie' ? 'movie' : 'actor'
+    
+    return `
+      Create a fun and engaging quiz about the ${topicType}: "${topic}".
+      
+      Generate exactly 10 multiple-choice questions with 4 options each.
+      Questions should cover various aspects like:
+      ${type === 'movie' ? 
+        '- Plot details and storyline\n- Cast and characters\n- Director and crew\n- Production facts\n- Awards and accolades\n- Release information\n- Trivia and behind-the-scenes facts' :
+        '- Filmography and notable roles\n- Career milestones\n- Personal background\n- Awards and nominations\n- Collaborations with directors/actors\n- Iconic characters played\n- Career timeline and evolution'
+      }
+      
+      Mix difficulty levels: 3 easy, 4 medium, 3 hard questions.
+      
+      IMPORTANT: Return ONLY a valid JSON object (no markdown, no code blocks, no extra text).
+      Use this exact format:
+      {
+        "questions": [
+          {
+            "question": "Question text here?",
+            "options": ["Option A", "Option B", "Option C", "Option D"],
+            "correctAnswer": 0,
+            "difficulty": "easy|medium|hard",
+            "explanation": "Brief explanation of the correct answer"
+          }
+        ]
+      }
+      
+      Make sure:
+      - Questions are accurate and factual
+      - Options are plausible but only one is correct
+      - correctAnswer is the index (0-3) of the correct option
+      - Explanations are brief and informative
+      - Questions are engaging and not too obscure
+      - Include a good mix of question types
+    `
+  }
+
+  private validateQuizQuestions(questions: RawQuizQuestion[]): QuizQuestion[] {
+    return questions
+      .filter((q: RawQuizQuestion): q is QuizQuestion => 
+        typeof q.question === 'string' && 
+        Array.isArray(q.options) && 
+        q.options.length === 4 &&
+        typeof q.correctAnswer === 'number' &&
+        q.correctAnswer >= 0 && 
+        q.correctAnswer <= 3 &&
+        typeof q.difficulty === 'string' &&
+        (q.difficulty === 'easy' || q.difficulty === 'medium' || q.difficulty === 'hard') &&
+        typeof q.explanation === 'string'
+      )
+      .map((q: QuizQuestion) => ({
+        question: q.question,
+        options: q.options,
+        correctAnswer: q.correctAnswer,
+        difficulty: q.difficulty,
+        explanation: q.explanation
+      }))
+      .slice(0, 10) // Ensure maximum 10 questions
+  }
+}
+
+interface RawQuizQuestion {
+  question?: unknown
+  options?: unknown
+  correctAnswer?: unknown
+  difficulty?: unknown
+  explanation?: unknown
+}
+
+export interface QuizQuestion {
+  question: string
+  options: string[]
+  correctAnswer: number
+  difficulty: 'easy' | 'medium' | 'hard'
+  explanation: string
 }
 
 export const geminiService = new GeminiRecommendationService()

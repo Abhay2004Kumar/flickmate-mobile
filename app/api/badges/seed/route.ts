@@ -98,6 +98,80 @@ const defaultBadges = [
     color: 'bg-violet-500',
     category: BadgeCategory.DISCOVERY,
     requirement: { genres: 10 }
+  },
+  // Point-based badges
+  {
+    name: 'Rising Star',
+    description: 'Earn 100 points',
+    icon: '⭐',
+    color: 'bg-yellow-400',
+    category: BadgeCategory.SPECIAL,
+    requirement: { points: 100 }
+  },
+  {
+    name: 'Point Collector',
+    description: 'Earn 500 points',
+    icon: '💫',
+    color: 'bg-blue-400',
+    category: BadgeCategory.SPECIAL,
+    requirement: { points: 500 }
+  },
+  {
+    name: 'Quiz Master',
+    description: 'Earn 1000 points',
+    icon: '🧠',
+    color: 'bg-purple-400',
+    category: BadgeCategory.SPECIAL,
+    requirement: { points: 1000 }
+  },
+  {
+    name: 'Knowledge Guru',
+    description: 'Earn 2500 points',
+    icon: '🎓',
+    color: 'bg-indigo-400',
+    category: BadgeCategory.SPECIAL,
+    requirement: { points: 2500 }
+  },
+  {
+    name: 'Leaderboard Legend',
+    description: 'Earn 5000 points',
+    icon: '🏅',
+    color: 'bg-gold-400',
+    category: BadgeCategory.SPECIAL,
+    requirement: { points: 5000 }
+  },
+  {
+    name: 'Elite Member',
+    description: 'Earn 10000 points',
+    icon: '💎',
+    color: 'bg-cyan-400',
+    category: BadgeCategory.SPECIAL,
+    requirement: { points: 10000 }
+  },
+  // Quiz-specific badges
+  {
+    name: 'Quiz Creator',
+    description: 'Create your first AI quiz',
+    icon: '🎯',
+    color: 'bg-green-400',
+    category: BadgeCategory.SOCIAL,
+    requirement: { quizzes: 1 }
+  },
+  {
+    name: 'Quiz Champion',
+    description: 'Score 100% on 5 different quizzes',
+    icon: '🏆',
+    color: 'bg-red-400',
+    category: BadgeCategory.SPECIAL,
+    requirement: { perfectQuizzes: 5 }
+  },
+  {
+    name: 'Trivia Expert',
+    description: 'Complete 25 quizzes',
+    icon: '🤓',
+    color: 'bg-orange-400',
+    category: BadgeCategory.DISCOVERY,
+    requirement: { quizAttempts: 25 }
   }
 ]
 

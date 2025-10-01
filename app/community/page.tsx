@@ -45,11 +45,15 @@ import {
   MoreVertical,
   Edit,
   Trash2,
-  Heart
+  Heart,
+  Brain
 } from 'lucide-react'
 import { CreateDiscussionForm } from '@/components/create-discussion-form'
 import { CreatePollForm } from '@/components/create-poll-form'
+import { CreateQuizForm } from '@/components/create-quiz-form'
 import { PollCard } from '@/components/poll-card'
+import { QuizCard } from '@/components/quiz-card'
+import { BadgeProgressWidget } from '@/components/badge-progress-widget'
 import { EditDiscussionModal } from '@/components/edit-discussion-modal'
 import { toast } from 'sonner'
 
@@ -97,6 +101,23 @@ interface Poll {
   }>
 }
 
+interface Quiz {
+  id: string
+  title: string
+  description?: string
+  userId: string
+  createdAt: string
+  user: {
+    id: string
+    name?: string
+    username?: string
+    image?: string
+  }
+  _count?: {
+    attempts: number
+  }
+}
+
 interface LeaderboardUser {
   id: string
   name?: string
@@ -132,6 +153,7 @@ interface CommunityStats {
   discussions: number
   activePolls: number
   totalPolls: number
+  quizzes: number
   members: number
   badgesEarned: number
 }
@@ -142,12 +164,14 @@ export default function CommunityPage() {
   const [activeTab, setActiveTab] = useState('discussions')
   const [discussions, setDiscussions] = useState<Discussion[]>([])
   const [polls, setPolls] = useState<Poll[]>([])
+  const [quizzes, setQuizzes] = useState<Quiz[]>([])
   const [leaderboard, setLeaderboard] = useState<LeaderboardUser[]>([])
   const [userBadges, setUserBadges] = useState<UserBadge[]>([])
   const [communityStats, setCommunityStats] = useState<CommunityStats>({
     discussions: 0,
     activePolls: 0,
     totalPolls: 0,
+    quizzes: 0,
     members: 0,
     badgesEarned: 0
   })
@@ -222,6 +246,17 @@ export default function CommunityPage() {
       ...prev,
       activePolls: prev.activePolls + 1,
       totalPolls: prev.totalPolls + 1
+    }))
+  }, [])
+
+  const addNewQuiz = useCallback((quiz: Quiz) => {
+    // Add the new quiz to the top of the list
+    setQuizzes(prev => [quiz, ...prev])
+    
+    // Update stats incrementally
+    setCommunityStats(prev => ({
+      ...prev,
+      quizzes: prev.quizzes + 1
     }))
   }, [])
 
@@ -334,6 +369,13 @@ export default function CommunityPage() {
             setPolls(pollsData.data)
             setLoadedTabs(prev => new Set(prev).add('polls'))
           }
+          
+          // Also fetch quizzes in the polls tab
+          const quizzesRes = await fetch('/api/quiz')
+          const quizzesData = await quizzesRes.json()
+          if (quizzesData.quizzes) {
+            setQuizzes(quizzesData.quizzes)
+          }
         }
         
         // Fetch leaderboard
@@ -348,6 +390,13 @@ export default function CommunityPage() {
         
         // Fetch user badges (always refresh if user changes)
         if (activeTab === 'badges' && session?.user?.id) {
+          // First, check for new badges before fetching
+          try {
+            await fetch('/api/badges/check', { method: 'POST' })
+          } catch (badgeCheckError) {
+            console.log('Badge check failed (user may not be logged in):', badgeCheckError)
+          }
+          
           const badgesRes = await fetch('/api/badges/user')
           const badgesData = await badgesRes.json()
           if (badgesData.success) {
@@ -431,7 +480,7 @@ export default function CommunityPage() {
 
       <div className="container-mobile mx-auto px-4 py-6">
         {/* Community Stats */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8">
           <Card className="bg-gradient-to-br from-purple-900/50 via-purple-800/30 to-purple-900/50 backdrop-blur-xl border-purple-500/20">
             <CardContent className="p-4 text-center">
               <MessageSquare className="w-8 h-8 mx-auto mb-2 text-purple-400" />
@@ -457,6 +506,20 @@ export default function CommunityPage() {
                 )}
               </div>
               <div className="text-sm text-gray-300">Active Polls</div>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-gradient-to-br from-pink-900/50 via-purple-800/30 to-pink-900/50 backdrop-blur-xl border-pink-500/20">
+            <CardContent className="p-4 text-center">
+              <Brain className="w-8 h-8 mx-auto mb-2 text-pink-400" />
+              <div className="text-2xl font-bold text-white">
+                {statsLoading ? (
+                  <div className="animate-pulse bg-gray-300/20 h-8 w-16 mx-auto rounded"></div>
+                ) : (
+                  formatNumber(communityStats.quizzes)
+                )}
+              </div>
+              <div className="text-sm text-gray-300">AI Quizzes</div>
             </CardContent>
           </Card>
           
@@ -708,12 +771,34 @@ export default function CommunityPage() {
           <TabsContent value="polls" className="space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="text-2xl font-bold text-white">Polls & Quizzes</h2>
-              <CreatePollForm onPollCreated={(newPoll) => {
-                // Optimistically add the new poll
-                if (newPoll) {
-                  addNewPoll(newPoll)
-                }
-              }} />
+              <div className="flex items-center space-x-3">
+                <CreatePollForm onPollCreated={(newPoll) => {
+                  // Optimistically add the new poll
+                  if (newPoll) {
+                    addNewPoll(newPoll)
+                  }
+                }} />
+                <CreateQuizForm onQuizCreated={(newQuiz) => {
+                  // Optimistically add the new quiz
+                  if (newQuiz && session?.user) {
+                    const fullQuiz: Quiz = {
+                      ...newQuiz,
+                      userId: session.user.id,
+                      createdAt: new Date().toISOString(),
+                      user: {
+                        id: session.user.id,
+                        name: session.user.name || undefined,
+                        username: session.user.username || undefined,
+                        image: session.user.image || undefined
+                      },
+                      _count: {
+                        attempts: 0
+                      }
+                    }
+                    addNewQuiz(fullQuiz)
+                  }
+                }} />
+              </div>
             </div>
 
             {loading ? (
@@ -732,36 +817,83 @@ export default function CommunityPage() {
                   </Card>
                 ))}
               </div>
-            ) : polls.length === 0 ? (
+            ) : polls.length === 0 && quizzes.length === 0 ? (
               <Card className="bg-gradient-to-br from-slate-900/50 via-blue-900/20 to-slate-900/50 backdrop-blur-xl border-blue-500/20">
                 <CardContent className="p-8 text-center">
                   <BarChart3 className="w-16 h-16 mx-auto mb-4 text-blue-400" />
-                  <h3 className="text-xl font-semibold text-white mb-2">No Polls Yet</h3>
+                  <h3 className="text-xl font-semibold text-white mb-2">No Polls or Quizzes Yet</h3>
                   <p className="text-gray-300 mb-4">
-                    Create the first poll and see what the community thinks!
+                    Create the first poll or AI quiz and engage the community!
                   </p>
-                  <CreatePollForm onPollCreated={(newPoll) => {
-                    if (newPoll) {
-                      addNewPoll(newPoll)
-                    }
-                  }} />
+                  <div className="flex justify-center space-x-3">
+                    <CreatePollForm onPollCreated={(newPoll) => {
+                      if (newPoll) {
+                        addNewPoll(newPoll)
+                      }
+                    }} />
+                    <CreateQuizForm onQuizCreated={(newQuiz) => {
+                      if (newQuiz && session?.user) {
+                        const fullQuiz: Quiz = {
+                          ...newQuiz,
+                          userId: session.user.id,
+                          createdAt: new Date().toISOString(),
+                          user: {
+                            id: session.user.id,
+                            name: session.user.name || undefined,
+                            username: session.user.username || undefined,
+                            image: session.user.image || undefined
+                          },
+                          _count: {
+                            attempts: 0
+                          }
+                        }
+                        addNewQuiz(fullQuiz)
+                      }
+                    }} />
+                  </div>
                 </CardContent>
               </Card>
             ) : (
-              <div className="space-y-4">
-                {polls.map((poll) => (
-                  <PollCard 
-                    key={poll.id} 
-                    poll={poll} 
-                    onVote={(updatedPoll) => {
-                      // Update only the specific poll that was voted on
-                      if (updatedPoll) {
-                        updatePollVotes(poll.id, updatedPoll)
-                      }
-                    }}
-                    onDelete={handleDeletePoll}
-                  />
-                ))}
+              <div className="space-y-6">
+                {/* Quizzes Section */}
+                {quizzes.length > 0 && (
+                  <div>
+                    <h3 className="text-lg font-semibold text-white mb-4 flex items-center">
+                      <Brain className="w-5 h-5 mr-2 text-purple-400" />
+                      AI Quizzes
+                    </h3>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {quizzes.map((quiz) => (
+                        <QuizCard key={quiz.id} quiz={quiz} />
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Polls Section */}
+                {polls.length > 0 && (
+                  <div>
+                    <h3 className="text-lg font-semibold text-white mb-4 flex items-center">
+                      <BarChart3 className="w-5 h-5 mr-2 text-blue-400" />
+                      Community Polls
+                    </h3>
+                    <div className="space-y-4">
+                      {polls.map((poll) => (
+                        <PollCard 
+                          key={poll.id} 
+                          poll={poll} 
+                          onVote={(updatedPoll) => {
+                            // Update only the specific poll that was voted on
+                            if (updatedPoll) {
+                              updatePollVotes(poll.id, updatedPoll)
+                            }
+                          }}
+                          onDelete={handleDeletePoll}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
             )}
           </TabsContent>
@@ -905,8 +1037,13 @@ export default function CommunityPage() {
                 ))}
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {userBadges.map((userBadge) => (
+              <div className="space-y-6">
+                {/* Badge Progress Widget */}
+                <BadgeProgressWidget />
+                
+                {/* Earned Badges Grid */}
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {userBadges.map((userBadge) => (
                   <Card key={userBadge.badge.id} className="bg-gradient-to-br from-slate-900/50 via-green-900/20 to-slate-900/50 backdrop-blur-xl border-green-500/20 hover:border-green-400/40 transition-all duration-200">
                     <CardContent className="p-6 text-center">
                       <div className={`w-16 h-16 rounded-full mx-auto mb-4 flex items-center justify-center text-2xl ${userBadge.badge.color}`}>
@@ -931,25 +1068,26 @@ export default function CommunityPage() {
                   </Card>
                 ))}
                 
-                {userBadges.length === 0 && (
-                  <div className="col-span-full">
-                    <Card className="bg-gradient-to-br from-slate-900/50 via-green-900/20 to-slate-900/50 backdrop-blur-xl border-green-500/20">
-                      <CardContent className="p-8 text-center">
-                        <Target className="w-16 h-16 mx-auto mb-4 text-green-400" />
-                        <h3 className="text-xl font-semibold text-white mb-2">No Badges Yet</h3>
-                        <p className="text-gray-300 mb-4">
-                          Start participating in discussions, polls, and reviews to earn your first badge!
-                        </p>
-                        <Button 
-                          onClick={() => setActiveTab('discussions')}
-                          className="bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600"
-                        >
-                          Join Discussions
-                        </Button>
-                      </CardContent>
-                    </Card>
-                  </div>
-                )}
+                      {userBadges.length === 0 && (
+                        <div className="col-span-full">
+                          <Card className="bg-gradient-to-br from-slate-900/50 via-green-900/20 to-slate-900/50 backdrop-blur-xl border-green-500/20">
+                            <CardContent className="p-8 text-center">
+                              <Target className="w-16 h-16 mx-auto mb-4 text-green-400" />
+                              <h3 className="text-xl font-semibold text-white mb-2">No Badges Yet</h3>
+                              <p className="text-gray-300 mb-4">
+                                Start participating in discussions, polls, and reviews to earn your first badge!
+                              </p>
+                              <Button 
+                                onClick={() => setActiveTab('discussions')}
+                                className="bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600"
+                              >
+                                Join Discussions
+                              </Button>
+                            </CardContent>
+                          </Card>
+                        </div>
+                      )}
+                </div>
               </div>
             )}
           </TabsContent>

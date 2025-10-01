@@ -55,6 +55,7 @@ model User {
   // Community Features
   polls             Poll[]
   pollVotes         PollVote[]
+  quizzes           Quiz[]
   quizAttempts      QuizAttempt[]
   discussions       Discussion[]
   replies           Reply[]
@@ -731,13 +732,18 @@ model PollVote {
 
 model Quiz {
   id          String @id @default(auto()) @map("_id") @db.ObjectId
+  userId      String? @db.ObjectId  // User who created the quiz
   movieId     String? @db.ObjectId
   tvShowId    String? @db.ObjectId
   
   title       String
   description String?
   questions   Json    // Store questions as JSON array
+  topic       String  // The movie name or actor name
+  topicType   String  // "movie" or "actor"
+  isAIGenerated Boolean @default(true)  // True for AI-generated quizzes
   
+  user        User?   @relation(fields: [userId], references: [id])
   movie       Movie?  @relation(fields: [movieId], references: [id])
   tvShow      TVShow? @relation(fields: [tvShowId], references: [id])
   attempts    QuizAttempt[]

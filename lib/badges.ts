@@ -13,10 +13,16 @@ export interface BadgeRequirement {
   leaderboard?: number
   genres?: number
   special?: string
+  points?: number
+  quizzes?: number
+  quizAttempts?: number
+  perfectQuizzes?: number
 }
 
 export async function checkAndAwardBadges(userId: string) {
   try {
+    console.log(`🔍 Checking badges for user ${userId}`)
+    
     // Get user's current stats
     const user = await prisma.user.findUnique({
       where: { id: userId },
@@ -30,17 +36,30 @@ export async function checkAndAwardBadges(userId: string) {
           }
         },
         polls: true,
-        discussions: true
+        discussions: true,
+        quizAttempts: {
+          select: { score: true, maxScore: true, quizId: true }
+        },
+        quizzes: {
+          select: { id: true }
+        }
       }
     })
 
-    if (!user) return
+    if (!user) {
+      console.log(`❌ User ${userId} not found`)
+      return
+    }
+
+    console.log(`📊 User stats: ${user.points} points, ${user.badges.length} badges, ${user.quizAttempts.length} quiz attempts`)
 
     // Get all available badges
     const availableBadges = await prisma.badge.findMany()
+    console.log(`📋 Found ${availableBadges.length} available badges`)
 
     // Get badges user already has
     const earnedBadgeIds = new Set(user.badges.map(ub => ub.badge.id))
+    console.log(`✅ User already has ${earnedBadgeIds.size} badges`)
 
     const newBadges: string[] = []
 
@@ -113,6 +132,45 @@ export async function checkAndAwardBadges(userId: string) {
         }
       }
 
+      // Check points
+      if (requirement.points && user.points >= requirement.points) {
+        shouldAward = true
+      }
+
+      // Check quizzes created
+      if (requirement.quizzes) {
+        const quizCount = await prisma.quiz.count({
+          where: { userId: userId }
+        })
+        if (quizCount >= requirement.quizzes) {
+          shouldAward = true
+        }
+      }
+
+      // Check quiz attempts
+      if (requirement.quizAttempts) {
+        const attemptCount = await prisma.quizAttempt.count({
+          where: { userId: userId }
+        })
+        if (attemptCount >= requirement.quizAttempts) {
+          shouldAward = true
+        }
+      }
+
+      // Check perfect quiz scores
+      if (requirement.perfectQuizzes) {
+        const perfectAttempts = await prisma.quizAttempt.findMany({
+          where: { userId: userId },
+          select: { score: true, maxScore: true }
+        })
+        const perfectCount = perfectAttempts.filter(attempt => 
+          attempt.score === attempt.maxScore
+        ).length
+        if (perfectCount >= requirement.perfectQuizzes) {
+          shouldAward = true
+        }
+      }
+
       // Special badges (like beta tester)
       if (requirement.special) {
         // Implement special badge logic based on specific criteria
@@ -128,6 +186,8 @@ export async function checkAndAwardBadges(userId: string) {
 
       // Award the badge
       if (shouldAward) {
+        console.log(`🏆 Awarding badge "${badge.name}" to user ${userId} (${user.points} points, requirement: ${JSON.stringify(requirement)})`)
+        
         await prisma.userBadge.create({
           data: {
             userId,
@@ -136,13 +196,17 @@ export async function checkAndAwardBadges(userId: string) {
         })
         newBadges.push(badge.name)
 
-        // Award points for earning badge
-        await prisma.user.update({
-          where: { id: userId },
-          data: {
-            points: { increment: getBadgePoints(badge.category) }
-          }
-        })
+        // Award points for earning badge (but avoid infinite loops for point-based badges)
+        if (!requirement.points) {
+          await prisma.user.update({
+            where: { id: userId },
+            data: {
+              points: { increment: getBadgePoints(badge.category) }
+            }
+          })
+        }
+        
+        console.log(`✅ Badge "${badge.name}" awarded successfully`)
       }
     }
 

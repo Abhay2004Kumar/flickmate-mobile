@@ -9,7 +9,8 @@ export async function GET() {
       activePollsCount,
       membersCount,
       badgesEarnedCount,
-      totalPollsCount
+      totalPollsCount,
+      quizzesCount
     ] = await Promise.all([
       // Total discussions
       prisma.discussion.count(),
@@ -31,7 +32,10 @@ export async function GET() {
       prisma.userBadge.count(),
       
       // Total polls created
-      prisma.poll.count()
+      prisma.poll.count(),
+      
+      // Total quizzes created
+      prisma.quiz.count()
     ])
 
     return NextResponse.json({
@@ -40,6 +44,7 @@ export async function GET() {
         discussions: discussionsCount,
         activePolls: activePollsCount,
         totalPolls: totalPollsCount,
+        quizzes: quizzesCount,
         members: membersCount,
         badgesEarned: badgesEarnedCount
       }

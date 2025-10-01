@@ -14,6 +14,10 @@ interface BadgeRequirement {
   special?: string
   replies?: number
   likes?: number
+  points?: number
+  quizzes?: number
+  quizAttempts?: number
+  perfectQuizzes?: number
 }
 
 export async function checkAndAwardBadges(userId: string) {
