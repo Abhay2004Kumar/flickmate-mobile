@@ -13,7 +13,8 @@ import {
   Clock,
   Trophy,
   Play,
-  Target
+  Target,
+  LogIn
 } from 'lucide-react'
 import { formatDistanceToNow } from 'date-fns'
 
@@ -129,16 +130,27 @@ export function QuizCard({ quiz }: QuizCardProps) {
             <span>10 questions</span>
           </div>
           
-          <Link href={`/quiz/${quiz.id}`}>
-            <Button
-              onClick={handleStartQuiz}
-              disabled={isStarting}
-              className="bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white border-0 shadow-lg"
-            >
-              <Play className="w-4 h-4 mr-2" />
-              {isStarting ? 'Starting...' : 'Take Quiz'}
-            </Button>
-          </Link>
+          {session?.user ? (
+            <Link href={`/quiz/${quiz.id}`}>
+              <Button
+                onClick={handleStartQuiz}
+                disabled={isStarting}
+                className="bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white border-0 shadow-lg"
+              >
+                <Play className="w-4 h-4 mr-2" />
+                {isStarting ? 'Starting...' : 'Take Quiz'}
+              </Button>
+            </Link>
+          ) : (
+            <Link href="/auth/signup?callbackUrl=/community">
+              <Button
+                className="bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 text-white border-0 shadow-lg"
+              >
+                <LogIn className="w-4 h-4 mr-2" />
+                Sign in to Take Quiz
+              </Button>
+            </Link>
+          )}
         </div>
 
         {/* Personal Best (if user has attempted) */}

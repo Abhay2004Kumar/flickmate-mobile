@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useSession } from 'next-auth/react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -20,8 +21,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { Brain, Loader2, Plus } from 'lucide-react'
+import { Brain, Loader2, Plus, LogIn } from 'lucide-react'
 import { toast } from 'sonner'
+import Link from 'next/link'
 
 interface Quiz {
   id: string
@@ -35,6 +37,7 @@ interface CreateQuizFormProps {
 }
 
 export function CreateQuizForm({ onQuizCreated }: CreateQuizFormProps) {
+  const { data: session } = useSession()
   const [open, setOpen] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
   const [formData, setFormData] = useState({
@@ -85,6 +88,21 @@ export function CreateQuizForm({ onQuizCreated }: CreateQuizFormProps) {
     } finally {
       setIsLoading(false)
     }
+  }
+
+  if (!session?.user) {
+    return (
+      <Link href="/auth/signup?callbackUrl=/community">
+        <Button 
+          variant="outline" 
+          size="sm" 
+          className="bg-gradient-to-r from-blue-500/20 to-indigo-500/20 hover:from-blue-500/30 hover:to-indigo-500/30 border-blue-500/50 text-white"
+        >
+          <LogIn className="w-4 h-4 mr-2" />
+          Sign in to Create Quiz
+        </Button>
+      </Link>
+    )
   }
 
   return (
