@@ -451,7 +451,7 @@ export default function CommunityPage() {
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 mobile-scroll">
       {/* Navigation Header */}
       <nav className="sticky top-0 z-50 backdrop-blur-md bg-black/20 border-b border-white/10">
-        <div className="container-mobile mx-auto px-4 py-3">
+        <div className="container-mobile mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-2 sm:space-x-4">
               <Button 
@@ -520,12 +520,12 @@ export default function CommunityPage() {
         </div>
       </nav>
 
-      <div className="container-mobile mx-auto px-4 py-4 sm:py-6">
+      <div className="container-mobile mx-auto px-4 py-6">
         {/* Community Stats */}
-        <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 mb-6 sm:mb-8">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 mb-8">
           <Card className="bg-gradient-to-br from-purple-900/50 via-purple-800/30 to-purple-900/50 backdrop-blur-xl border-purple-500/20">
-            <CardContent className="p-3 sm:p-4 text-center">
-              <MessageSquare className="w-6 h-6 sm:w-8 sm:h-8 mx-auto mb-1 sm:mb-2 text-purple-400" />
+            <CardContent className="p-4 sm:p-4 text-center">
+              <MessageSquare className="w-6 h-6 sm:w-8 sm:h-8 mx-auto mb-2 text-purple-400" />
               <div className="text-lg sm:text-2xl font-bold text-white">
                 {statsLoading ? (
                   <div className="animate-pulse bg-gray-300/20 h-6 sm:h-8 w-12 sm:w-16 mx-auto rounded"></div>
@@ -538,8 +538,8 @@ export default function CommunityPage() {
           </Card>
           
           <Card className="bg-gradient-to-br from-blue-900/50 via-blue-800/30 to-blue-900/50 backdrop-blur-xl border-blue-500/20">
-            <CardContent className="p-3 sm:p-4 text-center">
-              <BarChart3 className="w-6 h-6 sm:w-8 sm:h-8 mx-auto mb-1 sm:mb-2 text-blue-400" />
+            <CardContent className="p-4 sm:p-4 text-center">
+              <BarChart3 className="w-6 h-6 sm:w-8 sm:h-8 mx-auto mb-2 text-blue-400" />
               <div className="text-lg sm:text-2xl font-bold text-white">
                 {statsLoading ? (
                   <div className="animate-pulse bg-gray-300/20 h-6 sm:h-8 w-12 sm:w-16 mx-auto rounded"></div>
@@ -552,8 +552,8 @@ export default function CommunityPage() {
           </Card>
 
           <Card className="bg-gradient-to-br from-pink-900/50 via-purple-800/30 to-pink-900/50 backdrop-blur-xl border-pink-500/20">
-            <CardContent className="p-3 sm:p-4 text-center">
-              <Brain className="w-6 h-6 sm:w-8 sm:h-8 mx-auto mb-1 sm:mb-2 text-pink-400" />
+            <CardContent className="p-4 sm:p-4 text-center">
+              <Brain className="w-6 h-6 sm:w-8 sm:h-8 mx-auto mb-2 text-pink-400" />
               <div className="text-lg sm:text-2xl font-bold text-white">
                 {statsLoading ? (
                   <div className="animate-pulse bg-gray-300/20 h-6 sm:h-8 w-12 sm:w-16 mx-auto rounded"></div>
@@ -566,8 +566,8 @@ export default function CommunityPage() {
           </Card>
           
           <Card className="bg-gradient-to-br from-yellow-900/50 via-yellow-800/30 to-yellow-900/50 backdrop-blur-xl border-yellow-500/20">
-            <CardContent className="p-3 sm:p-4 text-center">
-              <Trophy className="w-6 h-6 sm:w-8 sm:h-8 mx-auto mb-1 sm:mb-2 text-yellow-400" />
+            <CardContent className="p-4 sm:p-4 text-center">
+              <Trophy className="w-6 h-6 sm:w-8 sm:h-8 mx-auto mb-2 text-yellow-400" />
               <div className="text-lg sm:text-2xl font-bold text-white">
                 {statsLoading ? (
                   <div className="animate-pulse bg-gray-300/20 h-6 sm:h-8 w-12 sm:w-16 mx-auto rounded"></div>
@@ -580,8 +580,8 @@ export default function CommunityPage() {
           </Card>
           
           <Card className="bg-gradient-to-br from-green-900/50 via-green-800/30 to-green-900/50 backdrop-blur-xl border-green-500/20">
-            <CardContent className="p-3 sm:p-4 text-center">
-              <Award className="w-6 h-6 sm:w-8 sm:h-8 mx-auto mb-1 sm:mb-2 text-green-400" />
+            <CardContent className="p-4 sm:p-4 text-center">
+              <Award className="w-6 h-6 sm:w-8 sm:h-8 mx-auto mb-2 text-green-400" />
               <div className="text-lg sm:text-2xl font-bold text-white">
                 {statsLoading ? (
                   <div className="animate-pulse bg-gray-300/20 h-6 sm:h-8 w-12 sm:w-16 mx-auto rounded"></div>
@@ -596,40 +596,40 @@ export default function CommunityPage() {
 
         {/* Main Content Tabs */}
         <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full">
-          <TabsList className="grid w-full grid-cols-4 mb-4 sm:mb-6 bg-black/20 backdrop-blur-xl border border-white/10 h-auto p-1">
+          <TabsList className="grid w-full grid-cols-4 mb-6 bg-black/20 backdrop-blur-xl border border-white/10 h-auto p-1 rounded-lg">
             <TabsTrigger 
               value="discussions" 
-              className="flex flex-col xs:flex-row items-center xs:space-x-2 space-y-1 xs:space-y-0 data-[state=active]:bg-purple-600/50 data-[state=active]:text-white py-2 xs:py-3 px-1 xs:px-3 text-xs xs:text-sm min-h-[44px]"
+              className="flex flex-col sm:flex-row items-center sm:space-x-1 space-y-1 sm:space-y-0 data-[state=active]:bg-purple-600/50 data-[state=active]:text-white py-3 px-2 text-xs sm:text-sm min-h-[48px] rounded-md transition-all"
             >
-              <MessageSquare className="w-4 h-4 xs:w-5 xs:h-5" />
-              <span className="text-[10px] xs:text-xs sm:text-sm">Discussions</span>
+              <MessageSquare className="w-4 h-4" />
+              <span className="text-[10px] sm:text-xs">Discussions</span>
             </TabsTrigger>
             <TabsTrigger 
               value="polls" 
-              className="flex flex-col xs:flex-row items-center xs:space-x-2 space-y-1 xs:space-y-0 data-[state=active]:bg-blue-600/50 data-[state=active]:text-white py-2 xs:py-3 px-1 xs:px-3 text-xs xs:text-sm min-h-[44px]"
+              className="flex flex-col sm:flex-row items-center sm:space-x-1 space-y-1 sm:space-y-0 data-[state=active]:bg-blue-600/50 data-[state=active]:text-white py-3 px-2 text-xs sm:text-sm min-h-[48px] rounded-md transition-all"
             >
-              <BarChart3 className="w-4 h-4 xs:w-5 xs:h-5" />
-              <span className="text-[10px] xs:text-xs sm:text-sm">Polls & Quiz</span>
+              <BarChart3 className="w-4 h-4" />
+              <span className="text-[10px] sm:text-xs">Polls & Quiz</span>
             </TabsTrigger>
             <TabsTrigger 
               value="leaderboard" 
-              className="flex flex-col xs:flex-row items-center xs:space-x-2 space-y-1 xs:space-y-0 data-[state=active]:bg-yellow-600/50 data-[state=active]:text-white py-2 xs:py-3 px-1 xs:px-3 text-xs xs:text-sm min-h-[44px]"
+              className="flex flex-col sm:flex-row items-center sm:space-x-1 space-y-1 sm:space-y-0 data-[state=active]:bg-yellow-600/50 data-[state=active]:text-white py-3 px-2 text-xs sm:text-sm min-h-[48px] rounded-md transition-all"
             >
-              <Trophy className="w-4 h-4 xs:w-5 xs:h-5" />
-              <span className="text-[10px] xs:text-xs sm:text-sm">Leaderboard</span>
+              <Trophy className="w-4 h-4" />
+              <span className="text-[10px] sm:text-xs">Leaderboard</span>
             </TabsTrigger>
             <TabsTrigger 
               value="badges" 
-              className="flex flex-col xs:flex-row items-center xs:space-x-2 space-y-1 xs:space-y-0 data-[state=active]:bg-green-600/50 data-[state=active]:text-white py-2 xs:py-3 px-1 xs:px-3 text-xs xs:text-sm min-h-[44px]"
+              className="flex flex-col sm:flex-row items-center sm:space-x-1 space-y-1 sm:space-y-0 data-[state=active]:bg-green-600/50 data-[state=active]:text-white py-3 px-2 text-xs sm:text-sm min-h-[48px] rounded-md transition-all"
             >
-              <Award className="w-4 h-4 xs:w-5 xs:h-5" />
-              <span className="text-[10px] xs:text-xs sm:text-sm">Badges</span>
+              <Award className="w-4 h-4" />
+              <span className="text-[10px] sm:text-xs">Badges</span>
             </TabsTrigger>
           </TabsList>
 
           {/* Discussions Tab */}
-          <TabsContent value="discussions" className="space-y-3 sm:space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-0">
+          <TabsContent value="discussions" className="space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-6">
               <h2 className="text-xl sm:text-2xl font-bold text-white">Community Discussions</h2>
               <CreateDiscussionForm onDiscussionCreated={(newDiscussion) => {
                 // Optimistically add the new discussion
@@ -640,13 +640,13 @@ export default function CommunityPage() {
             </div>
 
             {loading ? (
-              <div className="space-y-3 sm:space-y-4">
+              <div className="space-y-4">
                 {[1, 2, 3].map((i) => (
                   <Card key={i} className="bg-gradient-to-br from-slate-900/50 via-purple-900/20 to-slate-900/50 backdrop-blur-xl border-purple-500/20">
-                    <CardContent className="p-4 sm:p-6">
+                    <CardContent className="p-6">
                       <div className="animate-pulse">
-                        <div className="h-4 bg-gray-300/20 rounded w-3/4 mb-2"></div>
-                        <div className="h-3 bg-gray-300/20 rounded w-1/2 mb-3"></div>
+                        <div className="h-4 bg-gray-300/20 rounded w-3/4 mb-3"></div>
+                        <div className="h-3 bg-gray-300/20 rounded w-1/2 mb-4"></div>
                         <div className="h-3 bg-gray-300/20 rounded w-1/4"></div>
                       </div>
                     </CardContent>
@@ -811,10 +811,10 @@ export default function CommunityPage() {
           </TabsContent>
 
           {/* Polls & Quizzes Tab */}
-          <TabsContent value="polls" className="space-y-3 sm:space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-0">
+          <TabsContent value="polls" className="space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-6">
               <h2 className="text-xl sm:text-2xl font-bold text-white">Polls & Quizzes</h2>
-              <div className="flex flex-col xs:flex-row items-stretch xs:items-center space-y-2 xs:space-y-0 xs:space-x-3">
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-3">
                 <CreatePollForm onPollCreated={(newPoll) => {
                   // Optimistically add the new poll
                   if (newPoll) {
@@ -845,10 +845,10 @@ export default function CommunityPage() {
             </div>
 
             {loading ? (
-              <div className="space-y-3 sm:space-y-4">
+              <div className="space-y-4">
                 {[1, 2, 3].map((i) => (
                   <Card key={i} className="bg-gradient-to-br from-slate-900/50 via-blue-900/20 to-slate-900/50 backdrop-blur-xl border-blue-500/20">
-                    <CardContent className="p-4 sm:p-6">
+                    <CardContent className="p-6">
                       <div className="animate-pulse">
                         <div className="h-4 bg-gray-300/20 rounded w-3/4 mb-4"></div>
                         <div className="space-y-2">
@@ -862,13 +862,13 @@ export default function CommunityPage() {
               </div>
             ) : polls.length === 0 && quizzes.length === 0 ? (
               <Card className="bg-gradient-to-br from-slate-900/50 via-blue-900/20 to-slate-900/50 backdrop-blur-xl border-blue-500/20">
-                <CardContent className="p-6 sm:p-8 text-center">
-                  <BarChart3 className="w-12 h-12 sm:w-16 sm:h-16 mx-auto mb-3 sm:mb-4 text-blue-400" />
-                  <h3 className="text-lg sm:text-xl font-semibold text-white mb-2">No Polls or Quizzes Yet</h3>
-                  <p className="text-sm sm:text-base text-gray-300 mb-4">
+                <CardContent className="p-8 text-center">
+                  <BarChart3 className="w-16 h-16 mx-auto mb-4 text-blue-400" />
+                  <h3 className="text-xl font-semibold text-white mb-3">No Polls or Quizzes Yet</h3>
+                  <p className="text-sm sm:text-base text-gray-300 mb-6">
                     Create the first poll or AI quiz and engage the community!
                   </p>
-                  <div className="flex flex-col xs:flex-row justify-center gap-2 xs:gap-3">
+                  <div className="flex flex-col sm:flex-row justify-center items-center gap-3 sm:gap-4">
                     <CreatePollForm onPollCreated={(newPoll) => {
                       if (newPoll) {
                         addNewPoll(newPoll)
@@ -942,7 +942,7 @@ export default function CommunityPage() {
           </TabsContent>
 
           {/* Leaderboard Tab */}
-          <TabsContent value="leaderboard" className="space-y-3 sm:space-y-4">
+          <TabsContent value="leaderboard" className="space-y-6">
             <div className="flex flex-col xs:flex-row xs:items-center justify-between gap-2 xs:gap-0">
               <h2 className="text-xl sm:text-2xl font-bold text-white">Community Leaderboard</h2>
               <div className="flex items-center space-x-2">
@@ -1044,7 +1044,7 @@ export default function CommunityPage() {
           </TabsContent>
 
           {/* Badges Tab */}
-          <TabsContent value="badges" className="space-y-3 sm:space-y-4">
+          <TabsContent value="badges" className="space-y-6">
             <div className="flex flex-col xs:flex-row xs:items-center justify-between gap-2 xs:gap-0">
               <h2 className="text-xl sm:text-2xl font-bold text-white">Achievement Badges</h2>
               <Badge className="bg-green-500/20 text-green-300 border-green-500/30 text-xs w-fit">
