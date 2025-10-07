@@ -28,7 +28,7 @@ const contactMethods = [
     icon: Mail,
     title: 'Email Support',
     description: 'Get help via email',
-    contact: 'support@flickmate.com',
+    contact: 'abhay220504.business@gmail.com',
     response: '24-48 hours',
     color: 'from-blue-600 to-purple-600'
   },
@@ -73,28 +73,45 @@ export default function ContactPage() {
   })
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
+  const [error, setError] = useState('')
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setIsSubmitting(true)
+    setError('')
     
-    // Simulate form submission
-    await new Promise(resolve => setTimeout(resolve, 2000))
-    
-    setIsSubmitting(false)
-    setSubmitted(true)
-    
-    // Reset form after 3 seconds
-    setTimeout(() => {
-      setSubmitted(false)
-      setFormData({
-        name: '',
-        email: '',
-        subject: '',
-        message: '',
-        type: 'general'
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(formData),
       })
-    }, 3000)
+
+      const data = await response.json()
+
+      if (response.ok) {
+        setSubmitted(true)
+        // Reset form after 5 seconds
+        setTimeout(() => {
+          setSubmitted(false)
+          setFormData({
+            name: '',
+            email: '',
+            subject: '',
+            message: '',
+            type: 'general'
+          })
+        }, 5000)
+      } else {
+        setError(data.error || 'Something went wrong. Please try again.')
+      }
+    } catch {
+      setError('Network error. Please check your connection and try again.')
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
@@ -242,15 +259,21 @@ export default function ContactPage() {
                     <div className="bg-gradient-to-r from-green-600 to-blue-600 p-4 rounded-full w-16 h-16 mx-auto mb-4 flex items-center justify-center">
                       <Send className="w-8 h-8 text-white" />
                     </div>
-                    <h3 className="text-2xl font-bold text-white mb-2">Message Sent!</h3>
+                    <h3 className="text-2xl font-bold text-white mb-2">Message Sent Successfully! 🎉</h3>
                     <p className="text-gray-400 mb-4">
-                      Thank you for reaching out. We&apos;ll get back to you within 24-48 hours.
+                      Thank you for reaching out. We&apos;ve sent you a confirmation email and our team will get back to you within 24-48 hours.
                     </p>
                     <Badge className="bg-green-500/20 text-green-400 border-green-500/30">
-                      We&apos;ll be in touch soon!
+                      Check your email for confirmation!
                     </Badge>
                   </div>
                 ) : (
+                  <div>
+                    {error && (
+                      <div className="mb-6 p-4 bg-red-500/10 border border-red-500/20 rounded-lg">
+                        <p className="text-red-400 text-sm">{error}</p>
+                      </div>
+                    )}
                   <form onSubmit={handleSubmit} className="space-y-6">
                     {/* Inquiry Type */}
                     <div>
@@ -366,6 +389,7 @@ export default function ContactPage() {
                       )}
                     </Button>
                   </form>
+                  </div>
                 )}
               </CardContent>
             </Card>
