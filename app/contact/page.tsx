@@ -123,40 +123,40 @@ export default function ContactPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
-      <div className="container mx-auto px-4 py-8">
+      <div className="container mx-auto px-4 py-6 sm:py-8">
         {/* Header */}
-        <div className="text-center mb-12">
-          <div className="flex justify-center mb-6">
-            <div className="bg-gradient-to-r from-purple-600 to-blue-600 p-4 rounded-full">
-              <Mail className="w-12 h-12 text-white" />
+        <div className="text-center mb-8 sm:mb-12">
+          <div className="flex justify-center mb-4 sm:mb-6">
+            <div className="bg-gradient-to-r from-purple-600 to-blue-600 p-3 sm:p-4 rounded-full">
+              <Mail className="w-8 h-8 sm:w-12 sm:h-12 text-white" />
             </div>
           </div>
-          <h1 className="text-4xl md:text-5xl font-bold text-white mb-4">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-white mb-3 sm:mb-4 px-2">
             Contact Us
           </h1>
-          <p className="text-xl text-gray-300 mb-8 max-w-2xl mx-auto">
+          <p className="text-lg sm:text-xl text-gray-300 mb-6 sm:mb-8 max-w-2xl mx-auto px-2">
             Have a question, suggestion, or just want to say hello? We&apos;d love to hear from you!
           </p>
         </div>
 
-        <div className="grid lg:grid-cols-3 gap-8 max-w-7xl mx-auto">
+        <div className="grid lg:grid-cols-3 gap-6 sm:gap-8 max-w-7xl mx-auto">
           {/* Contact Methods */}
-          <div className="lg:col-span-1 space-y-6">
-            <h2 className="text-2xl font-bold text-white mb-6">Get In Touch</h2>
+          <div className="lg:col-span-1 space-y-4 sm:space-y-6 order-2 lg:order-1">
+            <h2 className="text-xl sm:text-2xl font-bold text-white mb-4 sm:mb-6 px-2 lg:px-0">Get In Touch</h2>
             
             {contactMethods.map((method, index) => {
               const Icon = method.icon
               return (
-                <Card key={index} className="bg-white/5 border-white/10 backdrop-blur-xl hover:bg-white/10 transition-colors">
-                  <CardContent className="p-6">
-                    <div className="flex items-start gap-4">
-                      <div className={`bg-gradient-to-r ${method.color} p-3 rounded-lg`}>
-                        <Icon className="w-6 h-6 text-white" />
+                <Card key={index} className="bg-white/5 border-white/10 backdrop-blur-xl hover:bg-white/10 transition-colors mx-2 lg:mx-0">
+                  <CardContent className="p-4 sm:p-6">
+                    <div className="flex items-start gap-3 sm:gap-4">
+                      <div className={`bg-gradient-to-r ${method.color} p-2 sm:p-3 rounded-lg flex-shrink-0`}>
+                        <Icon className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
                       </div>
-                      <div className="flex-1">
-                        <h3 className="font-bold text-white mb-1">{method.title}</h3>
-                        <p className="text-gray-400 text-sm mb-2">{method.description}</p>
-                        <p className="text-white font-medium">{method.contact}</p>
+                      <div className="flex-1 min-w-0">
+                        <h3 className="font-bold text-white mb-1 text-sm sm:text-base">{method.title}</h3>
+                        <p className="text-gray-400 text-xs sm:text-sm mb-2">{method.description}</p>
+                        <p className="text-white font-medium text-sm sm:text-base break-words">{method.contact}</p>
                         <p className="text-gray-400 text-xs mt-1">{method.response}</p>
                       </div>
                     </div>
@@ -166,16 +166,16 @@ export default function ContactPage() {
             })}
 
             {/* Office Info */}
-            <Card className="bg-white/5 border-white/10 backdrop-blur-xl">
-              <CardContent className="p-6">
-                <div className="flex items-start gap-4">
-                  <div className="bg-gradient-to-r from-orange-600 to-red-600 p-3 rounded-lg">
-                    <MapPin className="w-6 h-6 text-white" />
+            <Card className="bg-white/5 border-white/10 backdrop-blur-xl mx-2 lg:mx-0">
+              <CardContent className="p-4 sm:p-6">
+                <div className="flex items-start gap-3 sm:gap-4">
+                  <div className="bg-gradient-to-r from-orange-600 to-red-600 p-2 sm:p-3 rounded-lg flex-shrink-0">
+                    <MapPin className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
                   </div>
-                  <div className="flex-1">
-                    <h3 className="font-bold text-white mb-1">Our Office</h3>
-                    <p className="text-gray-400 text-sm mb-2">Visit us in person</p>
-                    <p className="text-white font-medium">
+                  <div className="flex-1 min-w-0">
+                    <h3 className="font-bold text-white mb-1 text-sm sm:text-base">Our Office</h3>
+                    <p className="text-gray-400 text-xs sm:text-sm mb-2">Visit us in person</p>
+                    <p className="text-white font-medium text-sm sm:text-base">
                       123 Entertainment Blvd<br />
                       Los Angeles, CA 90210<br />
                       United States
@@ -186,26 +186,26 @@ export default function ContactPage() {
             </Card>
 
             {/* Business Hours */}
-            <Card className="bg-white/5 border-white/10 backdrop-blur-xl">
-              <CardContent className="p-6">
-                <div className="flex items-start gap-4">
-                  <div className="bg-gradient-to-r from-teal-600 to-green-600 p-3 rounded-lg">
-                    <Clock className="w-6 h-6 text-white" />
+            <Card className="bg-white/5 border-white/10 backdrop-blur-xl mx-2 lg:mx-0">
+              <CardContent className="p-4 sm:p-6">
+                <div className="flex items-start gap-3 sm:gap-4">
+                  <div className="bg-gradient-to-r from-teal-600 to-green-600 p-2 sm:p-3 rounded-lg flex-shrink-0">
+                    <Clock className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
                   </div>
-                  <div className="flex-1">
-                    <h3 className="font-bold text-white mb-2">Business Hours</h3>
-                    <div className="text-sm space-y-1">
+                  <div className="flex-1 min-w-0">
+                    <h3 className="font-bold text-white mb-2 text-sm sm:text-base">Business Hours</h3>
+                    <div className="text-xs sm:text-sm space-y-1">
                       <div className="flex justify-between text-gray-300">
                         <span>Monday - Friday:</span>
-                        <span>9:00 AM - 6:00 PM EST</span>
+                        <span className="text-right">9:00 AM - 6:00 PM EST</span>
                       </div>
                       <div className="flex justify-between text-gray-300">
                         <span>Saturday:</span>
-                        <span>10:00 AM - 4:00 PM EST</span>
+                        <span className="text-right">10:00 AM - 4:00 PM EST</span>
                       </div>
                       <div className="flex justify-between text-gray-300">
                         <span>Sunday:</span>
-                        <span>Closed</span>
+                        <span className="text-right">Closed</span>
                       </div>
                     </div>
                   </div>
@@ -214,27 +214,27 @@ export default function ContactPage() {
             </Card>
 
             {/* Social Media */}
-            <Card className="bg-white/5 border-white/10 backdrop-blur-xl">
-              <CardHeader>
-                <CardTitle className="text-white flex items-center gap-2">
-                  <Globe className="w-5 h-5" />
+            <Card className="bg-white/5 border-white/10 backdrop-blur-xl mx-2 lg:mx-0">
+              <CardHeader className="pb-3 sm:pb-6">
+                <CardTitle className="text-white flex items-center gap-2 text-sm sm:text-base">
+                  <Globe className="w-4 h-4 sm:w-5 sm:h-5" />
                   Follow Us
                 </CardTitle>
               </CardHeader>
-              <CardContent>
-                <div className="space-y-3">
+              <CardContent className="pt-0">
+                <div className="space-y-2 sm:space-y-3">
                   {socialLinks.map((social, index) => {
                     const Icon = social.icon
                     return (
                       <a
                         key={index}
                         href={social.url}
-                        className="flex items-center gap-3 p-3 bg-white/5 rounded-lg hover:bg-white/10 transition-colors"
+                        className="flex items-center gap-3 p-2 sm:p-3 bg-white/5 rounded-lg hover:bg-white/10 transition-colors touch-manipulation"
                       >
-                        <Icon className="w-5 h-5 text-gray-400" />
-                        <div>
-                          <div className="text-white font-medium">{social.name}</div>
-                          <div className="text-gray-400 text-sm">{social.handle}</div>
+                        <Icon className="w-4 h-4 sm:w-5 sm:h-5 text-gray-400 flex-shrink-0" />
+                        <div className="min-w-0">
+                          <div className="text-white font-medium text-sm sm:text-base">{social.name}</div>
+                          <div className="text-gray-400 text-xs sm:text-sm">{social.handle}</div>
                         </div>
                       </a>
                     )
@@ -245,51 +245,51 @@ export default function ContactPage() {
           </div>
 
           {/* Contact Form */}
-          <div className="lg:col-span-2">
-            <Card className="bg-white/5 border-white/10 backdrop-blur-xl">
-              <CardHeader>
-                <CardTitle className="text-2xl text-white">Send us a Message</CardTitle>
-                <p className="text-gray-400">
+          <div className="lg:col-span-2 order-1 lg:order-2">
+            <Card className="bg-white/5 border-white/10 backdrop-blur-xl mx-2 lg:mx-0">
+              <CardHeader className="p-4 sm:p-6">
+                <CardTitle className="text-xl sm:text-2xl text-white">Send us a Message</CardTitle>
+                <p className="text-gray-400 text-sm sm:text-base">
                   Fill out the form below and we&apos;ll get back to you as soon as possible.
                 </p>
               </CardHeader>
-              <CardContent>
+              <CardContent className="p-4 sm:p-6">
                 {submitted ? (
-                  <div className="text-center py-12">
-                    <div className="bg-gradient-to-r from-green-600 to-blue-600 p-4 rounded-full w-16 h-16 mx-auto mb-4 flex items-center justify-center">
-                      <Send className="w-8 h-8 text-white" />
+                  <div className="text-center py-8 sm:py-12">
+                    <div className="bg-gradient-to-r from-green-600 to-blue-600 p-3 sm:p-4 rounded-full w-12 h-12 sm:w-16 sm:h-16 mx-auto mb-4 flex items-center justify-center">
+                      <Send className="w-6 h-6 sm:w-8 sm:h-8 text-white" />
                     </div>
-                    <h3 className="text-2xl font-bold text-white mb-2">Message Sent Successfully! 🎉</h3>
-                    <p className="text-gray-400 mb-4">
+                    <h3 className="text-lg sm:text-2xl font-bold text-white mb-2 px-2">Message Sent Successfully! 🎉</h3>
+                    <p className="text-gray-400 mb-4 text-sm sm:text-base px-2">
                       Thank you for reaching out. We&apos;ve sent you a confirmation email and our team will get back to you within 24-48 hours.
                     </p>
-                    <Badge className="bg-green-500/20 text-green-400 border-green-500/30">
+                    <Badge className="bg-green-500/20 text-green-400 border-green-500/30 text-xs sm:text-sm">
                       Check your email for confirmation!
                     </Badge>
                   </div>
                 ) : (
                   <div>
                     {error && (
-                      <div className="mb-6 p-4 bg-red-500/10 border border-red-500/20 rounded-lg">
-                        <p className="text-red-400 text-sm">{error}</p>
+                      <div className="mb-4 sm:mb-6 p-3 sm:p-4 bg-red-500/10 border border-red-500/20 rounded-lg">
+                        <p className="text-red-400 text-xs sm:text-sm">{error}</p>
                       </div>
                     )}
-                  <form onSubmit={handleSubmit} className="space-y-6">
+                  <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
                     {/* Inquiry Type */}
                     <div>
-                      <label className="block text-sm font-medium text-gray-300 mb-2">
+                      <label className="block text-xs sm:text-sm font-medium text-gray-300 mb-2 sm:mb-3 px-1">
                         What can we help you with?
                       </label>
-                      <div className="grid grid-cols-2 gap-3">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
                         {inquiryTypes.map((type) => {
                           const Icon = type.icon
                           return (
                             <label
                               key={type.value}
-                              className={`flex items-center gap-3 p-3 rounded-lg border cursor-pointer transition-colors ${
+                              className={`flex items-center gap-2 sm:gap-3 p-3 sm:p-4 rounded-lg border cursor-pointer transition-colors touch-manipulation ${
                                 formData.type === type.value
                                   ? 'bg-purple-600/20 border-purple-500'
-                                  : 'bg-white/5 border-white/10 hover:bg-white/10'
+                                  : 'bg-white/5 border-white/10 hover:bg-white/10 active:bg-white/15'
                               }`}
                             >
                               <input
@@ -300,8 +300,8 @@ export default function ContactPage() {
                                 onChange={handleChange}
                                 className="sr-only"
                               />
-                              <Icon className="w-5 h-5 text-gray-400" />
-                              <span className="text-white font-medium">{type.label}</span>
+                              <Icon className="w-4 h-4 sm:w-5 sm:h-5 text-gray-400 flex-shrink-0" />
+                              <span className="text-white font-medium text-sm sm:text-base">{type.label}</span>
                             </label>
                           )
                         })}
@@ -309,9 +309,9 @@ export default function ContactPage() {
                     </div>
 
                     {/* Name and Email */}
-                    <div className="grid md:grid-cols-2 gap-4">
+                    <div className="grid sm:grid-cols-2 gap-3 sm:gap-4">
                       <div>
-                        <label className="block text-sm font-medium text-gray-300 mb-2">
+                        <label className="block text-xs sm:text-sm font-medium text-gray-300 mb-2 px-1">
                           Full Name *
                         </label>
                         <Input
@@ -319,12 +319,12 @@ export default function ContactPage() {
                           value={formData.name}
                           onChange={handleChange}
                           required
-                          className="bg-white/10 border-white/20 text-white placeholder:text-gray-400"
+                          className="bg-white/10 border-white/20 text-white placeholder:text-gray-400 h-11 sm:h-10 text-sm sm:text-base"
                           placeholder="John Doe"
                         />
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-gray-300 mb-2">
+                        <label className="block text-xs sm:text-sm font-medium text-gray-300 mb-2 px-1">
                           Email Address *
                         </label>
                         <Input
@@ -333,7 +333,7 @@ export default function ContactPage() {
                           value={formData.email}
                           onChange={handleChange}
                           required
-                          className="bg-white/10 border-white/20 text-white placeholder:text-gray-400"
+                          className="bg-white/10 border-white/20 text-white placeholder:text-gray-400 h-11 sm:h-10 text-sm sm:text-base"
                           placeholder="john@example.com"
                         />
                       </div>
@@ -341,7 +341,7 @@ export default function ContactPage() {
 
                     {/* Subject */}
                     <div>
-                      <label className="block text-sm font-medium text-gray-300 mb-2">
+                      <label className="block text-xs sm:text-sm font-medium text-gray-300 mb-2 px-1">
                         Subject *
                       </label>
                       <Input
@@ -349,14 +349,14 @@ export default function ContactPage() {
                         value={formData.subject}
                         onChange={handleChange}
                         required
-                        className="bg-white/10 border-white/20 text-white placeholder:text-gray-400"
+                        className="bg-white/10 border-white/20 text-white placeholder:text-gray-400 h-11 sm:h-10 text-sm sm:text-base"
                         placeholder="Brief description of your inquiry"
                       />
                     </div>
 
                     {/* Message */}
                     <div>
-                      <label className="block text-sm font-medium text-gray-300 mb-2">
+                      <label className="block text-xs sm:text-sm font-medium text-gray-300 mb-2 px-1">
                         Message *
                       </label>
                       <Textarea
@@ -364,8 +364,8 @@ export default function ContactPage() {
                         value={formData.message}
                         onChange={handleChange}
                         required
-                        rows={6}
-                        className="bg-white/10 border-white/20 text-white placeholder:text-gray-400"
+                        rows={5}
+                        className="bg-white/10 border-white/20 text-white placeholder:text-gray-400 text-sm sm:text-base resize-none"
                         placeholder="Please provide as much detail as possible..."
                       />
                     </div>
@@ -374,17 +374,19 @@ export default function ContactPage() {
                     <Button
                       type="submit"
                       disabled={isSubmitting}
-                      className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white font-semibold py-3"
+                      className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white font-semibold py-3 sm:py-4 h-12 sm:h-auto text-sm sm:text-base touch-manipulation"
                     >
                       {isSubmitting ? (
-                        <span className="flex items-center gap-2">
+                        <span className="flex items-center justify-center gap-2">
                           <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                          Sending Message...
+                          <span className="hidden sm:inline">Sending Message...</span>
+                          <span className="sm:hidden">Sending...</span>
                         </span>
                       ) : (
-                        <span className="flex items-center gap-2">
-                          <Send className="w-5 h-5" />
-                          Send Message
+                        <span className="flex items-center justify-center gap-2">
+                          <Send className="w-4 h-4 sm:w-5 sm:h-5" />
+                          <span className="hidden sm:inline">Send Message</span>
+                          <span className="sm:hidden">Send</span>
                         </span>
                       )}
                     </Button>
@@ -395,6 +397,9 @@ export default function ContactPage() {
             </Card>
           </div>
         </div>
+
+        {/* Mobile-specific spacing adjustment */}
+        <div className="h-6 sm:hidden"></div>
       </div>
     </div>
   )
