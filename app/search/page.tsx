@@ -82,7 +82,7 @@ function SearchPageContent() {
   
   // Filters
   const [selectedType, setSelectedType] = useState<'all' | 'movie' | 'tv' | 'person'>('all')
-  const [selectedGenre, setSelectedGenre] = useState<string>('')
+  const [selectedGenre, setSelectedGenre] = useState<string>('all')
   const [yearRange, setYearRange] = useState<number[]>([1900, new Date().getFullYear()])
   const [ratingRange, setRatingRange] = useState<number[]>([0, 10])
   const [sortBy, setSortBy] = useState('popularity.desc')
@@ -99,7 +99,7 @@ function SearchPageContent() {
         q: searchQuery,
         page: page.toString(),
         ...(selectedType !== 'all' && { type: selectedType }),
-        ...(selectedGenre && { genre: selectedGenre }),
+        ...(selectedGenre && selectedGenre !== 'all' && { genre: selectedGenre }),
         ...(yearRange[0] !== 1900 && { year_min: yearRange[0].toString() }),
         ...(yearRange[1] !== new Date().getFullYear() && { year_max: yearRange[1].toString() }),
         ...(ratingRange[0] !== 0 && { rating_min: ratingRange[0].toString() }),
@@ -149,7 +149,7 @@ function SearchPageContent() {
 
   const resetFilters = () => {
     setSelectedType('all')
-    setSelectedGenre('')
+    setSelectedGenre('all')
     setYearRange([1900, new Date().getFullYear()])
     setRatingRange([0, 10])
     setSortBy('popularity.desc')
@@ -259,7 +259,7 @@ function SearchPageContent() {
                           <SelectValue placeholder="All Genres" />
                         </SelectTrigger>
                         <SelectContent className="dropdown-mobile bg-gradient-to-br from-slate-900/95 via-purple-900/90 to-slate-900/95 backdrop-blur-xl border-purple-500/20 shadow-2xl shadow-purple-500/10">
-                          <SelectItem value="" className="text-white hover:bg-gradient-to-r hover:from-purple-600/20 hover:to-pink-600/20 focus:bg-gradient-to-r focus:from-purple-600/20 focus:to-pink-600/20 border-l-2 border-transparent hover:border-purple-400">All Genres</SelectItem>
+                          <SelectItem value="all" className="text-white hover:bg-gradient-to-r hover:from-purple-600/20 hover:to-pink-600/20 focus:bg-gradient-to-r focus:from-purple-600/20 focus:to-pink-600/20 border-l-2 border-transparent hover:border-purple-400">All Genres</SelectItem>
                           {genres.map((genre) => (
                             <SelectItem key={genre.id} value={genre.id.toString()} className="text-white hover:bg-gradient-to-r hover:from-purple-600/20 hover:to-pink-600/20 focus:bg-gradient-to-r focus:from-purple-600/20 focus:to-pink-600/20 border-l-2 border-transparent hover:border-purple-400">
                               {genre.name}
