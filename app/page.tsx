@@ -150,14 +150,27 @@ export default function HomePage() {
           </div>
 
           <div className="flex items-center space-x-2 sm:space-x-4">
-            {/* Mobile menu button */}
+            {/* Enhanced Mobile menu button */}
             <Button
               variant="ghost"
               size="icon"
-              className="md:hidden text-white btn-touch"
+              className={`md:hidden text-white btn-touch relative transition-all duration-300 hover:bg-white/10 active:scale-95 ${
+                isMenuOpen 
+                  ? 'bg-gradient-to-r from-purple-500/20 to-pink-500/20 border border-purple-500/30' 
+                  : 'border border-transparent hover:border-white/20'
+              }`}
               onClick={() => setIsMenuOpen(!isMenuOpen)}
             >
-              {isMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              <div className="relative">
+                {isMenuOpen ? (
+                  <X className="w-5 h-5 rotate-0 transition-transform duration-300" />
+                ) : (
+                  <Menu className="w-5 h-5 rotate-0 transition-transform duration-300" />
+                )}
+              </div>
+              {isMenuOpen && (
+                <div className="absolute inset-0 bg-gradient-to-r from-purple-500/10 to-pink-500/10 rounded-lg animate-pulse" />
+              )}
             </Button>
 
             {status === 'loading' ? (
@@ -228,54 +241,152 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* Mobile Menu */}
+        {/* Mobile Menu Backdrop */}
         {isMenuOpen && (
-          <div className="md:hidden bg-black/95 backdrop-blur-md border-t border-white/10">
-            <div className="container-mobile mx-auto py-4 space-y-2">
-              <Link 
-                href="/movies" 
-                className="block text-gray-300 hover:text-white transition-colors py-3 px-2 rounded-md hover:bg-white/10 btn-touch"
-                onClick={() => setIsMenuOpen(false)}
-              >
-                <Film className="w-5 h-5 inline mr-3" />
-                Movies
-              </Link>
-              <Link 
-                href="/tv-shows" 
-                className="block text-gray-300 hover:text-white transition-colors py-3 px-2 rounded-md hover:bg-white/10 btn-touch"
-                onClick={() => setIsMenuOpen(false)}
-              >
-                <Tv className="w-5 h-5 inline mr-3" />
-                TV Shows
-              </Link>
-              <Link 
-                href="/discover" 
-                className="block text-gray-300 hover:text-white transition-colors py-3 px-2 rounded-md hover:bg-white/10 btn-touch"
-                onClick={() => setIsMenuOpen(false)}
-              >
-                <TrendingUp className="w-5 h-5 inline mr-3" />
-                Discover
-              </Link>
-              <Link 
-                href="/community" 
-                className="block text-gray-300 hover:text-white transition-colors py-3 px-2 rounded-md hover:bg-white/10 btn-touch"
-                onClick={() => setIsMenuOpen(false)}
-              >
-                <Users className="w-5 h-5 inline mr-3" />
-                Community
-              </Link>
-              
-              {!session && (
-                <div className="pt-4 border-t border-white/10">
+          <div 
+            className="md:hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-40 top-[72px]"
+            onClick={() => setIsMenuOpen(false)}
+          />
+        )}
+
+        {/* Enhanced Mobile Menu */}
+        {isMenuOpen && (
+          <div className="md:hidden fixed inset-x-0 top-[72px] z-50 bg-gradient-to-br from-slate-950/98 via-purple-950/95 to-slate-950/98 backdrop-blur-xl border-t border-white/10 shadow-2xl shadow-purple-500/10">
+            <div className="container mx-auto px-4 py-6 max-h-[calc(100vh-72px)] overflow-y-auto">
+              {/* Menu Header */}
+              <div className="mb-6 pb-4 border-b border-gradient-to-r from-purple-500/20 via-pink-500/20 to-purple-500/20">
+                <h3 className="text-white font-semibold text-lg flex items-center gap-2">
+                  <div className="w-6 h-6 bg-gradient-to-r from-purple-500 to-pink-500 rounded-lg flex items-center justify-center">
+                    <Menu className="w-3 h-3 text-white" />
+                  </div>
+                  Navigation
+                </h3>
+              </div>
+
+              {/* Navigation Links */}
+              <nav className="space-y-2 mb-6">
+                <Link 
+                  href="/movies" 
+                  className="group flex items-center gap-4 text-gray-300 hover:text-white transition-all duration-300 py-4 px-4 rounded-xl hover:bg-gradient-to-r hover:from-purple-600/20 hover:to-pink-600/20 btn-touch active:scale-95 border border-transparent hover:border-purple-500/30"
+                  onClick={() => setIsMenuOpen(false)}
+                >
+                  <div className="w-10 h-10 bg-gradient-to-r from-blue-500/20 to-blue-600/20 rounded-lg flex items-center justify-center group-hover:from-blue-500/30 group-hover:to-blue-600/30 transition-all duration-300">
+                    <Film className="w-5 h-5 text-blue-400" />
+                  </div>
+                  <div className="flex-1">
+                    <div className="font-medium text-base">Movies</div>
+                    <div className="text-xs text-gray-400 group-hover:text-gray-300">Discover amazing films</div>
+                  </div>
+                  <div className="w-6 h-6 bg-gradient-to-r from-purple-500/20 to-pink-500/20 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300">
+                    <svg className="w-3 h-3 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                    </svg>
+                  </div>
+                </Link>
+
+                <Link 
+                  href="/tv-shows" 
+                  className="group flex items-center gap-4 text-gray-300 hover:text-white transition-all duration-300 py-4 px-4 rounded-xl hover:bg-gradient-to-r hover:from-purple-600/20 hover:to-pink-600/20 btn-touch active:scale-95 border border-transparent hover:border-purple-500/30"
+                  onClick={() => setIsMenuOpen(false)}
+                >
+                  <div className="w-10 h-10 bg-gradient-to-r from-green-500/20 to-green-600/20 rounded-lg flex items-center justify-center group-hover:from-green-500/30 group-hover:to-green-600/30 transition-all duration-300">
+                    <Tv className="w-5 h-5 text-green-400" />
+                  </div>
+                  <div className="flex-1">
+                    <div className="font-medium text-base">TV Shows</div>
+                    <div className="text-xs text-gray-400 group-hover:text-gray-300">Binge-worthy series</div>
+                  </div>
+                  <div className="w-6 h-6 bg-gradient-to-r from-purple-500/20 to-pink-500/20 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300">
+                    <svg className="w-3 h-3 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                    </svg>
+                  </div>
+                </Link>
+
+                <Link 
+                  href="/discover" 
+                  className="group flex items-center gap-4 text-gray-300 hover:text-white transition-all duration-300 py-4 px-4 rounded-xl hover:bg-gradient-to-r hover:from-purple-600/20 hover:to-pink-600/20 btn-touch active:scale-95 border border-transparent hover:border-purple-500/30"
+                  onClick={() => setIsMenuOpen(false)}
+                >
+                  <div className="w-10 h-10 bg-gradient-to-r from-purple-500/20 to-purple-600/20 rounded-lg flex items-center justify-center group-hover:from-purple-500/30 group-hover:to-purple-600/30 transition-all duration-300">
+                    <TrendingUp className="w-5 h-5 text-purple-400" />
+                  </div>
+                  <div className="flex-1">
+                    <div className="font-medium text-base">Discover</div>
+                    <div className="text-xs text-gray-400 group-hover:text-gray-300">AI-powered recommendations</div>
+                  </div>
+                  <div className="w-6 h-6 bg-gradient-to-r from-purple-500/20 to-pink-500/20 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300">
+                    <svg className="w-3 h-3 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                    </svg>
+                  </div>
+                </Link>
+
+                <Link 
+                  href="/community" 
+                  className="group flex items-center gap-4 text-gray-300 hover:text-white transition-all duration-300 py-4 px-4 rounded-xl hover:bg-gradient-to-r hover:from-purple-600/20 hover:to-pink-600/20 btn-touch active:scale-95 border border-transparent hover:border-purple-500/30"
+                  onClick={() => setIsMenuOpen(false)}
+                >
+                  <div className="w-10 h-10 bg-gradient-to-r from-pink-500/20 to-pink-600/20 rounded-lg flex items-center justify-center group-hover:from-pink-500/30 group-hover:to-pink-600/30 transition-all duration-300">
+                    <Users className="w-5 h-5 text-pink-400" />
+                  </div>
+                  <div className="flex-1">
+                    <div className="font-medium text-base">Community</div>
+                    <div className="text-xs text-gray-400 group-hover:text-gray-300">Connect with movie lovers</div>
+                  </div>
+                  <div className="w-6 h-6 bg-gradient-to-r from-purple-500/20 to-pink-500/20 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300">
+                    <svg className="w-3 h-3 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                    </svg>
+                  </div>
+                </Link>
+              </nav>
+
+              {/* Quick Actions */}
+              <div className="mb-6">
+                <h4 className="text-gray-400 text-sm font-medium mb-3 px-2">Quick Actions</h4>
+                <div className="grid grid-cols-2 gap-3">
                   <Link 
-                    href="/auth/signup" 
-                    className="block text-center text-purple-400 hover:text-purple-300 transition-colors py-3 px-2 rounded-md hover:bg-purple-500/10 btn-touch"
+                    href="/search" 
+                    className="group flex flex-col items-center gap-2 py-4 px-3 rounded-xl bg-gradient-to-br from-slate-800/50 to-purple-900/30 border border-white/10 hover:border-purple-500/30 btn-touch active:scale-95 transition-all duration-300"
                     onClick={() => setIsMenuOpen(false)}
                   >
-                    Get Started
+                    <div className="w-8 h-8 bg-gradient-to-r from-orange-500/20 to-orange-600/20 rounded-lg flex items-center justify-center">
+                      <Search className="w-4 h-4 text-orange-400" />
+                    </div>
+                    <span className="text-sm font-medium text-gray-300 group-hover:text-white">Search</span>
+                  </Link>
+                  
+                  <Link 
+                    href="/watchlist" 
+                    className="group flex flex-col items-center gap-2 py-4 px-3 rounded-xl bg-gradient-to-br from-slate-800/50 to-purple-900/30 border border-white/10 hover:border-purple-500/30 btn-touch active:scale-95 transition-all duration-300"
+                    onClick={() => setIsMenuOpen(false)}
+                  >
+                    <div className="w-8 h-8 bg-gradient-to-r from-yellow-500/20 to-yellow-600/20 rounded-lg flex items-center justify-center">
+                      <Bookmark className="w-4 h-4 text-yellow-400" />
+                    </div>
+                    <span className="text-sm font-medium text-gray-300 group-hover:text-white">Watchlist</span>
+                  </Link>
+                </div>
+              </div>
+              
+              {/* Account Section */}
+              {!session && (
+                <div className="pt-4 border-t border-gradient-to-r from-purple-500/20 via-pink-500/20 to-purple-500/20">
+                  <Link 
+                    href="/auth/signup" 
+                    className="group flex items-center justify-center gap-3 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white py-4 px-6 rounded-xl font-semibold btn-touch active:scale-95 transition-all duration-300 shadow-lg shadow-purple-500/25"
+                    onClick={() => setIsMenuOpen(false)}
+                  >
+                    <Star className="w-5 h-5" />
+                    Get Started Free
                   </Link>
                 </div>
               )}
+
+              {/* Decorative Elements */}
+              <div className="absolute top-4 right-4 w-16 h-16 bg-gradient-to-r from-purple-500/10 to-pink-500/10 rounded-full blur-xl opacity-50"></div>
+              <div className="absolute bottom-4 left-4 w-12 h-12 bg-gradient-to-r from-blue-500/10 to-purple-500/10 rounded-full blur-lg opacity-30"></div>
             </div>
           </div>
         )}
