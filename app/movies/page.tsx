@@ -194,55 +194,69 @@ export default function MoviesPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 text-white mobile-scroll-smooth">
-      <div className="container-mobile mx-auto py-4 xs:py-6 sm:py-8">
+    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-purple-950/90 to-slate-950 text-white">
+      <div className="container mx-auto px-4 py-8 md:py-12">
         <div className="max-w-7xl mx-auto">
-          {/* Header */}
-          <div className="flex flex-col gap-4 mb-6 sm:mb-8">
-            <div className="flex flex-col xs:flex-row xs:items-center justify-between gap-3 xs:gap-4">
+          {/* Professional Controls Section */}
+          <div className="flex flex-col gap-6 mb-8">
+            <div className="flex flex-col xs:flex-row xs:items-center justify-between gap-4">
               <div className="flex-1">
-                <h1 className="text-xl xs:text-2xl sm:text-3xl md:text-4xl font-bold mb-1 xs:mb-2 bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
-                  Movies
-                </h1>
-                <p className="text-gray-300 text-xs xs:text-sm sm:text-base">Discover amazing movies from around the world</p>
+                <h2 className="text-2xl md:text-3xl font-bold mb-2 text-white">
+                  {isSearchMode ? 'Search Results' : categories.find(c => c.id === selectedCategory)?.name || 'Movies'}
+                </h2>
+                <p className="text-gray-400 text-sm md:text-base">
+                  {isSearchMode 
+                    ? `Showing results for "${searchQuery}"` 
+                    : 'Browse our curated collection of movies'
+                  }
+                </p>
               </div>
               
-              <div className="flex items-center gap-2 xs:gap-3">
+              <div className="flex items-center gap-3">
                 <Button
-                  variant={viewMode === 'grid' ? 'default' : 'outline'}
+                  variant={viewMode === 'grid' ? 'default' : 'ghost'}
                   size="sm"
                   onClick={() => setViewMode('grid')}
-                  className="flex-1 xs:flex-initial btn-touch min-w-[80px] xs:min-w-0"
+                  className={`${viewMode === 'grid' 
+                    ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white border-0' 
+                    : 'border border-white/20 text-white hover:bg-white/10'
+                  } px-4 py-2 rounded-lg transition-all duration-200`}
                 >
                   <Grid className="w-4 h-4" />
-                  <span className="ml-2 xs:ml-1 sm:ml-2">Grid</span>
+                  <span className="ml-2">Grid</span>
                 </Button>
                 <Button
-                  variant={viewMode === 'list' ? 'default' : 'outline'}
+                  variant={viewMode === 'list' ? 'default' : 'ghost'}
                   size="sm"
                   onClick={() => setViewMode('list')}
-                  className="flex-1 xs:flex-initial btn-touch min-w-[80px] xs:min-w-0"
+                  className={`${viewMode === 'list' 
+                    ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white border-0' 
+                    : 'border border-white/20 text-white hover:bg-white/10'
+                  } px-4 py-2 rounded-lg transition-all duration-200`}
                 >
                   <List className="w-4 h-4" />
-                  <span className="ml-2 xs:ml-1 sm:ml-2">List</span>
+                  <span className="ml-2">List</span>
                 </Button>
               </div>
             </div>
           </div>
 
-          {/* Search and Filters */}
-          <div className="bg-black/20 backdrop-blur-sm rounded-lg p-3 xs:p-4 sm:p-6 mb-6 sm:mb-8 border border-white/10">
+          {/* Professional Search and Filters */}
+          <div className="bg-gradient-to-r from-black/40 via-purple-900/20 to-black/40 backdrop-blur-lg rounded-2xl p-6 mb-8 border border-white/10 shadow-2xl">
             {isSearchMode && (
-              <div className="mb-4 p-3 xs:p-4 bg-purple-500/10 border border-purple-500/30 rounded-lg">
-                <div className="flex flex-col xs:flex-row xs:items-center justify-between gap-3 xs:gap-2">
-                  <span className="text-xs xs:text-sm text-purple-300 flex-1 min-w-0">
-                    Searching for: &ldquo;<span className="truncate">{searchQuery}</span>&rdquo;
-                  </span>
+              <div className="mb-6 p-4 bg-gradient-to-r from-purple-500/10 to-pink-500/10 border border-purple-400/30 rounded-xl">
+                <div className="flex flex-col xs:flex-row xs:items-center justify-between gap-3">
+                  <div className="flex items-center gap-2">
+                    <Search className="w-4 h-4 text-purple-400" />
+                    <span className="text-sm text-purple-300 flex-1">
+                      Searching for: <span className="font-semibold text-white">&ldquo;{searchQuery}&rdquo;</span>
+                    </span>
+                  </div>
                   <Button
                     variant="ghost"
                     size="sm"
                     onClick={clearSearch}
-                    className="text-purple-300 hover:text-white hover:bg-purple-500/20 btn-touch w-full xs:w-auto xs:flex-shrink-0"
+                    className="text-purple-300 hover:text-white hover:bg-purple-500/20 px-4 py-2 rounded-lg transition-all duration-200"
                   >
                     Clear Search
                   </Button>

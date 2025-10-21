@@ -161,69 +161,85 @@ function SearchPageContent() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
-      <div className="container-mobile mx-auto py-4 sm:py-6">
+    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-purple-950/90 to-slate-950">
+      <div className="container-mobile mx-auto py-6 sm:py-8">
         {/* Header */}
-        <div className="text-center mb-4 sm:mb-6">
-          <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-6xl font-bold mb-2 sm:mb-3 bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent">
-            Search FlickMate
-          </h1>
-          <p className="text-sm sm:text-base md:text-lg lg:text-xl text-gray-300 mb-4 sm:mb-6 px-4 sm:px-0">
-            Discover movies, TV shows, and people from our extensive database
-          </p>
+        <div className="text-center mb-8 sm:mb-12">
+          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-purple-900/20 to-slate-900/40 backdrop-blur-sm border border-white/10 p-8 sm:p-12 mb-8">
+            <div className="absolute inset-0 bg-gradient-to-r from-purple-500/5 to-pink-500/5" />
+            <div className="relative z-10">
+              <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold mb-4 sm:mb-6 bg-gradient-to-r from-white via-purple-200 to-white bg-clip-text text-transparent">
+                Discover Content
+              </h1>
+              <p className="text-base sm:text-lg md:text-xl text-gray-300/90 mb-6 sm:mb-8 max-w-2xl mx-auto leading-relaxed">
+                Search through millions of movies, TV shows, and discover your next favorite story
+              </p>
 
-          {/* Search Bar */}
-          <form onSubmit={handleSearch} className="relative w-full max-w-4xl mx-auto mb-4 sm:mb-6">
-            <Search className="absolute left-4 sm:left-5 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5 sm:w-6 sm:h-6" />
-            <Input
-              type="text"
-              placeholder="Search for movies, TV shows, actors..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-12 sm:pl-14 pr-4 py-3 sm:py-4 text-base sm:text-lg bg-black/20 border-white/20 text-white placeholder:text-gray-400 focus:border-purple-500 rounded-full btn-touch"
-            />
-          </form>
+              {/* Search Bar */}
+              <form onSubmit={handleSearch} className="relative w-full max-w-3xl mx-auto mb-6 sm:mb-8">
+                <div className="relative group">
+                  <Search className="absolute left-5 sm:left-6 top-1/2 transform -translate-y-1/2 text-gray-400 group-focus-within:text-purple-400 w-5 h-5 sm:w-6 sm:h-6 transition-colors duration-200" />
+                  <Input
+                    type="text"
+                    placeholder="Search movies, TV shows, actors..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="pl-14 sm:pl-16 pr-6 py-4 sm:py-5 text-base sm:text-lg bg-black/30 border-white/20 text-white placeholder:text-gray-400 focus:border-purple-400 focus:bg-black/40 rounded-2xl btn-touch transition-all duration-200 shadow-lg focus:shadow-purple-500/10"
+                  />
+                  <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-purple-500/10 to-pink-500/10 opacity-0 group-focus-within:opacity-100 transition-opacity duration-200 -z-10" />
+                </div>
+              </form>
 
-          {/* Smart Search Widget */}
-          <div className="max-w-4xl mx-auto">
-            <SmartSearchWidget 
-              onSearch={(query) => {
-                setSearchQuery(query)
-                router.push(`?q=${encodeURIComponent(query)}`)
-              }}
-              currentQuery={searchQuery}
-            />
+              {/* Smart Search Widget */}
+              <div className="max-w-3xl mx-auto mb-6">
+                <SmartSearchWidget 
+                  onSearch={(query) => {
+                    setSearchQuery(query)
+                    router.push(`?q=${encodeURIComponent(query)}`)
+                  }}
+                  currentQuery={searchQuery}
+                />
+              </div>
+            </div>
           </div>
 
-          {/* Filter Toggle */}
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 mb-4 sm:mb-6">
+          {/* Control Bar */}
+          <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 mb-6 sm:mb-8">
             <Button
               variant="outline"
               onClick={() => setShowFilters(!showFilters)}
-              className="border-white/20 text-white hover:bg-white/10 btn-touch w-full sm:w-auto"
+              className="border-white/20 bg-black/20 backdrop-blur-sm text-white hover:bg-black/30 hover:border-purple-400 btn-touch transition-all duration-200"
             >
               <SlidersHorizontal className="w-4 h-4 mr-2" />
               {showFilters ? 'Hide Filters' : 'Show Filters'}
             </Button>
             
             {/* View Mode Toggle */}
-            <div className="flex border border-white/20 rounded-lg overflow-hidden w-full sm:w-auto">
+            <div className="flex border border-white/20 bg-black/20 backdrop-blur-sm rounded-xl overflow-hidden">
               <Button
                 variant={viewMode === 'grid' ? 'default' : 'ghost'}
                 size="sm"
                 onClick={() => setViewMode('grid')}
-                className="rounded-none border-0 flex-1 sm:flex-initial btn-touch"
+                className={`rounded-none border-0 px-4 py-2 transition-all duration-200 ${
+                  viewMode === 'grid' 
+                    ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white' 
+                    : 'text-gray-300 hover:text-white hover:bg-white/10'
+                }`}
               >
-                <Grid className="w-4 h-4 mr-1 sm:mr-0" />
+                <Grid className="w-4 h-4 mr-2 sm:mr-0" />
                 <span className="sm:hidden">Grid</span>
               </Button>
               <Button
                 variant={viewMode === 'list' ? 'default' : 'ghost'}
                 size="sm"
                 onClick={() => setViewMode('list')}
-                className="rounded-none border-0 border-l border-white/20 flex-1 sm:flex-initial btn-touch"
+                className={`rounded-none border-0 px-4 py-2 border-l border-white/20 transition-all duration-200 ${
+                  viewMode === 'list' 
+                    ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white' 
+                    : 'text-gray-300 hover:text-white hover:bg-white/10'
+                }`}
               >
-                <List className="w-4 h-4 mr-1 sm:mr-0" />
+                <List className="w-4 h-4 mr-2 sm:mr-0" />
                 <span className="sm:hidden">List</span>
               </Button>
             </div>
@@ -232,18 +248,18 @@ function SearchPageContent() {
 
         {/* Filters */}
         {showFilters && (
-          <Card className="bg-black/20 border-white/20 backdrop-blur-sm mb-6 sm:mb-8">
-            <CardContent className="p-4 sm:p-6">
-              <div className="space-y-4 sm:space-y-6">
+          <Card className="bg-gradient-to-br from-black/30 to-purple-900/20 border-white/20 backdrop-blur-xl mb-8 sm:mb-12 shadow-2xl shadow-purple-500/5">
+            <CardContent className="p-6 sm:p-8">
+              <div className="space-y-6 sm:space-y-8">
                 {/* Content Type */}
                 <div>
-                  <label className="text-white font-medium mb-2 block text-sm sm:text-base">Content Type</label>
+                  <label className="text-white font-semibold mb-4 block text-base sm:text-lg">Content Type</label>
                   <Tabs value={selectedType} onValueChange={(value) => setSelectedType(value as 'all' | 'movie' | 'tv' | 'person')}>
-                    <TabsList className="grid w-full grid-cols-4 bg-black/40 h-auto">
-                      <TabsTrigger value="all" className="text-xs sm:text-sm py-2 px-1 sm:px-3 btn-touch">All</TabsTrigger>
-                      <TabsTrigger value="movie" className="text-xs sm:text-sm py-2 px-1 sm:px-3 btn-touch">Movies</TabsTrigger>
-                      <TabsTrigger value="tv" className="text-xs sm:text-sm py-2 px-1 sm:px-3 btn-touch">TV</TabsTrigger>
-                      <TabsTrigger value="person" className="text-xs sm:text-sm py-2 px-1 sm:px-3 btn-touch">People</TabsTrigger>
+                    <TabsList className="grid w-full grid-cols-4 bg-black/40 border border-white/10 h-auto p-1 rounded-xl">
+                      <TabsTrigger value="all" className="text-sm py-3 px-4 btn-touch rounded-lg data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-pink-500 data-[state=active]:text-white transition-all duration-200">All</TabsTrigger>
+                      <TabsTrigger value="movie" className="text-sm py-3 px-4 btn-touch rounded-lg data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-pink-500 data-[state=active]:text-white transition-all duration-200">Movies</TabsTrigger>
+                      <TabsTrigger value="tv" className="text-sm py-3 px-4 btn-touch rounded-lg data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-pink-500 data-[state=active]:text-white transition-all duration-200">TV</TabsTrigger>
+                      <TabsTrigger value="person" className="text-sm py-3 px-4 btn-touch rounded-lg data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-pink-500 data-[state=active]:text-white transition-all duration-200">People</TabsTrigger>
                     </TabsList>
                   </Tabs>
                 </div>

@@ -3,14 +3,14 @@
 import React, { useState, useEffect, useCallback } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
-import { useSession } from 'next-auth/react'
+
 import { Card, CardContent, CardFooter } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Search, Grid, List, Star, Tv, Plus, Check } from 'lucide-react'
+import { Search, Grid, List, Star, Tv } from 'lucide-react'
 
 interface TVShow {
   tmdbId: number
@@ -59,7 +59,6 @@ const categories = [
 ]
 
 export default function TVShowsPage() {
-  const { data: session } = useSession()
   const [tvShows, setTvShows] = useState<TVShow[]>([])
   const [loading, setLoading] = useState(true)
   const [currentPage, setCurrentPage] = useState(1)
@@ -67,7 +66,6 @@ export default function TVShowsPage() {
   const [selectedCategory, setSelectedCategory] = useState('popular')
   const [searchQuery, setSearchQuery] = useState('')
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid')
-  const [watchlist, setWatchlist] = useState<number[]>([])
 
   const fetchTVShows = useCallback(async () => {
     try {
@@ -112,36 +110,6 @@ export default function TVShowsPage() {
       console.error('Search error:', error)
     } finally {
       setLoading(false)
-    }
-  }
-
-  const addToWatchlist = async (tvShow: TVShow) => {
-    try {
-      const response = await fetch('/api/watchlist', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          id: tvShow.tmdbId,
-          title: tvShow.name,
-          poster_path: tvShow.posterPath,
-          backdrop_path: tvShow.backdropPath,
-          overview: tvShow.overview,
-          media_type: 'tv',
-          first_air_date: tvShow.firstAirDate,
-          vote_average: tvShow.averageRating,
-          genre_ids: tvShow.genreIds,
-          priority: 'medium'
-        })
-      })
-
-      const data = await response.json()
-      if (data.success) {
-        setWatchlist(prev => [...prev, tvShow.tmdbId])
-      }
-    } catch (error) {
-      console.error('Failed to add to watchlist:', error)
     }
   }
 
@@ -268,27 +236,6 @@ export default function TVShowsPage() {
                         </Badge>
                       </div>
 
-                      {/* Watchlist Button */}
-                      {session && (
-                        <div className="absolute bottom-2 right-2">
-                          <Button
-                            size="sm"
-                            variant="secondary"
-                            onClick={(e) => {
-                              e.preventDefault()
-                              addToWatchlist(tvShow)
-                            }}
-                            className="bg-black/70 hover:bg-black/90 border-none"
-                            disabled={watchlist.includes(tvShow.tmdbId)}
-                          >
-                            {watchlist.includes(tvShow.tmdbId) ? (
-                              <Check className="w-3 h-3" />
-                            ) : (
-                              <Plus className="w-3 h-3" />
-                            )}
-                          </Button>
-                        </div>
-                      )}
                     </div>
                   </Link>
                 </CardContent>
@@ -343,26 +290,6 @@ export default function TVShowsPage() {
                             <Star className="w-3 h-3 mr-1 fill-yellow-400 text-yellow-400" />
                             {tvShow.averageRating.toFixed(1)}
                           </Badge>
-                          {session && (
-                            <Button
-                              size="sm"
-                              variant="secondary"
-                              onClick={() => addToWatchlist(tvShow)}
-                              disabled={watchlist.includes(tvShow.tmdbId)}
-                            >
-                              {watchlist.includes(tvShow.tmdbId) ? (
-                                <>
-                                  <Check className="w-3 h-3 mr-1" />
-                                  Added
-                                </>
-                              ) : (
-                                <>
-                                  <Plus className="w-3 h-3 mr-1" />
-                                  Watchlist
-                                </>
-                              )}
-                            </Button>
-                          )}
                         </div>
                       </div>
                       

@@ -36,6 +36,7 @@ model User {
   watchHistory      WatchHistoryEntry[]
   watchlist         WatchlistEntry[]
   favorites         FavoriteEntry[]
+  watched           WatchedEntry[]
   reviews           Review[]
   ratings           Rating[]
   comments          Comment[]
@@ -501,6 +502,18 @@ model WatchlistEntry {
 }
 
 model FavoriteEntry {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String   @unique @db.ObjectId
+  movieIds  String[] @db.ObjectId
+  tvShowIds String[] @db.ObjectId
+  
+  user      User     @relation(fields: [userId], references: [id])
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model WatchedEntry {
   id        String   @id @default(auto()) @map("_id") @db.ObjectId
   userId    String   @unique @db.ObjectId
   movieIds  String[] @db.ObjectId

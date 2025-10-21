@@ -114,31 +114,38 @@ export default function HomePage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
+    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-purple-950/90 to-slate-950">
       {/* Navigation */}
-      <nav className="sticky top-0 z-50 backdrop-blur-md bg-black/10 border-b border-white/10">
-        <div className="container-mobile mx-auto py-3 sm:py-4 flex items-center justify-between">
-          <Link href="/" className="flex items-center space-x-2">
-            <div className="w-7 h-7 sm:w-8 sm:h-8 bg-gradient-to-r from-purple-500 to-pink-500 rounded-lg flex items-center justify-center">
-              <Film className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
+      <nav className="sticky top-0 z-50 backdrop-blur-xl bg-black/20 border-b border-white/10 shadow-lg shadow-purple-500/5">
+        <div className="container-mobile mx-auto py-4 sm:py-5 flex items-center justify-between">
+          <Link href="/" className="flex items-center space-x-3 group">
+            <div className="relative">
+              <div className="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-r from-purple-500 to-pink-500 rounded-xl flex items-center justify-center shadow-lg shadow-purple-500/25 group-hover:shadow-purple-500/40 transition-all duration-200 group-hover:scale-110">
+                <Film className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
+              </div>
+              <div className="absolute -inset-1 bg-gradient-to-r from-purple-500/20 to-pink-500/20 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-200 blur-lg -z-10" />
             </div>
-            <span className="text-lg sm:text-2xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
+            <span className="text-xl sm:text-2xl font-bold bg-gradient-to-r from-purple-400 via-pink-400 to-purple-400 bg-clip-text text-transparent group-hover:from-purple-300 group-hover:via-pink-300 group-hover:to-purple-300 transition-all duration-200">
               FlickMate
             </span>
           </Link>
 
-          <div className="hidden md:flex items-center space-x-6">
-            <Link href="/movies" className="text-gray-300 hover:text-white transition-colors">
+          <div className="hidden md:flex items-center space-x-8">
+            <Link href="/movies" className="relative text-gray-300 hover:text-white transition-all duration-200 font-medium group">
               Movies
+              <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-purple-400 to-pink-400 group-hover:w-full transition-all duration-200"></span>
             </Link>
-            <Link href="/tv-shows" className="text-gray-300 hover:text-white transition-colors">
+            <Link href="/tv-shows" className="relative text-gray-300 hover:text-white transition-all duration-200 font-medium group">
               TV Shows
+              <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-purple-400 to-pink-400 group-hover:w-full transition-all duration-200"></span>
             </Link>
-            <Link href="/discover" className="text-gray-300 hover:text-white transition-colors">
+            <Link href="/discover" className="relative text-gray-300 hover:text-white transition-all duration-200 font-medium group">
               Discover
+              <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-purple-400 to-pink-400 group-hover:w-full transition-all duration-200"></span>
             </Link>
-            <Link href="/community" className="text-gray-300 hover:text-white transition-colors">
+            <Link href="/community" className="relative text-gray-300 hover:text-white transition-all duration-200 font-medium group">
               Community
+              <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-purple-400 to-pink-400 group-hover:w-full transition-all duration-200"></span>
             </Link>
           </div>
 
@@ -214,7 +221,7 @@ export default function HomePage() {
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : (
-              <Button asChild className="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600">
+              <Button asChild className="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 shadow-lg shadow-purple-500/25 hover:shadow-purple-500/40 transition-all duration-200 hover:scale-105 px-6 py-2 rounded-xl font-semibold">
                 <Link href="/auth/signup">Get Started</Link>
               </Button>
             )}
@@ -276,38 +283,55 @@ export default function HomePage() {
 
       {/* Hero Section */}
       <section className="relative overflow-hidden">
-        <div className="container-mobile mx-auto py-12 sm:py-16 md:py-20 text-center">
-          <div className="max-w-4xl mx-auto">
-            <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-7xl font-bold mb-4 sm:mb-6 bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent leading-tight">
-              Discover Your Next
-              <span className="block bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
-                Favorite Story
-              </span>
-            </h1>
-            <p className="text-base sm:text-lg md:text-xl lg:text-2xl text-gray-300 mb-6 sm:mb-8 leading-relaxed px-4 sm:px-0">
+        <div className="absolute inset-0 bg-gradient-to-r from-purple-500/5 to-pink-500/5" />
+        <div className="container-mobile mx-auto py-16 sm:py-20 md:py-24 text-center relative z-10">
+          <div className="max-w-5xl mx-auto">
+            <div className="relative mb-8 sm:mb-12">
+              <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl font-bold mb-6 sm:mb-8 bg-gradient-to-r from-white via-purple-200 to-white bg-clip-text text-transparent leading-tight">
+                Discover Your Next
+                <span className="block bg-gradient-to-r from-purple-400 via-pink-400 to-purple-400 bg-clip-text text-transparent">
+                  Favorite Story
+                </span>
+              </h1>
+              <div className="absolute -inset-x-4 -inset-y-4 bg-gradient-to-r from-purple-500/10 to-pink-500/10 rounded-3xl blur-3xl -z-10" />
+            </div>
+            
+            <p className="text-lg sm:text-xl md:text-2xl text-gray-300/90 mb-8 sm:mb-12 leading-relaxed max-w-3xl mx-auto px-4 sm:px-0">
               Beyond IMDb - AI-powered recommendations, social features, and a community-driven experience
               for movie and TV enthusiasts.
             </p>
             
-            {/* Search Bar */}
-            <form onSubmit={handleSearch} className="relative max-w-2xl mx-auto mb-8 sm:mb-12 px-4 sm:px-0">
-              <Search className="absolute left-6 sm:left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
-              <Input
-                type="text"
-                placeholder="Search movies, TV shows, actors..."
-                value={searchQuery}
-                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearchQuery(e.target.value)}
-                className="pl-12 pr-4 py-4 sm:py-6 text-base sm:text-lg bg-black/20 border-white/20 text-white placeholder:text-gray-400 focus:border-purple-500 rounded-full w-full"
-              />
+            {/* Enhanced Search Bar */}
+            <form onSubmit={handleSearch} className="relative max-w-3xl mx-auto mb-10 sm:mb-16 px-4 sm:px-0">
+              <div className="relative group">
+                <div className="absolute inset-0 bg-gradient-to-r from-purple-500/20 to-pink-500/20 rounded-2xl blur-xl opacity-0 group-focus-within:opacity-100 transition-opacity duration-300" />
+                <Search className="absolute left-6 sm:left-6 top-1/2 transform -translate-y-1/2 text-gray-400 group-focus-within:text-purple-400 w-5 h-5 sm:w-6 sm:h-6 transition-colors duration-200 z-10" />
+                <Input
+                  type="text"
+                  placeholder="Search movies, TV shows, actors..."
+                  value={searchQuery}
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearchQuery(e.target.value)}
+                  className="pl-14 sm:pl-16 pr-6 py-5 sm:py-6 text-base sm:text-lg bg-black/30 border-white/20 text-white placeholder:text-gray-400 focus:border-purple-400 focus:bg-black/40 rounded-2xl w-full transition-all duration-200 shadow-2xl focus:shadow-purple-500/20 relative z-10"
+                />
+              </div>
             </form>
 
-            <div className="flex flex-col sm:flex-row justify-center gap-3 sm:gap-4 px-4 sm:px-0">
-              <Button size="lg" className="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 btn-touch w-full sm:w-auto">
-                <PlayCircle className="mr-2 w-5 h-5" />
+            <div className="flex flex-col sm:flex-row justify-center gap-4 sm:gap-6 px-4 sm:px-0">
+              <Button 
+                size="lg" 
+                className="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 btn-touch w-full sm:w-auto px-8 py-4 text-lg font-semibold rounded-xl shadow-lg shadow-purple-500/25 hover:shadow-purple-500/40 transition-all duration-200 hover:scale-105"
+                onClick={() => router.push('/discover')}
+              >
+                <PlayCircle className="mr-3 w-6 h-6" />
                 Start Exploring
               </Button>
-              <Button size="lg" variant="outline" className="border-white/20 text-white hover:bg-white/10 btn-touch w-full sm:w-auto">
-                <TrendingUp className="mr-2 w-5 h-5" />
+              <Button 
+                size="lg" 
+                variant="outline" 
+                className="border-white/20 bg-black/20 backdrop-blur-sm text-white hover:bg-black/30 hover:border-purple-400 btn-touch w-full sm:w-auto px-8 py-4 text-lg font-semibold rounded-xl transition-all duration-200 hover:scale-105"
+                onClick={() => router.push('/search')}
+              >
+                <TrendingUp className="mr-3 w-6 h-6" />
                 Trending Now
               </Button>
             </div>
@@ -316,23 +340,39 @@ export default function HomePage() {
       </section>
 
       {/* Features Grid */}
-      <section className="py-12 sm:py-16 md:py-20">
-        <div className="container-mobile mx-auto">
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-center mb-8 sm:mb-12 text-white">
-            Why Choose FlickMate?
-          </h2>
+      <section className="py-16 sm:py-20 md:py-24 relative">
+        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-purple-950/20 to-transparent" />
+        <div className="container-mobile mx-auto relative z-10">
+          <div className="text-center mb-12 sm:mb-16">
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4 sm:mb-6 bg-gradient-to-r from-white via-purple-200 to-white bg-clip-text text-transparent">
+              Why Choose FlickMate?
+            </h2>
+            <p className="text-lg sm:text-xl text-gray-300/90 max-w-2xl mx-auto">
+              Experience the future of movie and TV show discovery with our cutting-edge features
+            </p>
+          </div>
           
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
             {features.map((feature, index) => (
-              <Card key={index} className="bg-black/20 border-white/10 backdrop-blur-sm hover:bg-black/30 transition-all duration-300">
-                <CardHeader className="pb-3 sm:pb-6">
-                  <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-r from-purple-500 to-pink-500 rounded-lg flex items-center justify-center mb-3 sm:mb-4">
-                    <feature.icon className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
+              <Card 
+                key={index} 
+                className="group bg-gradient-to-br from-black/30 to-purple-900/20 border-white/10 backdrop-blur-xl hover:bg-gradient-to-br hover:from-black/40 hover:to-purple-900/30 transition-all duration-500 hover:scale-105 hover:border-purple-400/30 shadow-lg shadow-black/20 hover:shadow-purple-500/20"
+              >
+                <CardHeader className="pb-4 sm:pb-6">
+                  <div className="relative mb-4 sm:mb-6">
+                    <div className="w-14 h-14 sm:w-16 sm:h-16 bg-gradient-to-r from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300 shadow-lg shadow-purple-500/25">
+                      <feature.icon className="w-7 h-7 sm:w-8 sm:h-8 text-white" />
+                    </div>
+                    <div className="absolute -inset-2 bg-gradient-to-r from-purple-500/20 to-pink-500/20 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 blur-xl -z-10" />
                   </div>
-                  <CardTitle className="text-white text-lg sm:text-xl">{feature.title}</CardTitle>
+                  <CardTitle className="text-white text-xl sm:text-2xl font-bold group-hover:text-purple-200 transition-colors duration-300">
+                    {feature.title}
+                  </CardTitle>
                 </CardHeader>
                 <CardContent className="pt-0">
-                  <p className="text-gray-300 text-sm sm:text-base">{feature.description}</p>
+                  <p className="text-gray-300 text-base sm:text-lg leading-relaxed group-hover:text-gray-200 transition-colors duration-300">
+                    {feature.description}
+                  </p>
                 </CardContent>
               </Card>
             ))}
@@ -341,12 +381,16 @@ export default function HomePage() {
       </section>
 
       {/* Trending Section */}
-      <section className="py-12 sm:py-16 md:py-20 bg-black/20">
-        <div className="container-mobile mx-auto">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-6 sm:mb-8 gap-4">
-            <h2 className="text-2xl sm:text-3xl font-bold text-white">Trending This Week</h2>
+      <section className="py-16 sm:py-20 md:py-24 bg-gradient-to-br from-black/30 to-purple-900/20 relative">
+        <div className="absolute inset-0 backdrop-blur-sm" />
+        <div className="container-mobile mx-auto relative z-10">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-10 sm:mb-12 gap-4">
+            <div>
+              <h2 className="text-3xl sm:text-4xl font-bold text-white mb-2">Trending This Week</h2>
+              <p className="text-gray-300/90 text-lg">Discover what everyone&apos;s watching right now</p>
+            </div>
             <Link href="/discover">
-              <Button variant="outline" className="border-white/20 text-white hover:bg-white/10 btn-touch w-full sm:w-auto">
+              <Button variant="outline" className="border-white/20 bg-black/20 backdrop-blur-sm text-white hover:bg-black/30 hover:border-purple-400 btn-touch w-full sm:w-auto px-6 py-3 rounded-xl transition-all duration-200 hover:scale-105">
                 View All
               </Button>
             </Link>
@@ -354,16 +398,18 @@ export default function HomePage() {
           
           <div className="grid-mobile-1 p-0 m-0">
             {loading ? (
-              // Loading skeleton
+              // Enhanced Loading skeleton
               Array.from({ length: 8 }).map((_, index) => (
-                <Card key={index} className="bg-black/20 border-white/10 backdrop-blur-sm overflow-hidden p-0 m-0">
-                  <div className="aspect-[2/3] bg-gradient-to-br from-purple-500/10 to-pink-500/10 animate-pulse p-0 m-0" />
-                  <CardContent className="p-4">
-                    <div className="h-4 bg-white/10 rounded animate-pulse mb-2" />
-                    <div className="h-3 bg-white/10 rounded animate-pulse mb-2 w-2/3" />
+                <Card key={index} className="bg-gradient-to-br from-black/30 to-purple-900/20 border-white/10 backdrop-blur-xl overflow-hidden p-0 m-0 animate-pulse">
+                  <div className="aspect-[2/3] bg-gradient-to-br from-purple-500/10 to-pink-500/10 relative overflow-hidden rounded-t-xl p-0 m-0">
+                    <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent animate-shimmer" />
+                  </div>
+                  <CardContent className="p-4 sm:p-5">
+                    <div className="h-5 bg-gradient-to-r from-white/10 to-white/5 rounded-lg animate-pulse mb-3" />
+                    <div className="h-4 bg-gradient-to-r from-white/10 to-white/5 rounded animate-pulse mb-3 w-2/3" />
                     <div className="flex items-center justify-between">
-                      <div className="h-5 bg-white/10 rounded animate-pulse w-12" />
-                      <div className="h-4 bg-white/10 rounded animate-pulse w-8" />
+                      <div className="h-6 bg-gradient-to-r from-purple-500/20 to-pink-500/20 rounded-full animate-pulse w-16" />
+                      <div className="h-5 bg-gradient-to-r from-yellow-500/20 to-yellow-400/20 rounded-full animate-pulse w-12" />
                     </div>
                   </CardContent>
                 </Card>
@@ -372,7 +418,7 @@ export default function HomePage() {
               trendingContent.map((item, index) => (
                 <Card 
                   key={item.id || index} 
-                  className="bg-black/20 border-white/10 backdrop-blur-sm hover:bg-black/30 transition-all duration-300 overflow-hidden group cursor-pointer p-0 m-0"
+                  className="group bg-gradient-to-br from-black/30 to-purple-900/20 border-white/10 backdrop-blur-xl hover:bg-gradient-to-br hover:from-black/40 hover:to-purple-900/30 transition-all duration-500 overflow-hidden cursor-pointer p-0 m-0 hover:scale-105 hover:border-purple-400/30 shadow-lg shadow-black/20 hover:shadow-purple-500/20"
                   onClick={() => {
                     if (item.media_type === 'movie') {
                       router.push(`/movies/${item.id}`)
@@ -381,12 +427,12 @@ export default function HomePage() {
                     }
                   }}
                 >
-                  <div className="aspect-[2/3] relative overflow-hidden p-0 m-0">
+                  <div className="aspect-[2/3] relative overflow-hidden rounded-t-xl p-0 m-0">
                     {item.poster_path ? (
                       <Image
                         src={`https://image.tmdb.org/t/p/w500${item.poster_path}`}
                         alt={item.title || item.name || 'Movie poster'}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 block p-0 m-0 border-0"
+                        className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500 block p-0 m-0 border-0"
                         style={{ margin: 0, padding: 0 }}
                         fill
                         sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw"
@@ -400,15 +446,19 @@ export default function HomePage() {
                         )}
                       </div>
                     )}
-                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-all duration-300 flex items-center justify-center p-0 m-0">
-                      <PlayCircle className="w-12 h-12 text-white opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-all duration-300 flex items-center justify-center p-0 m-0">
+                      <div className="bg-white/10 backdrop-blur-sm rounded-full p-3 border border-white/20">
+                        <PlayCircle className="w-8 h-8 text-white" />
+                      </div>
                     </div>
+                    {/* Gradient overlay for better text readability */}
+                    <div className="absolute bottom-0 left-0 right-0 h-20 bg-gradient-to-t from-black/80 to-transparent" />
                   </div>
-                  <CardContent className="p-4">
-                    <h3 className="font-semibold text-white mb-1 truncate">
+                  <CardContent className="p-4 sm:p-5">
+                    <h3 className="font-bold text-white mb-2 line-clamp-2 text-base sm:text-lg group-hover:text-purple-200 transition-colors duration-300">
                       {item.title || item.name}
                     </h3>
-                    <p className="text-sm text-gray-400 mb-2">
+                    <p className="text-sm text-gray-400 mb-3 group-hover:text-gray-300 transition-colors duration-300">
                       {item.media_type === 'tv' ? 'TV Show' : 'Movie'} • {
                         (() => {
                           const date = item.release_date || item.first_air_date
@@ -417,13 +467,15 @@ export default function HomePage() {
                       }
                     </p>
                     <div className="flex items-center justify-between">
-                      <Badge variant="secondary" className="bg-purple-500/20 text-purple-300 capitalize">
+                      <Badge variant="secondary" className="bg-gradient-to-r from-purple-500/20 to-pink-500/20 text-purple-300 capitalize border border-purple-500/20 font-medium">
                         {item.media_type}
                       </Badge>
-                      <div className="flex items-center text-yellow-400">
-                        <Star className="w-4 h-4 fill-current mr-1" />
-                        <span className="text-sm">{item.vote_average ? item.vote_average.toFixed(1) : 'N/A'}</span>
-                      </div>
+                      {item.vote_average && (
+                        <div className="flex items-center text-yellow-400 bg-black/20 rounded-full px-2 py-1">
+                          <Star className="w-3 h-3 fill-current mr-1" />
+                          <span className="text-sm font-medium">{item.vote_average.toFixed(1)}</span>
+                        </div>
+                      )}
                     </div>
                   </CardContent>
                 </Card>
@@ -439,19 +491,19 @@ export default function HomePage() {
           
           {/* Load More Button */}
           {!loading && trendingContent.length > 0 && hasMore && (
-            <div className="flex justify-center mt-8">
+            <div className="flex justify-center mt-12">
               <Button 
                 onClick={loadMoreTrending}
                 disabled={loadingMore}
-                className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white px-8 py-3 text-lg font-medium rounded-full shadow-lg transition-all duration-200 hover:scale-105"
+                className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white px-10 py-4 text-lg font-semibold rounded-2xl shadow-xl shadow-purple-500/25 hover:shadow-purple-500/40 transition-all duration-200 hover:scale-105 border border-white/10 backdrop-blur-sm"
               >
                 {loadingMore ? (
                   <>
-                    <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2"></div>
-                    Loading...
+                    <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-3"></div>
+                    Loading more content...
                   </>
                 ) : (
-                  'Load More'
+                  'Load More Content'
                 )}
               </Button>
             </div>

@@ -14,7 +14,7 @@ import {
   Calendar, 
   Clock, 
   Users, 
-  Heart,
+  Eye,
   Bookmark,
   Share2,
   Play,
@@ -85,7 +85,7 @@ export default function MovieDetailPage() {
   const [movie, setMovie] = useState<MovieDetails | null>(null)
   const [loading, setLoading] = useState(true)
   const [isInWatchlist, setIsInWatchlist] = useState(false)
-  const [isFavorite, setIsFavorite] = useState(false)
+  const [isWatched, setIsWatched] = useState(false)
   const [showTrailer, setShowTrailer] = useState(false)
   const [trailerKey, setTrailerKey] = useState<string | null>(null)
   const [notification, setNotification] = useState<{message: string, type: 'success' | 'error'} | null>(null)
@@ -178,41 +178,41 @@ export default function MovieDetailPage() {
     }
   }, [movie, session])
 
-  const checkFavoritesStatus = useCallback(async () => {
+  const checkWatchedStatus = useCallback(async () => {
     if (!movie || !session) return
     
     try {
-      const response = await fetch('/api/favorites')
+      const response = await fetch('/api/watched')
       const data = await response.json()
       
       if (data.success) {
-        console.log('=== FAVORITES STATUS DEBUG ===')
+        console.log('=== WATCHED STATUS DEBUG ===')
         console.log('Movie ID:', movie.id, 'Type:', typeof movie.id)
-        console.log('Favorites data count:', data.data.length)
+        console.log('Watched data count:', data.data.length)
         
         const isInList = data.data.some((item: WatchlistItem) => {
           const idMatch = Number(item.id) === Number(movie.id)
           const mediaTypeMatch = item.media_type === 'movie'
-          console.log(`Checking favorites item ${item.id}: idMatch=${idMatch}, mediaTypeMatch=${mediaTypeMatch}`)
+          console.log(`Checking watched item ${item.id}: idMatch=${idMatch}, mediaTypeMatch=${mediaTypeMatch}`)
           return idMatch && mediaTypeMatch
         })
         
-        console.log('Favorites result - Found:', isInList)
-        console.log('=== END FAVORITES DEBUG ===')
-        setIsFavorite(isInList)
+        console.log('Watched result - Found:', isInList)
+        console.log('=== END WATCHED DEBUG ===')
+        setIsWatched(isInList)
       }
     } catch (error) {
-      console.error('Failed to check favorites status:', error)
+      console.error('Failed to check watched status:', error)
     }
   }, [movie, session])
 
-  // Check watchlist and favorites status when movie and session are available
+  // Check watchlist and watched status when movie and session are available
   useEffect(() => {
     if (movie && session) {
       checkWatchlistStatus()
-      checkFavoritesStatus()
+      checkWatchedStatus()
     }
-  }, [movie, session, checkWatchlistStatus, checkFavoritesStatus])
+  }, [movie, session, checkWatchlistStatus, checkWatchedStatus])
 
   const getImageUrl = (path: string, size = 'w500') => {
     return path ? `https://image.tmdb.org/t/p/${size}${path}` : null
@@ -304,7 +304,7 @@ export default function MovieDetailPage() {
     }
   }
 
-  const handleFavoriteToggle = async () => {
+  const handleWatchedToggle = async () => {
     if (!session) {
       router.push('/auth/signin')
       return
@@ -313,25 +313,25 @@ export default function MovieDetailPage() {
     if (!movie) return
 
     try {
-      if (isFavorite) {
-        // Remove from favorites
-        const response = await fetch(`/api/favorites?movieId=${movie.id}`, {
+      if (isWatched) {
+        // Remove from watched
+        const response = await fetch(`/api/watched?movieId=${movie.id}`, {
           method: 'DELETE',
         })
         
         const data = await response.json()
         
         if (response.ok && data.success) {
-          setIsFavorite(false)
-          setNotification({message: 'Removed from favorites', type: 'success'})
-          checkFavoritesStatus()
+          setIsWatched(false)
+          setNotification({message: 'Removed from watched list', type: 'success'})
+          checkWatchedStatus()
         } else {
-          console.error('Failed to remove from favorites:', data.error)
-          setNotification({message: data.error || 'Failed to remove from favorites', type: 'error'})
+          console.error('Failed to remove from watched list:', data.error)
+          setNotification({message: data.error || 'Failed to remove from watched list', type: 'error'})
         }
       } else {
-        // Add to favorites
-        const response = await fetch('/api/favorites', {
+        // Add to watched
+        const response = await fetch('/api/watched', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -345,21 +345,21 @@ export default function MovieDetailPage() {
         const data = await response.json()
         
         if (response.ok && data.success) {
-          setIsFavorite(true)
-          setNotification({message: 'Added to favorites', type: 'success'})
-          checkFavoritesStatus()
+          setIsWatched(true)
+          setNotification({message: 'Marked as watched', type: 'success'})
+          checkWatchedStatus()
         } else if (response.status === 409 || data.alreadyExists) {
-          // Handle "already in favorites" case
-          setIsFavorite(true)
-          setNotification({message: 'Already in favorites', type: 'success'})
-          checkFavoritesStatus()
+          // Handle "already watched" case
+          setIsWatched(true)
+          setNotification({message: 'Already marked as watched', type: 'success'})
+          checkWatchedStatus()
         } else {
-          console.error('Failed to add to favorites:', data.error)
-          setNotification({message: data.error || 'Failed to add to favorites', type: 'error'})
+          console.error('Failed to mark as watched:', data.error)
+          setNotification({message: data.error || 'Failed to mark as watched', type: 'error'})
         }
       }
     } catch (error) {
-      console.error('Favorites toggle error:', error)
+      console.error('Watched toggle error:', error)
       setNotification({message: 'Network error. Please try again.', type: 'error'})
     }
   }
@@ -467,26 +467,33 @@ export default function MovieDetailPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 flex items-center justify-center">
-        <div className="text-center">
-          <div className="relative">
-            {/* Loading spinner */}
-            <div className="w-16 h-16 mx-auto mb-6 border-4 border-purple-500/30 border-t-purple-500 rounded-full animate-spin"></div>
-            
-            {/* Loading message */}
-            <div className="space-y-3">
-              <h2 className="text-2xl font-semibold text-white">
-                Preparing Movie Details
-              </h2>
-              <p className="text-gray-300 max-w-md mx-auto">
-                We&apos;re saving this movie to our database to ensure you get the best experience with reviews, ratings, and personalized features.
-              </p>
+      <div className="min-h-screen bg-gradient-to-br from-slate-950 via-purple-950/90 to-slate-950 flex items-center justify-center">
+        <div className="text-center px-4">
+          <div className="relative max-w-md mx-auto">
+            <div className="absolute inset-0 bg-gradient-to-r from-purple-500/20 to-pink-500/20 rounded-3xl blur-3xl"></div>
+            <div className="relative bg-gradient-to-br from-black/30 to-purple-900/20 border border-white/10 backdrop-blur-xl rounded-3xl p-8 shadow-2xl">
+              {/* Enhanced Loading spinner */}
+              <div className="relative w-20 h-20 mx-auto mb-8">
+                <div className="absolute inset-0 border-4 border-purple-500/20 rounded-full"></div>
+                <div className="absolute inset-0 border-4 border-transparent border-t-purple-500 border-r-pink-500 rounded-full animate-spin"></div>
+                <div className="absolute inset-2 border-2 border-transparent border-t-pink-400 rounded-full animate-spin" style={{ animationDirection: 'reverse', animationDuration: '1.5s' }}></div>
+              </div>
               
-              {/* Progress dots */}
-              <div className="flex justify-center space-x-2 mt-6">
-                <div className="w-2 h-2 bg-purple-500 rounded-full animate-pulse" style={{ animationDelay: '0ms' }}></div>
-                <div className="w-2 h-2 bg-purple-500 rounded-full animate-pulse" style={{ animationDelay: '200ms' }}></div>
-                <div className="w-2 h-2 bg-purple-500 rounded-full animate-pulse" style={{ animationDelay: '400ms' }}></div>
+              {/* Loading message */}
+              <div className="space-y-4">
+                <h2 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-white via-purple-200 to-white bg-clip-text text-transparent">
+                  Loading Movie Details
+                </h2>
+                <p className="text-gray-300/90 text-base sm:text-lg leading-relaxed">
+                  Preparing your cinematic experience with detailed information, cast data, and personalized features.
+                </p>
+                
+                {/* Enhanced Progress dots */}
+                <div className="flex justify-center space-x-3 mt-8">
+                  <div className="w-3 h-3 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full animate-pulse shadow-lg shadow-purple-500/50" style={{ animationDelay: '0ms' }}></div>
+                  <div className="w-3 h-3 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full animate-pulse shadow-lg shadow-purple-500/50" style={{ animationDelay: '200ms' }}></div>
+                  <div className="w-3 h-3 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full animate-pulse shadow-lg shadow-purple-500/50" style={{ animationDelay: '400ms' }}></div>
+                </div>
               </div>
             </div>
           </div>
@@ -497,36 +504,32 @@ export default function MovieDetailPage() {
 
   if (!movie) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
-        <div className="container mx-auto px-4 py-8">
-          <div className="animate-pulse">
-            <div className="h-96 bg-white/10 rounded-lg mb-8"></div>
-            <div className="grid lg:grid-cols-3 gap-8">
-              <div className="lg:col-span-1">
-                <div className="aspect-[2/3] bg-white/10 rounded-lg"></div>
+      <div className="min-h-screen bg-gradient-to-br from-slate-950 via-purple-950/90 to-slate-950 flex items-center justify-center">
+        <div className="text-center px-4">
+          <div className="relative max-w-md mx-auto">
+            <div className="absolute inset-0 bg-gradient-to-r from-purple-500/10 to-pink-500/10 rounded-3xl blur-3xl"></div>
+            <div className="relative bg-gradient-to-br from-black/30 to-purple-900/20 border border-white/10 backdrop-blur-xl rounded-3xl p-8 shadow-2xl">
+              <div className="relative mb-6">
+                <div className="w-20 h-20 mx-auto bg-gradient-to-br from-purple-500/20 to-pink-500/20 rounded-2xl flex items-center justify-center mb-4">
+                  <Film className="w-10 h-10 text-purple-400" />
+                </div>
+                <div className="absolute -inset-2 bg-gradient-to-r from-purple-500/20 to-pink-500/20 rounded-2xl opacity-50 blur-xl -z-10"></div>
               </div>
-              <div className="lg:col-span-2 space-y-4">
-                <div className="h-12 bg-white/10 rounded"></div>
-                <div className="h-4 bg-white/10 rounded w-2/3"></div>
-                <div className="h-20 bg-white/10 rounded"></div>
-              </div>
+              <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-white via-purple-200 to-white bg-clip-text text-transparent mb-4">
+                Movie Not Found
+              </h1>
+              <p className="text-gray-300/90 text-base sm:text-lg mb-8 leading-relaxed">
+                We couldn&apos;t locate the movie you&apos;re looking for. It might have been moved or doesn&apos;t exist.
+              </p>
+              <Button 
+                onClick={() => router.back()} 
+                className="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white px-8 py-3 rounded-xl font-semibold shadow-lg shadow-purple-500/25 hover:shadow-purple-500/40 transition-all duration-200 hover:scale-105"
+              >
+                <ArrowLeft className="w-5 h-5 mr-2" />
+                Go Back
+              </Button>
             </div>
           </div>
-        </div>
-      </div>
-    )
-  }
-
-  if (!movie) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 flex items-center justify-center">
-        <div className="text-center">
-          <Film className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-          <h1 className="text-2xl font-bold text-white mb-4">Movie not found</h1>
-          <Button onClick={() => router.back()} variant="outline" className="border-white/20 text-white hover:bg-white/10">
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            Go Back
-          </Button>
         </div>
       </div>
     )
@@ -539,16 +542,16 @@ export default function MovieDetailPage() {
     <>
       {/* Notification Toast */}
       {notification && (
-        <div className={`fixed top-20 md:top-24 left-4 right-4 md:left-auto md:right-4 md:w-auto max-w-sm md:max-w-md z-50 px-4 py-3 rounded-lg shadow-lg transition-all duration-300 ${
+        <div className={`fixed top-24 md:top-28 left-4 right-4 md:left-auto md:right-4 md:w-auto max-w-sm md:max-w-md z-50 transition-all duration-300 animate-fade-in ${
           notification.type === 'success' 
-            ? 'bg-green-600 text-white' 
-            : 'bg-red-600 text-white'
-        }`}>
-          <div className="flex items-center justify-between space-x-2">
-            <span className="text-sm md:text-base flex-1">{notification.message}</span>
+            ? 'bg-gradient-to-r from-green-600 to-emerald-600 shadow-lg shadow-green-500/25' 
+            : 'bg-gradient-to-r from-red-600 to-rose-600 shadow-lg shadow-red-500/25'
+        } text-white rounded-xl backdrop-blur-sm border border-white/10`}>
+          <div className="flex items-center justify-between space-x-3 px-4 py-3">
+            <span className="text-sm md:text-base flex-1 font-medium">{notification.message}</span>
             <button 
               onClick={() => setNotification(null)}
-              className="ml-2 hover:bg-white/20 rounded p-1 flex-shrink-0"
+              className="ml-2 hover:bg-white/20 rounded-lg p-1.5 flex-shrink-0 transition-colors duration-200"
             >
               <X className="w-4 h-4" />
             </button>
@@ -557,42 +560,47 @@ export default function MovieDetailPage() {
       )}
       
       {/* Navigation Header */}
-      <nav className="fixed top-0 left-0 right-0 z-50 backdrop-blur-md bg-black/30 border-b border-white/10">
-        <div className="container mx-auto px-4 py-3 md:py-4 flex items-center justify-between">
-          <div className="flex items-center space-x-2 md:space-x-4">
+      <nav className="fixed top-0 left-0 right-0 z-50 backdrop-blur-xl bg-black/20 border-b border-white/10 shadow-lg shadow-purple-500/5">
+        <div className="container mx-auto px-4 py-4 md:py-5 flex items-center justify-between">
+          <div className="flex items-center space-x-3 md:space-x-4">
             <Button 
               onClick={() => router.back()}
               variant="ghost" 
               size="sm"
-              className="text-white hover:bg-white/10 px-2 md:px-4"
+              className="text-white hover:bg-white/10 px-3 md:px-4 py-2 rounded-xl transition-all duration-200 hover:scale-105"
             >
-              <ArrowLeft className="w-4 h-4 mr-1 md:mr-2" />
-              <span className="hidden sm:inline">Back</span>
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              <span className="hidden sm:inline font-medium">Back</span>
             </Button>
-            <Link href="/" className="flex items-center space-x-2">
-              <div className="w-6 h-6 md:w-8 md:h-8 bg-gradient-to-r from-purple-500 to-pink-500 rounded-lg flex items-center justify-center">
-                <Film className="w-3 h-3 md:w-5 md:h-5 text-white" />
+            <Link href="/" className="flex items-center space-x-3 group">
+              <div className="relative">
+                <div className="w-8 h-8 md:w-10 md:h-10 bg-gradient-to-r from-purple-500 to-pink-500 rounded-xl flex items-center justify-center shadow-lg shadow-purple-500/25 group-hover:shadow-purple-500/40 transition-all duration-200 group-hover:scale-110">
+                  <Film className="w-4 h-4 md:w-5 md:h-5 text-white" />
+                </div>
+                <div className="absolute -inset-1 bg-gradient-to-r from-purple-500/20 to-pink-500/20 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-200 blur-lg -z-10" />
               </div>
-              <span className="text-lg md:text-xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent hidden sm:block">
+              <span className="text-xl md:text-2xl font-bold bg-gradient-to-r from-purple-400 via-pink-400 to-purple-400 bg-clip-text text-transparent hidden sm:block group-hover:from-purple-300 group-hover:via-pink-300 group-hover:to-purple-300 transition-all duration-200">
                 FlickMate
               </span>
             </Link>
           </div>
           
-          <div className="hidden md:flex items-center space-x-6">
-            <Link href="/discover" className="text-gray-300 hover:text-white transition-colors text-sm">
+          <div className="hidden md:flex items-center space-x-8">
+            <Link href="/discover" className="relative text-gray-300 hover:text-white transition-all duration-200 font-medium group">
               Discover
+              <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-purple-400 to-pink-400 group-hover:w-full transition-all duration-200"></span>
             </Link>
-            <Link href="/search" className="text-gray-300 hover:text-white transition-colors text-sm">
+            <Link href="/search" className="relative text-gray-300 hover:text-white transition-all duration-200 font-medium group">
               Search
+              <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-purple-400 to-pink-400 group-hover:w-full transition-all duration-200"></span>
             </Link>
           </div>
         </div>
       </nav>
 
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 pt-16 md:pt-20">
+      <div className="min-h-screen bg-gradient-to-br from-slate-950 via-purple-950/90 to-slate-950 pt-20 md:pt-24">
         {/* Hero Section with Backdrop */}
-        <div className="relative min-h-screen md:min-h-[90vh] overflow-hidden">
+        <div className="relative min-h-screen md:min-h-[95vh] overflow-hidden">
           {movie.backdrop_path ? (
             <div className="absolute inset-0">
               <Image
@@ -602,12 +610,19 @@ export default function MovieDetailPage() {
                 fill
                 priority
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/80 to-slate-900/40"></div>
-              <div className="absolute inset-0 bg-gradient-to-r from-slate-900/95 via-slate-900/70 to-slate-900/50"></div>
+              <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/90 to-slate-950/60"></div>
+              <div className="absolute inset-0 bg-gradient-to-r from-slate-950/98 via-slate-950/80 to-slate-950/60"></div>
+              <div className="absolute inset-0 bg-gradient-to-br from-purple-950/30 to-transparent"></div>
             </div>
           ) : (
-            <div className="absolute inset-0 bg-gradient-to-br from-purple-900/70 to-slate-900"></div>
+            <div className="absolute inset-0 bg-gradient-to-br from-purple-950/40 via-slate-950 to-slate-950"></div>
           )}
+          
+          {/* Animated background elements */}
+          <div className="absolute inset-0 opacity-30">
+            <div className="absolute top-20 left-10 w-72 h-72 bg-gradient-to-r from-purple-500/10 to-pink-500/10 rounded-full blur-3xl animate-pulse"></div>
+            <div className="absolute bottom-20 right-10 w-96 h-96 bg-gradient-to-r from-pink-500/10 to-purple-500/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '2s' }}></div>
+          </div>
 
           {/* Main Content Overlay */}
           <div className="relative z-10 flex items-center justify-center min-h-screen py-6 sm:py-8 md:py-16">
@@ -616,36 +631,54 @@ export default function MovieDetailPage() {
                 {/* Poster */}
                 <div className="lg:col-span-2 flex justify-center lg:justify-end items-start order-1 lg:order-1">
                   <div className="relative group">
-                    <div className="overflow-hidden bg-black/20 border border-white/20 backdrop-blur-sm shadow-2xl transform transition-transform duration-300 hover:scale-105 w-40 sm:w-48 md:w-56 lg:w-80 xl:w-96 rounded-lg">
+                    {/* Main poster container */}
+                    <div className="relative overflow-hidden bg-gradient-to-br from-black/30 to-purple-900/20 border border-white/20 backdrop-blur-xl shadow-2xl transform transition-all duration-500 hover:scale-105 w-48 sm:w-56 md:w-64 lg:w-80 xl:w-96 rounded-2xl group-hover:border-purple-400/40">
                       {movie.poster_path ? (
-                        <Image
-                          src={getPosterUrl(movie.poster_path) || '/placeholder-poster.jpg'}
-                          alt={movie.title}
-                          className="w-full aspect-[2/3] object-cover"
-                          width={400}
-                          height={600}
-                        />
+                        <>
+                          <Image
+                            src={getPosterUrl(movie.poster_path) || '/placeholder-poster.jpg'}
+                            alt={movie.title}
+                            className="w-full aspect-[2/3] object-cover transition-transform duration-500 group-hover:scale-110"
+                            width={400}
+                            height={600}
+                          />
+                          {/* Subtle overlay on hover */}
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                        </>
                       ) : (
-                        <div className="w-full aspect-[2/3] bg-gradient-to-br from-gray-700 to-gray-900 flex items-center justify-center">
-                          <Film className="w-12 h-12 sm:w-16 sm:h-16 lg:w-20 lg:h-20 text-gray-400" />
+                        <div className="w-full aspect-[2/3] bg-gradient-to-br from-purple-500/20 to-pink-500/20 flex items-center justify-center">
+                          <Film className="w-12 h-12 sm:w-16 sm:h-16 lg:w-20 lg:h-20 text-purple-400/60" />
                         </div>
                       )}
                     </div>
-                    {/* Glow effect behind poster */}
-                    <div className="absolute inset-0 bg-gradient-to-r from-purple-500/30 to-pink-500/30 blur-2xl scale-110 -z-10 opacity-60"></div>
+                    
+                    {/* Enhanced glow effects */}
+                    <div className="absolute inset-0 bg-gradient-to-r from-purple-500/20 to-pink-500/20 blur-3xl scale-110 -z-10 opacity-60 group-hover:opacity-80 transition-opacity duration-500"></div>
+                    <div className="absolute -inset-4 bg-gradient-to-r from-purple-500/10 to-pink-500/10 blur-2xl rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 -z-20"></div>
+                    
+                    {/* Floating rating badge */}
+                    {movie.vote_average && (
+                      <div className="absolute -top-4 -right-4 bg-gradient-to-r from-yellow-500 to-orange-500 text-white px-3 py-2 rounded-xl shadow-lg shadow-yellow-500/25 font-bold text-sm backdrop-blur-sm border border-yellow-400/20">
+                        <Star className="w-4 h-4 inline mr-1 fill-current" />
+                        {movie.vote_average.toFixed(1)}
+                      </div>
+                    )}
                   </div>
                 </div>
 
                 {/* Movie Info */}
                 <div className="lg:col-span-3 flex items-center justify-center lg:items-start order-2 lg:order-2 w-full">
-                  <div className="w-full space-y-3 sm:space-y-4 md:space-y-6 text-center lg:text-left">
-                    <div className="space-y-2 sm:space-y-3 md:space-y-4">
-                      <h1 className="text-xl sm:text-2xl md:text-3xl lg:text-5xl xl:text-6xl font-bold text-white leading-tight tracking-tight px-2 sm:px-0">
-                        {movie.title}
-                      </h1>
+                  <div className="w-full space-y-4 sm:space-y-6 md:space-y-8 text-center lg:text-left">
+                    <div className="space-y-3 sm:space-y-4 md:space-y-6">
+                      <div className="relative">
+                        <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-7xl font-bold bg-gradient-to-r from-white via-purple-200 to-white bg-clip-text text-transparent leading-tight tracking-tight px-2 sm:px-0">
+                          {movie.title}
+                        </h1>
+                        <div className="absolute -inset-x-4 -inset-y-2 bg-gradient-to-r from-purple-500/5 to-pink-500/5 rounded-3xl blur-3xl -z-10 opacity-60"></div>
+                      </div>
 
                       {movie.tagline && (
-                        <p className="text-sm sm:text-base md:text-lg lg:text-xl text-gray-300 italic font-light max-w-xl sm:max-w-2xl lg:max-w-3xl mx-auto lg:mx-0 px-2 sm:px-0">
+                        <p className="text-base sm:text-lg md:text-xl lg:text-2xl text-gray-300/90 italic font-light max-w-xl sm:max-w-2xl lg:max-w-4xl mx-auto lg:mx-0 px-2 sm:px-0 leading-relaxed">
                           &ldquo;{movie.tagline}&rdquo;
                         </p>
                       )}
@@ -720,18 +753,18 @@ export default function MovieDetailPage() {
                       </Button>
                       <Button
                         variant="outline"
-                        onClick={handleFavoriteToggle}
+                        onClick={handleWatchedToggle}
                         className={`group relative overflow-hidden border-2 backdrop-blur-sm px-4 md:px-6 py-3 md:py-4 text-sm md:text-base font-medium shadow-lg transition-all duration-300 hover:scale-105 flex-1 sm:flex-none ${
-                          isFavorite 
-                            ? 'bg-red-600/20 border-red-400/60 text-red-200 hover:bg-red-500/30 hover:border-red-300/70 shadow-red-500/20' 
-                            : 'bg-slate-800/60 border-slate-600/60 text-gray-200 hover:bg-slate-700/80 hover:border-red-400/60 hover:text-white hover:shadow-red-500/20'
+                          isWatched 
+                            ? 'bg-green-600/20 border-green-400/60 text-green-200 hover:bg-green-500/30 hover:border-green-300/70 shadow-green-500/20' 
+                            : 'bg-slate-800/60 border-slate-600/60 text-gray-200 hover:bg-slate-700/80 hover:border-green-400/60 hover:text-white hover:shadow-green-500/20'
                         }`}
                         size="lg"
                       >
-                        <div className="absolute inset-0 bg-gradient-to-r from-red-500/0 via-red-500/10 to-red-500/0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000"></div>
-                        <Heart className={`w-4 h-4 md:w-5 md:h-5 mr-2 md:mr-3 relative z-10 transition-colors duration-300 ${isFavorite ? 'fill-current text-red-400' : 'group-hover:text-red-400'}`} />
-                        <span className="hidden md:inline relative z-10">{isFavorite ? 'Favorited' : 'Add to Favorites'}</span>
-                        <span className="md:hidden relative z-10">{isFavorite ? 'Liked' : 'Favorite'}</span>
+                        <div className="absolute inset-0 bg-gradient-to-r from-green-500/0 via-green-500/10 to-green-500/0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000"></div>
+                        <Eye className={`w-4 h-4 md:w-5 md:h-5 mr-2 md:mr-3 relative z-10 transition-colors duration-300 ${isWatched ? 'text-green-400' : 'group-hover:text-green-400'}`} />
+                        <span className="hidden md:inline relative z-10">{isWatched ? 'Watched' : 'Mark as Watched'}</span>
+                        <span className="md:hidden relative z-10">{isWatched ? 'Watched' : 'Mark Watched'}</span>
                       </Button>
                       <Popover open={sharePopoverOpen} onOpenChange={setSharePopoverOpen}>
                         <PopoverTrigger asChild>
@@ -854,9 +887,10 @@ export default function MovieDetailPage() {
         </div>
 
         {/* Content Section */}
-        <div className="bg-gradient-to-b from-slate-900/50 to-slate-900 py-8 md:py-16">
-          <div className="container mx-auto px-4">
-            <div className="flex flex-col lg:grid lg:grid-cols-3 gap-6 md:gap-8 lg:gap-12 max-w-7xl mx-auto">
+        <div className="relative bg-gradient-to-b from-slate-950/50 via-purple-950/20 to-slate-950 py-12 md:py-20">
+          <div className="absolute inset-0 bg-gradient-to-br from-transparent via-purple-950/10 to-transparent"></div>
+          <div className="container mx-auto px-4 relative z-10">
+            <div className="flex flex-col lg:grid lg:grid-cols-3 gap-8 md:gap-10 lg:gap-16 max-w-7xl mx-auto">
               {/* Main Content */}
               <div className="lg:col-span-2 space-y-6 md:space-y-8">
                 {/* Overview */}

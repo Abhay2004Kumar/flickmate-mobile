@@ -15,7 +15,7 @@ import {
   Calendar, 
   Tv, 
   Users, 
-  Heart,
+  Eye,
   Bookmark,
   Share2,
   Play,
@@ -118,7 +118,7 @@ interface WatchlistItem {
   media_type: 'movie' | 'tv'
 }
 
-interface FavoriteItem {
+interface WatchedItem {
   id: string
   media_type: 'movie' | 'tv'
 }
@@ -131,7 +131,7 @@ export default function TVShowDetailPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [isInWatchlist, setIsInWatchlist] = useState(false)
-  const [isFavorite, setIsFavorite] = useState(false)
+  const [isWatched, setIsWatched] = useState(false)
 
   const [showTrailerModal, setShowTrailerModal] = useState(false)
   const [notification, setNotification] = useState<{message: string, type: 'success' | 'error'} | null>(null)
@@ -202,31 +202,31 @@ export default function TVShowDetailPage() {
     }
   }, [session])
 
-  const checkFavoriteStatus = useCallback(async (tvId: string) => {
+  const checkWatchedStatus = useCallback(async (tvId: string) => {
     if (!session) return
     
     try {
-      const response = await fetch('/api/favorites')
+      const response = await fetch('/api/watched')
       const data = await response.json()
       
       if (data.success) {
-        console.log('=== FAVORITES STATUS DEBUG ===')
+        console.log('=== WATCHED STATUS DEBUG ===')
         console.log('TV Show ID:', tvId, 'Type:', typeof tvId)
-        console.log('Favorites data count:', data.data.length)
+        console.log('Watched data count:', data.data.length)
         
-        const isInList = data.data.some((item: FavoriteItem) => {
+        const isInList = data.data.some((item: WatchedItem) => {
           const idMatch = Number(item.id) === Number(tvId)
           const mediaTypeMatch = item.media_type === 'tv'
-          console.log(`Checking favorites item ${item.id}: idMatch=${idMatch}, mediaTypeMatch=${mediaTypeMatch}`)
+          console.log(`Checking watched item ${item.id}: idMatch=${idMatch}, mediaTypeMatch=${mediaTypeMatch}`)
           return idMatch && mediaTypeMatch
         })
         
-        console.log('Favorites result - Found:', isInList)
-        console.log('=== END FAVORITES DEBUG ===')
-        setIsFavorite(isInList)
+        console.log('Watched result - Found:', isInList)
+        console.log('=== END WATCHED DEBUG ===')
+        setIsWatched(isInList)
       }
     } catch (error) {
-      console.error('Failed to check favorites status:', error)
+      console.error('Failed to check watched status:', error)
     }
   }, [session])
 
@@ -244,9 +244,9 @@ export default function TVShowDetailPage() {
   useEffect(() => {
     if (tvShow && session && params?.id && typeof params.id === 'string') {
       checkWatchlistStatus(params.id)
-      checkFavoriteStatus(params.id)
+      checkWatchedStatus(params.id)
     }
-  }, [tvShow, session, params?.id, checkWatchlistStatus, checkFavoriteStatus])
+  }, [tvShow, session, params?.id, checkWatchlistStatus, checkWatchedStatus])
 
   const formatYear = (dateString: string) => {
     if (!dateString) return 'TBA'
@@ -313,7 +313,7 @@ export default function TVShowDetailPage() {
     }
   }
 
-  const handleFavoriteToggle = async () => {
+  const handleWatchedToggle = async () => {
     if (!session) {
       router.push(`/auth/signin?callbackUrl=${encodeURIComponent(window.location.href)}`)
       return
@@ -322,25 +322,25 @@ export default function TVShowDetailPage() {
     if (!tvShow) return
 
     try {
-      if (isFavorite) {
-        // Remove from favorites
-        const response = await fetch(`/api/favorites?tvShowId=${tvShow.id}`, {
+      if (isWatched) {
+        // Remove from watched
+        const response = await fetch(`/api/watched?tvShowId=${tvShow.id}`, {
           method: 'DELETE',
         })
         
         const data = await response.json()
         
         if (response.ok && data.success) {
-          setIsFavorite(false)
-          setNotification({message: 'Removed from favorites', type: 'success'})
-          checkFavoriteStatus(tvShow.id.toString())
+          setIsWatched(false)
+          setNotification({message: 'Removed from watched list', type: 'success'})
+          checkWatchedStatus(tvShow.id.toString())
         } else {
-          console.error('Failed to remove from favorites:', data.error)
-          setNotification({message: data.error || 'Failed to remove from favorites', type: 'error'})
+          console.error('Failed to remove from watched list:', data.error)
+          setNotification({message: data.error || 'Failed to remove from watched list', type: 'error'})
         }
       } else {
-        // Add to favorites
-        const response = await fetch('/api/favorites', {
+        // Add to watched
+        const response = await fetch('/api/watched', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -354,21 +354,21 @@ export default function TVShowDetailPage() {
         const data = await response.json()
         
         if (response.ok && data.success) {
-          setIsFavorite(true)
-          setNotification({message: 'Added to favorites', type: 'success'})
-          checkFavoriteStatus(tvShow.id.toString())
+          setIsWatched(true)
+          setNotification({message: 'Marked as watched', type: 'success'})
+          checkWatchedStatus(tvShow.id.toString())
         } else if (response.status === 409 || data.alreadyExists) {
-          // Handle "already in favorites" case
-          setIsFavorite(true)
-          setNotification({message: 'Already in favorites', type: 'success'})
-          checkFavoriteStatus(tvShow.id.toString())
+          // Handle "already watched" case
+          setIsWatched(true)
+          setNotification({message: 'Already marked as watched', type: 'success'})
+          checkWatchedStatus(tvShow.id.toString())
         } else {
-          console.error('Failed to add to favorites:', data.error)
-          setNotification({message: data.error || 'Failed to add to favorites', type: 'error'})
+          console.error('Failed to mark as watched:', data.error)
+          setNotification({message: data.error || 'Failed to mark as watched', type: 'error'})
         }
       }
     } catch (error) {
-      console.error('Favorites toggle error:', error)
+      console.error('Watched toggle error:', error)
       setNotification({message: 'Network error. Please try again.', type: 'error'})
     }
   }
@@ -454,26 +454,33 @@ export default function TVShowDetailPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 flex items-center justify-center">
-        <div className="text-center">
-          <div className="relative">
-            {/* Loading spinner */}
-            <div className="w-16 h-16 mx-auto mb-6 border-4 border-purple-500/30 border-t-purple-500 rounded-full animate-spin"></div>
-            
-            {/* Loading message */}
-            <div className="space-y-3">
-              <h2 className="text-2xl font-semibold text-white">
-                Preparing TV Show Details
-              </h2>
-              <p className="text-gray-300 max-w-md mx-auto">
-                We&apos;re saving this TV show to our database to ensure you get the best experience with reviews, ratings, and personalized features.
-              </p>
+      <div className="min-h-screen bg-gradient-to-br from-slate-950 via-purple-950/90 to-slate-950 flex items-center justify-center">
+        <div className="text-center px-4">
+          <div className="relative max-w-md mx-auto">
+            <div className="absolute inset-0 bg-gradient-to-r from-purple-500/20 to-pink-500/20 rounded-3xl blur-3xl"></div>
+            <div className="relative bg-gradient-to-br from-black/30 to-purple-900/20 border border-white/10 backdrop-blur-xl rounded-3xl p-8 shadow-2xl">
+              {/* Enhanced Loading spinner */}
+              <div className="relative w-20 h-20 mx-auto mb-8">
+                <div className="absolute inset-0 border-4 border-purple-500/20 rounded-full"></div>
+                <div className="absolute inset-0 border-4 border-transparent border-t-purple-500 border-r-pink-500 rounded-full animate-spin"></div>
+                <div className="absolute inset-2 border-2 border-transparent border-t-pink-400 rounded-full animate-spin" style={{ animationDirection: 'reverse', animationDuration: '1.5s' }}></div>
+              </div>
               
-              {/* Progress dots */}
-              <div className="flex justify-center space-x-2 mt-6">
-                <div className="w-2 h-2 bg-purple-500 rounded-full animate-pulse" style={{ animationDelay: '0ms' }}></div>
-                <div className="w-2 h-2 bg-purple-500 rounded-full animate-pulse" style={{ animationDelay: '200ms' }}></div>
-                <div className="w-2 h-2 bg-purple-500 rounded-full animate-pulse" style={{ animationDelay: '400ms' }}></div>
+              {/* Loading message */}
+              <div className="space-y-4">
+                <h2 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-white via-purple-200 to-white bg-clip-text text-transparent">
+                  Loading TV Show Details
+                </h2>
+                <p className="text-gray-300/90 text-base sm:text-lg leading-relaxed">
+                  Preparing your viewing experience with detailed information, cast data, and personalized features.
+                </p>
+                
+                {/* Enhanced Progress dots */}
+                <div className="flex justify-center space-x-3 mt-8">
+                  <div className="w-3 h-3 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full animate-pulse shadow-lg shadow-purple-500/50" style={{ animationDelay: '0ms' }}></div>
+                  <div className="w-3 h-3 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full animate-pulse shadow-lg shadow-purple-500/50" style={{ animationDelay: '200ms' }}></div>
+                  <div className="w-3 h-3 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full animate-pulse shadow-lg shadow-purple-500/50" style={{ animationDelay: '400ms' }}></div>
+                </div>
               </div>
             </div>
           </div>
@@ -649,12 +656,12 @@ export default function TVShowDetailPage() {
 
                     <div className="grid grid-cols-2 gap-2 md:gap-3">
                       <Button 
-                        onClick={handleFavoriteToggle}
+                        onClick={handleWatchedToggle}
                         variant="outline" 
                         className="border-white/20 text-white hover:bg-white/10 h-10 md:h-11 text-sm md:text-base"
                       >
-                        <Heart className={`w-4 h-4 mr-1 md:mr-2 ${isFavorite ? 'fill-red-500 text-red-500' : ''}`} />
-                        {isFavorite ? 'Liked' : 'Like'}
+                        <Eye className={`w-4 h-4 mr-1 md:mr-2 ${isWatched ? 'fill-green-500 text-green-500' : ''}`} />
+                        {isWatched ? 'Watched' : 'Mark as Watched'}
                       </Button>
 
                       <Popover open={sharePopoverOpen} onOpenChange={setSharePopoverOpen}>
