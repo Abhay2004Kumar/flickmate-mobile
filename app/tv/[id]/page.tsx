@@ -22,7 +22,7 @@ import {
   ArrowLeft,
   ExternalLink
 } from 'lucide-react'
-import { useSession } from 'next-auth/react'
+import { useSession, signIn } from 'next-auth/react'
 
 interface TVShowDetails {
   id: number
@@ -644,25 +644,57 @@ export default function TVShowDetailPage() {
                       </Button>
                     )}
                     
-                    <Button 
-                      onClick={handleWatchlistToggle}
-                      className="w-full bg-white text-black hover:bg-gray-200 font-semibold h-10 md:h-11 text-sm md:text-base"
-                    >
-                      <Bookmark className="w-4 h-4 mr-2" />
-                      <span className="hidden sm:inline">{isInWatchlist ? 'Remove from' : 'Add to'} </span>
-                      <span className="sm:hidden">{isInWatchlist ? 'Remove' : 'Add'}</span>
-                      <span className="hidden sm:inline">Watchlist</span>
-                    </Button>
+                    {session ? (
+                      <>
+                        <Button 
+                          onClick={handleWatchlistToggle}
+                          className="w-full bg-white text-black hover:bg-gray-200 font-semibold h-10 md:h-11 text-sm md:text-base"
+                        >
+                          <Bookmark className="w-4 h-4 mr-2" />
+                          <span className="hidden sm:inline">{isInWatchlist ? 'Remove from' : 'Add to'} </span>
+                          <span className="sm:hidden">{isInWatchlist ? 'Remove' : 'Add'}</span>
+                          <span className="hidden sm:inline">Watchlist</span>
+                        </Button>
+                      </>
+                    ) : (
+                      <>
+                        <Button 
+                          disabled
+                          className="w-full bg-gray-600/50 text-gray-400 cursor-not-allowed font-semibold h-10 md:h-11 text-sm md:text-base opacity-60"
+                        >
+                          <Bookmark className="w-4 h-4 mr-2" />
+                          <span className="hidden sm:inline">Add to </span>Watchlist
+                        </Button>
+
+                        <Button
+                          onClick={() => signIn('google', { callbackUrl: window.location.href })}
+                          className="w-full bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white font-semibold h-10 md:h-11 text-sm md:text-base transform transition-all duration-200 hover:scale-105"
+                        >
+                          Sign in to get started
+                        </Button>
+                      </>
+                    )}
 
                     <div className="grid grid-cols-2 gap-2 md:gap-3">
-                      <Button 
-                        onClick={handleWatchedToggle}
-                        variant="outline" 
-                        className="border-white/20 text-white hover:bg-white/10 h-10 md:h-11 text-sm md:text-base"
-                      >
-                        <Eye className={`w-4 h-4 mr-1 md:mr-2 ${isWatched ? 'fill-green-500 text-green-500' : ''}`} />
-                        {isWatched ? 'Watched' : 'Mark as Watched'}
-                      </Button>
+                      {session ? (
+                        <Button 
+                          onClick={handleWatchedToggle}
+                          variant="outline" 
+                          className="border-white/20 text-white hover:bg-white/10 h-10 md:h-11 text-sm md:text-base"
+                        >
+                          <Eye className={`w-4 h-4 mr-1 md:mr-2 ${isWatched ? 'fill-green-500 text-green-500' : ''}`} />
+                          {isWatched ? 'Watched' : 'Mark as Watched'}
+                        </Button>
+                      ) : (
+                        <Button 
+                          disabled
+                          variant="outline" 
+                          className="border-white/20 text-gray-400 cursor-not-allowed h-10 md:h-11 text-sm md:text-base opacity-60"
+                        >
+                          <Eye className="w-4 h-4 mr-1 md:mr-2" />
+                          <span className="hidden sm:inline">Mark as </span>Watched
+                        </Button>
+                      )}
 
                       <Popover open={sharePopoverOpen} onOpenChange={setSharePopoverOpen}>
                         <PopoverTrigger asChild>
