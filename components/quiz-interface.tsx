@@ -72,7 +72,7 @@ export function QuizInterface({ quiz }: QuizInterfaceProps) {
 
   useEffect(() => {
     if (!session) {
-      router.push('/auth/signin')
+      router.push('/auth/signup')
       return
     }
 

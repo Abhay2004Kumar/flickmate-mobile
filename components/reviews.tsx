@@ -170,7 +170,7 @@ export function Reviews({ movieId, tvShowId, contentType }: ReviewsProps) {
         ) : (
           <div className="flex flex-col sm:flex-row gap-2">
             <Button
-              onClick={() => signIn('credentials', { callbackUrl: window.location.href })}
+              onClick={() => signIn('google', { callbackUrl: window.location.href })}
               variant="outline"
               className="border-slate-600 text-slate-300 hover:bg-slate-800"
             >
@@ -223,7 +223,7 @@ export function Reviews({ movieId, tvShowId, contentType }: ReviewsProps) {
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <Button
-                onClick={() => signIn('credentials', { callbackUrl: window.location.href })}
+                onClick={() => signIn('google', { callbackUrl: window.location.href })}
                 className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white"
               >
                 Sign In to Write Review

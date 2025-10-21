@@ -26,7 +26,7 @@ import {
 } from 'lucide-react'
 import Link from 'next/link'
 import Image from 'next/image'
-import { useSession } from 'next-auth/react'
+import { useSession, signIn } from 'next-auth/react'
 
 interface WatchlistItem {
   id: number
@@ -244,7 +244,7 @@ export default function MovieDetailPage() {
 
   const handleWatchlistToggle = async () => {
     if (!session) {
-      router.push('/auth/signin')
+      router.push('/auth/signup')
       return
     }
 
@@ -306,7 +306,7 @@ export default function MovieDetailPage() {
 
   const handleWatchedToggle = async () => {
     if (!session) {
-      router.push('/auth/signin')
+      router.push('/auth/signup')
       return
     }
 
@@ -736,36 +736,74 @@ export default function MovieDetailPage() {
                         <span className="hidden sm:inline relative z-10">Watch Trailer</span>
                         <span className="sm:hidden relative z-10">Trailer</span>
                       </Button>
-                      <Button
-                        variant="outline"
-                        onClick={handleWatchlistToggle}
-                        className={`group relative overflow-hidden border-2 backdrop-blur-sm px-4 md:px-6 py-3 md:py-4 text-sm md:text-base font-medium shadow-lg transition-all duration-300 hover:scale-105 flex-1 sm:flex-none ${
-                          isInWatchlist 
-                            ? 'bg-purple-600/20 border-purple-400/60 text-purple-200 hover:bg-purple-500/30 hover:border-purple-300/70 shadow-purple-500/20' 
-                            : 'bg-slate-800/60 border-slate-600/60 text-gray-200 hover:bg-slate-700/80 hover:border-purple-400/60 hover:text-white hover:shadow-purple-500/20'
-                        }`}
-                        size="lg"
-                      >
-                        <div className="absolute inset-0 bg-gradient-to-r from-purple-500/0 via-purple-500/10 to-purple-500/0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000"></div>
-                        <Bookmark className={`w-4 h-4 md:w-5 md:h-5 mr-2 md:mr-3 relative z-10 transition-colors duration-300 ${isInWatchlist ? 'fill-current text-purple-400' : 'group-hover:text-purple-400'}`} />
-                        <span className="hidden md:inline relative z-10">{isInWatchlist ? 'In Watchlist' : 'Add to Watchlist'}</span>
-                        <span className="md:hidden relative z-10">{isInWatchlist ? 'Added' : 'Watchlist'}</span>
-                      </Button>
-                      <Button
-                        variant="outline"
-                        onClick={handleWatchedToggle}
-                        className={`group relative overflow-hidden border-2 backdrop-blur-sm px-4 md:px-6 py-3 md:py-4 text-sm md:text-base font-medium shadow-lg transition-all duration-300 hover:scale-105 flex-1 sm:flex-none ${
-                          isWatched 
-                            ? 'bg-green-600/20 border-green-400/60 text-green-200 hover:bg-green-500/30 hover:border-green-300/70 shadow-green-500/20' 
-                            : 'bg-slate-800/60 border-slate-600/60 text-gray-200 hover:bg-slate-700/80 hover:border-green-400/60 hover:text-white hover:shadow-green-500/20'
-                        }`}
-                        size="lg"
-                      >
-                        <div className="absolute inset-0 bg-gradient-to-r from-green-500/0 via-green-500/10 to-green-500/0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000"></div>
-                        <Eye className={`w-4 h-4 md:w-5 md:h-5 mr-2 md:mr-3 relative z-10 transition-colors duration-300 ${isWatched ? 'text-green-400' : 'group-hover:text-green-400'}`} />
-                        <span className="hidden md:inline relative z-10">{isWatched ? 'Watched' : 'Mark as Watched'}</span>
-                        <span className="md:hidden relative z-10">{isWatched ? 'Watched' : 'Mark Watched'}</span>
-                      </Button>
+                      
+                      {session ? (
+                        <>
+                          <Button
+                            variant="outline"
+                            onClick={handleWatchlistToggle}
+                            className={`group relative overflow-hidden border-2 backdrop-blur-sm px-4 md:px-6 py-3 md:py-4 text-sm md:text-base font-medium shadow-lg transition-all duration-300 hover:scale-105 flex-1 sm:flex-none ${
+                              isInWatchlist 
+                                ? 'bg-purple-600/20 border-purple-400/60 text-purple-200 hover:bg-purple-500/30 hover:border-purple-300/70 shadow-purple-500/20' 
+                                : 'bg-slate-800/60 border-slate-600/60 text-gray-200 hover:bg-slate-700/80 hover:border-purple-400/60 hover:text-white hover:shadow-purple-500/20'
+                            }`}
+                            size="lg"
+                          >
+                            <div className="absolute inset-0 bg-gradient-to-r from-purple-500/0 via-purple-500/10 to-purple-500/0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000"></div>
+                            <Bookmark className={`w-4 h-4 md:w-5 md:h-5 mr-2 md:mr-3 relative z-10 transition-colors duration-300 ${isInWatchlist ? 'fill-current text-purple-400' : 'group-hover:text-purple-400'}`} />
+                            <span className="hidden md:inline relative z-10">{isInWatchlist ? 'In Watchlist' : 'Add to Watchlist'}</span>
+                            <span className="md:hidden relative z-10">{isInWatchlist ? 'Added' : 'Watchlist'}</span>
+                          </Button>
+                          <Button
+                            variant="outline"
+                            onClick={handleWatchedToggle}
+                            className={`group relative overflow-hidden border-2 backdrop-blur-sm px-4 md:px-6 py-3 md:py-4 text-sm md:text-base font-medium shadow-lg transition-all duration-300 hover:scale-105 flex-1 sm:flex-none ${
+                              isWatched 
+                                ? 'bg-green-600/20 border-green-400/60 text-green-200 hover:bg-green-500/30 hover:border-green-300/70 shadow-green-500/20' 
+                                : 'bg-slate-800/60 border-slate-600/60 text-gray-200 hover:bg-slate-700/80 hover:border-green-400/60 hover:text-white hover:shadow-green-500/20'
+                            }`}
+                            size="lg"
+                          >
+                            <div className="absolute inset-0 bg-gradient-to-r from-green-500/0 via-green-500/10 to-green-500/0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000"></div>
+                            <Eye className={`w-4 h-4 md:w-5 md:h-5 mr-2 md:mr-3 relative z-10 transition-colors duration-300 ${isWatched ? 'text-green-400' : 'group-hover:text-green-400'}`} />
+                            <span className="hidden md:inline relative z-10">{isWatched ? 'Watched' : 'Mark as Watched'}</span>
+                            <span className="md:hidden relative z-10">{isWatched ? 'Watched' : 'Mark Watched'}</span>
+                          </Button>
+                        </>
+                      ) : (
+                        <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 flex-1">
+                          <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 flex-1">
+                            <Button
+                              variant="outline"
+                              disabled
+                              className="group relative overflow-hidden border-2 backdrop-blur-sm px-4 md:px-6 py-3 md:py-4 text-sm md:text-base font-medium shadow-lg flex-1 sm:flex-none bg-slate-800/40 border-slate-600/40 text-gray-400 cursor-not-allowed opacity-60"
+                              size="lg"
+                            >
+                              <Bookmark className="w-4 h-4 md:w-5 md:h-5 mr-2 md:mr-3 relative z-10" />
+                              <span className="hidden md:inline relative z-10">Add to Watchlist</span>
+                              <span className="md:hidden relative z-10">Watchlist</span>
+                            </Button>
+                            <Button
+                              variant="outline"
+                              disabled
+                              className="group relative overflow-hidden border-2 backdrop-blur-sm px-4 md:px-6 py-3 md:py-4 text-sm md:text-base font-medium shadow-lg flex-1 sm:flex-none bg-slate-800/40 border-slate-600/40 text-gray-400 cursor-not-allowed opacity-60"
+                              size="lg"
+                            >
+                              <Eye className="w-4 h-4 md:w-5 md:h-5 mr-2 md:mr-3 relative z-10" />
+                              <span className="hidden md:inline relative z-10">Mark as Watched</span>
+                              <span className="md:hidden relative z-10">Mark Watched</span>
+                            </Button>
+                          </div>
+                          <Button
+                            onClick={() => signIn('google', { callbackUrl: window.location.href })}
+                            className="group relative overflow-hidden bg-gradient-to-r from-purple-600 via-purple-700 to-purple-800 hover:from-purple-700 hover:via-purple-800 hover:to-purple-900 text-white px-6 md:px-8 py-3 md:py-4 text-sm md:text-base font-semibold shadow-xl hover:shadow-purple-500/25 transform transition-all duration-300 hover:scale-105 flex-1 sm:flex-none border border-purple-500/20 hover:border-purple-400/40"
+                            size="lg"
+                          >
+                            <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/10 to-white/0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000"></div>
+                            <span className="relative z-10">Sign in to get started</span>
+                          </Button>
+                        </div>
+                      )}
                       <Popover open={sharePopoverOpen} onOpenChange={setSharePopoverOpen}>
                         <PopoverTrigger asChild>
                           <Button 

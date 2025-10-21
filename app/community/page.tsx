@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
-import { useSession } from 'next-auth/react'
+import { useSession, signIn } from 'next-auth/react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
@@ -1060,8 +1060,11 @@ export default function CommunityPage() {
                   <p className="text-sm sm:text-base text-gray-300 mb-4">
                     Track your achievements and unlock special badges by participating in the community.
                   </p>
-                  <Button asChild className="bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600">
-                    <Link href="/auth/signin">Sign In</Link>
+                  <Button 
+                    onClick={() => signIn('google', { callbackUrl: '/community' })}
+                    className="bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600"
+                  >
+                    Sign In
                   </Button>
                 </CardContent>
               </Card>

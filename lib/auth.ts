@@ -99,6 +99,22 @@ export const authOptions: NextAuthOptions = {
     },
     
     async redirect({ url, baseUrl }) {
+      // If there's a callbackUrl in the URL, use it
+      if (url.includes('callbackUrl=')) {
+        const urlObj = new URL(url, baseUrl)
+        const callbackUrl = urlObj.searchParams.get('callbackUrl')
+        if (callbackUrl) {
+          // Decode the callback URL and return it if it's on the same origin
+          const decodedCallback = decodeURIComponent(callbackUrl)
+          if (decodedCallback.startsWith('/')) {
+            return `${baseUrl}${decodedCallback}`
+          }
+          if (decodedCallback.startsWith(baseUrl)) {
+            return decodedCallback
+          }
+        }
+      }
+      
       // Allows relative callback URLs
       if (url.startsWith("/")) return `${baseUrl}${url}`
       // Allows callback URLs on the same origin
@@ -128,6 +144,7 @@ export const authOptions: NextAuthOptions = {
     },
   },
   pages: {
+    signIn: '/auth/signup',
     error: '/auth/error',
   },
   secret: process.env.NEXTAUTH_SECRET,

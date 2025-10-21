@@ -134,7 +134,7 @@ export function ReviewList({ reviews, onEditReview, onDeleteReview, loading }: R
   const handleLike = async (reviewId: string) => {
     if (!session?.user) {
       toast.error('Please sign in to like reviews');
-      signIn();
+      signIn('google', { callbackUrl: window.location.href });
       return;
     }
 
@@ -209,7 +209,7 @@ export function ReviewList({ reviews, onEditReview, onDeleteReview, loading }: R
   const handleSubmitComment = async (reviewId: string) => {
     if (!session?.user) {
       toast.error('Please sign in to comment on reviews');
-      signIn();
+      signIn('google', { callbackUrl: window.location.href });
       return;
     }
 
@@ -593,7 +593,7 @@ export function ReviewList({ reviews, onEditReview, onDeleteReview, loading }: R
                         <div className="text-center py-4">
                           <p className="text-slate-400 text-sm mb-2">Sign in to comment on this review</p>
                           <Button 
-                            onClick={() => signIn()}
+                            onClick={() => signIn('google', { callbackUrl: window.location.href })}
                             size="sm" 
                             variant="outline" 
                             className="border-slate-600 text-slate-300 hover:bg-slate-800"
