@@ -125,23 +125,35 @@ export default function TVShowsPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-black text-white">
-        <div className="container mx-auto px-4 py-8">
-          <div className="flex justify-between items-center mb-8">
-            <h1 className="text-4xl font-bold">TV Shows</h1>
-          </div>
-          
-          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
-            {Array.from({ length: 12 }).map((_, i) => (
-              <Card key={i} className="bg-gray-900 border-gray-800">
-                <CardContent className="p-0">
-                  <Skeleton className="w-full aspect-[2/3] bg-gray-800" />
-                </CardContent>
-                <CardFooter className="p-4">
-                  <Skeleton className="h-4 w-full bg-gray-800" />
-                </CardFooter>
-              </Card>
-            ))}
+      <div className="min-h-screen bg-flickmate flex items-center justify-center">
+        <div className="text-center px-4">
+          <div className="relative max-w-md mx-auto">
+            <div className="absolute inset-0 bg-flickmate-red/20 rounded-3xl blur-3xl"></div>
+            <div className="relative bg-flickmate-secondary border border-flickmate backdrop-blur-xl rounded-3xl p-8 shadow-2xl flat">
+              {/* Enhanced Loading spinner */}
+              <div className="relative w-20 h-20 mx-auto mb-8">
+                <div className="absolute inset-0 border-4 border-flickmate-red/20 rounded-full"></div>
+                <div className="absolute inset-0 border-4 border-transparent border-t-flickmate-red border-r-flickmate-red rounded-full animate-spin"></div>
+                <div className="absolute inset-2 border-2 border-transparent border-t-flickmate-text-muted rounded-full animate-spin" style={{ animationDirection: 'reverse', animationDuration: '1.5s' }}></div>
+              </div>
+              
+              {/* Loading message */}
+              <div className="space-y-4">
+                <h2 className="text-2xl sm:text-3xl font-bold text-flickmate">
+                  Loading TV Shows
+                </h2>
+                <p className="text-flickmate-text-secondary text-base sm:text-lg leading-relaxed">
+                  Discovering the best TV series and shows just for you. Get ready for your next binge-watch!
+                </p>
+                
+                {/* Enhanced Progress dots */}
+                <div className="flex justify-center space-x-3 mt-8">
+                  <div className="w-3 h-3 bg-flickmate-red rounded-full animate-pulse shadow-lg" style={{ animationDelay: '0ms' }}></div>
+                  <div className="w-3 h-3 bg-flickmate-red rounded-full animate-pulse shadow-lg" style={{ animationDelay: '200ms' }}></div>
+                  <div className="w-3 h-3 bg-flickmate-red rounded-full animate-pulse shadow-lg" style={{ animationDelay: '400ms' }}></div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -149,7 +161,7 @@ export default function TVShowsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-black text-white">
+    <div className="min-h-screen bg-flickmate text-white">
       <div className="container mx-auto px-4 py-8">
         {/* Header */}
         <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-8 gap-4">
@@ -166,21 +178,21 @@ export default function TVShowsPage() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
-                className="bg-gray-900 border-gray-800 text-white w-64"
+                className="input-flickmate text-base btn-touch h-11 flex-1"
               />
-              <Button onClick={handleSearch} size="icon" variant="ghost">
+              <Button onClick={handleSearch} size="icon" className="btn-flickmate-primary btn-touch h-11 w-11 flex-shrink-0">
                 <Search className="w-4 h-4" />
               </Button>
             </div>
 
             {/* Category Filter */}
             <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-              <SelectTrigger className="w-40 bg-gray-900 border-gray-800 text-white">
+              <SelectTrigger className="select-flickmate h-11 btn-touch w-40">
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent className="bg-gray-900 border-gray-800">
+              <SelectContent>
                 {categories.map((category) => (
-                  <SelectItem key={category.id} value={category.id} className="text-white">
+                  <SelectItem key={category.id} value={category.id}>
                     {category.name}
                   </SelectItem>
                 ))}
@@ -188,18 +200,26 @@ export default function TVShowsPage() {
             </Select>
 
             {/* View Mode Toggle */}
-            <div className="flex items-center gap-1 bg-gray-900 rounded-md p-1">
+            <div className="flex items-center gap-2">
               <Button
+                variant={viewMode === 'grid' ? 'default' : 'outline'}
                 size="sm"
-                variant={viewMode === 'grid' ? 'default' : 'ghost'}
                 onClick={() => setViewMode('grid')}
+                className={viewMode === 'grid' 
+                  ? 'bg-flickmate-red hover:bg-flickmate-red-hover text-white border-0' 
+                  : 'border-flickmate text-flickmate-secondary hover:bg-flickmate-tertiary'
+                }
               >
                 <Grid className="w-4 h-4" />
               </Button>
               <Button
+                variant={viewMode === 'list' ? 'default' : 'outline'}
                 size="sm"
-                variant={viewMode === 'list' ? 'default' : 'ghost'}
                 onClick={() => setViewMode('list')}
+                className={viewMode === 'list' 
+                  ? 'bg-flickmate-red hover:bg-flickmate-red-hover text-white border-0' 
+                  : 'border-flickmate text-flickmate-secondary hover:bg-flickmate-tertiary'
+                }
               >
                 <List className="w-4 h-4" />
               </Button>
@@ -209,100 +229,100 @@ export default function TVShowsPage() {
 
         {/* TV Shows Grid/List */}
         {viewMode === 'grid' ? (
-          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 mb-8">
+          <div className="grid-mobile-1 mb-8">
             {filteredTVShows.map((tvShow) => (
-              <Card key={tvShow.tmdbId} className="bg-gray-900 border-gray-800 hover:border-gray-700 transition-colors group" style={{ margin: 0, padding: 0, marginTop: 0, paddingTop: 0 }}>
-                <CardContent className="p-0 relative" style={{ margin: 0, padding: 0, marginTop: 0, paddingTop: 0 }}>
+              <Card key={tvShow.tmdbId} className="bg-black/20 border-white/10 backdrop-blur-sm hover:bg-black/30 transition-all duration-300 overflow-hidden group mobile-card-hover p-0">
+                <Link href={`/tv/${tvShow.tmdbId}`} className="block">
+                  <div className="aspect-[2/3] relative overflow-hidden rounded-t-lg">
+                    {tvShow.posterUrl ? (
+                      <Image
+                        src={tvShow.posterUrl}
+                        alt={tvShow.name}
+                        fill
+                        className="object-cover group-hover:scale-105 transition-transform duration-300"
+                        sizes="(max-width: 640px) 50vw, (max-width: 768px) 33vw, (max-width: 1024px) 25vw, (max-width: 1280px) 20vw, 16vw"
+                      />
+                    ) : (
+                      <div className="w-full h-full bg-gradient-to-br from-purple-500/20 to-pink-500/20 flex items-center justify-center">
+                        <Tv className="w-12 h-12 xs:w-16 xs:h-16 text-white/50" />
+                      </div>
+                    )}
+                    
+                    {/* Rating Badge */}
+                    <div className="absolute top-2 right-2">
+                      <Badge variant="secondary" className="bg-black/70 text-white border-none">
+                        <Star className="w-3 h-3 mr-1 fill-yellow-400 text-yellow-400" />
+                        {tvShow.averageRating.toFixed(1)}
+                      </Badge>
+                    </div>
+                  </div>
+                </Link>
+                
+                <CardContent className="p-2 xs:p-3 sm:p-4">
                   <Link href={`/tv/${tvShow.tmdbId}`}>
-                    <div className="relative aspect-[2/3] overflow-hidden rounded-t-lg" style={{ margin: 0, padding: 0, marginTop: 0, paddingTop: 0 }}>
+                    <h3 className="font-semibold text-white mb-1 xs:mb-2 line-clamp-2 hover:text-purple-300 transition-colors text-xs xs:text-sm sm:text-base leading-tight">
+                      {tvShow.name}
+                    </h3>
+                  </Link>
+                  
+                  <div className="flex items-center gap-1 xs:gap-2">
+                    <div className="flex items-center gap-0.5 xs:gap-1">
+                      <Star className="w-3 h-3 xs:w-4 xs:h-4 text-yellow-400 fill-yellow-400" />
+                      <span className="text-xs xs:text-sm text-gray-300">
+                        {tvShow.averageRating.toFixed(1)}
+                      </span>
+                    </div>
+                    <span className="text-xs xs:text-sm text-gray-400">
+                      {formatDate(tvShow.firstAirDate)}
+                    </span>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        ) : (
+          <div className="space-y-3 xs:space-y-4 mb-8">
+            {filteredTVShows.map((tvShow) => (
+              <Card key={tvShow.tmdbId} className="bg-black/20 border-white/10 backdrop-blur-sm hover:bg-black/30 transition-all duration-300 overflow-hidden group mobile-card-hover">
+                <div className="flex gap-3 xs:gap-4 sm:gap-5 p-3 xs:p-4 sm:p-5">
+                  <Link href={`/tv/${tvShow.tmdbId}`} className="flex-shrink-0">
+                    <div className="w-16 h-24 xs:w-18 xs:h-27 sm:w-20 sm:h-30 overflow-hidden rounded-lg relative shadow-lg">
                       {tvShow.posterUrl ? (
                         <Image
                           src={tvShow.posterUrl}
                           alt={tvShow.name}
                           fill
-                          className="object-cover group-hover:scale-105 transition-transform duration-300"
+                          className="object-cover hover:scale-105 transition-transform duration-300"
+                          sizes="80px"
                         />
                       ) : (
-                        <div className="w-full h-full bg-gray-800 flex items-center justify-center">
-                          <Tv className="w-12 h-12 text-gray-600" />
+                        <div className="w-full h-full bg-gradient-to-br from-purple-500/20 to-pink-500/20 flex items-center justify-center">
+                          <Tv className="w-6 h-6 xs:w-7 xs:h-7 sm:w-8 sm:h-8 text-white/50" />
                         </div>
                       )}
-                      
-                      {/* Rating Badge */}
-                      <div className="absolute top-2 right-2">
-                        <Badge variant="secondary" className="bg-black/70 text-white border-none">
-                          <Star className="w-3 h-3 mr-1 fill-yellow-400 text-yellow-400" />
-                          {tvShow.averageRating.toFixed(1)}
-                        </Badge>
-                      </div>
-
                     </div>
                   </Link>
-                </CardContent>
-                <CardFooter className="p-4">
-                  <div className="w-full">
+                  
+                  <div className="flex-1 min-w-0 py-1">
                     <Link href={`/tv/${tvShow.tmdbId}`}>
-                      <h3 className="font-semibold text-sm mb-2 line-clamp-2 hover:text-gray-300 transition-colors">
+                      <h3 className="font-semibold text-white mb-1 xs:mb-2 hover:text-purple-300 transition-colors text-sm xs:text-base sm:text-lg line-clamp-2 leading-tight">
                         {tvShow.name}
                       </h3>
                     </Link>
-                    <p className="text-xs text-gray-400">
-                      {formatDate(tvShow.firstAirDate)}
-                    </p>
-                  </div>
-                </CardFooter>
-              </Card>
-            ))}
-          </div>
-        ) : (
-          <div className="space-y-4 mb-8">
-            {filteredTVShows.map((tvShow) => (
-              <Card key={tvShow.tmdbId} className="bg-gray-900 border-gray-800 hover:border-gray-700 transition-colors" style={{ margin: 0, padding: 0, marginTop: 0, paddingTop: 0 }}>
-                <CardContent className="p-6" style={{ margin: 0, padding: 0, marginTop: 0, paddingTop: 0 }}>
-                  <div className="flex gap-4" style={{ margin: 0, padding: 0, marginTop: 0, paddingTop: 0 }}>
-                    <Link href={`/tv/${tvShow.tmdbId}`}>
-                      <div className="relative w-24 aspect-[2/3] flex-shrink-0 overflow-hidden rounded" style={{ margin: 0, padding: 0, marginTop: 0, paddingTop: 0 }}>
-                        {tvShow.posterUrl ? (
-                          <Image
-                            src={tvShow.posterUrl}
-                            alt={tvShow.name}
-                            fill
-                            className="object-cover"
-                          />
-                        ) : (
-                          <div className="w-full h-full bg-gray-800 flex items-center justify-center">
-                            <Tv className="w-8 h-8 text-gray-600" />
-                          </div>
-                        )}
-                      </div>
-                    </Link>
                     
-                    <div className="flex-1">
-                      <div className="flex justify-between items-start mb-2">
-                        <Link href={`/tv/${tvShow.tmdbId}`}>
-                          <h3 className="text-lg font-semibold hover:text-gray-300 transition-colors">
-                            {tvShow.name}
-                          </h3>
-                        </Link>
-                        
-                        <div className="flex items-center gap-2">
-                          <Badge variant="secondary" className="bg-gray-800">
-                            <Star className="w-3 h-3 mr-1 fill-yellow-400 text-yellow-400" />
-                            {tvShow.averageRating.toFixed(1)}
-                          </Badge>
-                        </div>
+                    <div className="flex items-center gap-3 xs:gap-4">
+                      <div className="flex items-center gap-1">
+                        <Star className="w-3 h-3 xs:w-4 xs:h-4 text-yellow-400 fill-yellow-400" />
+                        <span className="text-xs xs:text-sm text-gray-300 font-medium">
+                          {tvShow.averageRating.toFixed(1)}
+                        </span>
                       </div>
-                      
-                      <p className="text-sm text-gray-400 mb-2">
-                        First Air Date: {formatDate(tvShow.firstAirDate)}
-                      </p>
-                      
-                      <p className="text-sm text-gray-300 line-clamp-3">
-                        {tvShow.overview}
-                      </p>
+                      <span className="text-xs xs:text-sm text-gray-400">
+                        {formatDate(tvShow.firstAirDate)}
+                      </span>
                     </div>
                   </div>
-                </CardContent>
+                </div>
               </Card>
             ))}
           </div>

@@ -33,7 +33,7 @@ export default async function QuizPage({ params }: QuizPageProps) {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900/20 to-slate-900 p-4 pt-20">
+    <div className="min-h-screen bg-flickmate p-4 pt-20">
       <QuizInterface quiz={quiz} />
     </div>
   )

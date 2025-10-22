@@ -454,32 +454,32 @@ export default function TVShowDetailPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-950 via-purple-950/90 to-slate-950 flex items-center justify-center">
+      <div className="min-h-screen bg-flickmate flex items-center justify-center">
         <div className="text-center px-4">
           <div className="relative max-w-md mx-auto">
-            <div className="absolute inset-0 bg-gradient-to-r from-purple-500/20 to-pink-500/20 rounded-3xl blur-3xl"></div>
-            <div className="relative bg-gradient-to-br from-black/30 to-purple-900/20 border border-white/10 backdrop-blur-xl rounded-3xl p-8 shadow-2xl">
+            <div className="absolute inset-0 bg-flickmate-red/20 rounded-3xl blur-3xl"></div>
+            <div className="relative bg-flickmate-secondary border border-flickmate backdrop-blur-xl rounded-3xl p-8 shadow-2xl flat">
               {/* Enhanced Loading spinner */}
               <div className="relative w-20 h-20 mx-auto mb-8">
-                <div className="absolute inset-0 border-4 border-purple-500/20 rounded-full"></div>
-                <div className="absolute inset-0 border-4 border-transparent border-t-purple-500 border-r-pink-500 rounded-full animate-spin"></div>
-                <div className="absolute inset-2 border-2 border-transparent border-t-pink-400 rounded-full animate-spin" style={{ animationDirection: 'reverse', animationDuration: '1.5s' }}></div>
+                <div className="absolute inset-0 border-4 border-flickmate-red/20 rounded-full"></div>
+                <div className="absolute inset-0 border-4 border-transparent border-t-flickmate-red border-r-flickmate-red rounded-full animate-spin"></div>
+                <div className="absolute inset-2 border-2 border-transparent border-t-flickmate-text-muted rounded-full animate-spin" style={{ animationDirection: 'reverse', animationDuration: '1.5s' }}></div>
               </div>
               
               {/* Loading message */}
               <div className="space-y-4">
-                <h2 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-white via-purple-200 to-white bg-clip-text text-transparent">
+                <h2 className="text-2xl sm:text-3xl font-bold text-flickmate">
                   Loading TV Show Details
                 </h2>
-                <p className="text-gray-300/90 text-base sm:text-lg leading-relaxed">
+                <p className="text-flickmate-text-secondary text-base sm:text-lg leading-relaxed">
                   Preparing your viewing experience with detailed information, cast data, and personalized features.
                 </p>
                 
                 {/* Enhanced Progress dots */}
                 <div className="flex justify-center space-x-3 mt-8">
-                  <div className="w-3 h-3 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full animate-pulse shadow-lg shadow-purple-500/50" style={{ animationDelay: '0ms' }}></div>
-                  <div className="w-3 h-3 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full animate-pulse shadow-lg shadow-purple-500/50" style={{ animationDelay: '200ms' }}></div>
-                  <div className="w-3 h-3 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full animate-pulse shadow-lg shadow-purple-500/50" style={{ animationDelay: '400ms' }}></div>
+                  <div className="w-3 h-3 bg-flickmate-red rounded-full animate-pulse shadow-lg" style={{ animationDelay: '0ms' }}></div>
+                  <div className="w-3 h-3 bg-flickmate-red rounded-full animate-pulse shadow-lg" style={{ animationDelay: '200ms' }}></div>
+                  <div className="w-3 h-3 bg-flickmate-red rounded-full animate-pulse shadow-lg" style={{ animationDelay: '400ms' }}></div>
                 </div>
               </div>
             </div>

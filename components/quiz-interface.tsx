@@ -186,33 +186,33 @@ export function QuizInterface({ quiz }: QuizInterfaceProps) {
     return (
       <div className="max-w-4xl mx-auto space-y-6">
         {/* Results Header */}
-        <Card className="bg-gradient-to-br from-slate-900/50 via-purple-900/20 to-slate-900/50 backdrop-blur-xl border-purple-500/20">
+        <Card className="card-flickmate">
           <CardHeader className="text-center">
             <div className="flex justify-center mb-4">
-              <div className="p-4 bg-gradient-to-br from-yellow-400/20 to-amber-500/20 rounded-full">
-                <Trophy className="w-12 h-12 text-yellow-400" />
+              <div className="p-4 bg-flickmate-red/20 rounded-full">
+                <Trophy className="w-12 h-12 text-flickmate-red" />
               </div>
             </div>
-            <CardTitle className="text-3xl font-bold text-white mb-2">
+            <CardTitle className="text-3xl font-bold text-flickmate mb-2">
               Quiz Completed!
             </CardTitle>
             <div className="flex justify-center space-x-6 text-lg">
               <div className="text-center">
-                <div className="text-2xl font-bold text-white">{attempt.score}/{attempt.maxScore}</div>
-                <div className="text-gray-300">Score</div>
+                <div className="text-2xl font-bold text-flickmate">{attempt.score}/{attempt.maxScore}</div>
+                <div className="text-flickmate-text-secondary">Score</div>
               </div>
               <div className="text-center">
                 <div className="text-2xl font-bold text-green-400">{attempt.percentage}%</div>
-                <div className="text-gray-300">Accuracy</div>
+                <div className="text-flickmate-text-secondary">Accuracy</div>
               </div>
               <div className="text-center">
-                <div className="text-2xl font-bold text-blue-400">+{attempt.pointsEarned}</div>
-                <div className="text-gray-300">Points</div>
+                <div className="text-2xl font-bold text-flickmate-red">+{attempt.pointsEarned}</div>
+                <div className="text-flickmate-text-secondary">Points</div>
               </div>
               {attempt.timeSpent && (
                 <div className="text-center">
-                  <div className="text-2xl font-bold text-purple-400">{formatTime(attempt.timeSpent)}</div>
-                  <div className="text-gray-300">Time</div>
+                  <div className="text-2xl font-bold text-flickmate-red">{formatTime(attempt.timeSpent)}</div>
+                  <div className="text-flickmate-text-secondary">Time</div>
                 </div>
               )}
             </div>
@@ -224,10 +224,10 @@ export function QuizInterface({ quiz }: QuizInterfaceProps) {
           {results.map((result, index) => (
             <Card
               key={index}
-              className={`bg-gradient-to-br backdrop-blur-xl ${
+              className={`card-flickmate ${
                 result.isCorrect
-                  ? 'from-green-900/30 to-slate-900/50 border-green-500/30'
-                  : 'from-red-900/30 to-slate-900/50 border-red-500/30'
+                  ? 'border-green-500/30'
+                  : 'border-red-500/30'
               }`}
             >
               <CardHeader className="pb-3">
@@ -239,7 +239,7 @@ export function QuizInterface({ quiz }: QuizInterfaceProps) {
                       <XCircle className="w-6 h-6 text-red-400" />
                     )}
                     <div>
-                      <CardTitle className="text-white text-lg">
+                      <CardTitle className="text-flickmate text-lg">
                         Question {index + 1}
                       </CardTitle>
                       <Badge className={getDifficultyColor(result.difficulty)}>
@@ -248,7 +248,7 @@ export function QuizInterface({ quiz }: QuizInterfaceProps) {
                     </div>
                   </div>
                 </div>
-                <p className="text-gray-200 text-lg mt-3">{result.question}</p>
+                <p className="text-flickmate-text-secondary text-lg mt-3">{result.question}</p>
               </CardHeader>
               <CardContent className="space-y-3">
                 <div className="space-y-2">
@@ -281,8 +281,8 @@ export function QuizInterface({ quiz }: QuizInterfaceProps) {
                 </div>
                 
                 {result.explanation && (
-                  <div className="bg-blue-500/10 border border-blue-500/20 rounded-lg p-3 mt-3">
-                    <p className="text-blue-100 text-sm">
+                  <div className="bg-flickmate-red/10 border border-flickmate-red/20 rounded-lg p-3 mt-3">
+                    <p className="text-flickmate-text-secondary text-sm">
                       <strong>Explanation:</strong> {result.explanation}
                     </p>
                   </div>
@@ -297,14 +297,14 @@ export function QuizInterface({ quiz }: QuizInterfaceProps) {
           <Button
             onClick={() => router.push('/community')}
             variant="outline"
-            className="bg-transparent border-slate-600 text-white hover:bg-slate-700"
+            className="bg-transparent border-flickmate-red/30 text-flickmate hover:bg-flickmate-red/10"
           >
             <ArrowLeft className="w-4 h-4 mr-2" />
             Back to Community
           </Button>
           <Button
             onClick={() => router.refresh()}
-            className="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600"
+            className="btn-flickmate-primary"
           >
             Take Another Quiz
           </Button>
@@ -320,31 +320,31 @@ export function QuizInterface({ quiz }: QuizInterfaceProps) {
   return (
     <div className="max-w-4xl mx-auto space-y-6">
       {/* Quiz Header */}
-      <Card className="bg-gradient-to-br from-slate-900/50 via-blue-900/20 to-slate-900/50 backdrop-blur-xl border-blue-500/20">
+      <Card className="card-flickmate">
         <CardHeader>
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-3">
-              <Brain className="w-6 h-6 text-blue-400" />
+              <Brain className="w-6 h-6 text-flickmate-red" />
               <div>
-                <CardTitle className="text-white text-xl">{quiz.title}</CardTitle>
+                <CardTitle className="text-flickmate text-xl">{quiz.title}</CardTitle>
                 {quiz.description && (
-                  <p className="text-gray-300 text-sm mt-1">{quiz.description}</p>
+                  <p className="text-flickmate-text-secondary text-sm mt-1">{quiz.description}</p>
                 )}
               </div>
             </div>
             <div className="flex items-center space-x-4 text-sm">
-              <div className="flex items-center space-x-1 text-gray-300">
+              <div className="flex items-center space-x-1 text-flickmate-text-secondary">
                 <Clock className="w-4 h-4" />
                 <span>{formatTime(timeSpent)}</span>
               </div>
-              <Badge className="bg-blue-500/20 text-blue-300 border-blue-500/30">
+              <Badge className="bg-flickmate-red/20 text-flickmate-red border-flickmate-red/30">
                 {currentQuestion + 1} of {quiz.questions.length}
               </Badge>
             </div>
           </div>
           
           <div className="space-y-2">
-            <div className="flex justify-between text-sm text-gray-300">
+            <div className="flex justify-between text-sm text-flickmate-text-secondary">
               <span>Progress: {answeredCount}/{quiz.questions.length} answered</span>
               <span>{Math.round(progress)}%</span>
             </div>
@@ -354,22 +354,22 @@ export function QuizInterface({ quiz }: QuizInterfaceProps) {
       </Card>
 
       {/* Current Question */}
-      <Card className="bg-gradient-to-br from-slate-900/50 via-purple-900/20 to-slate-900/50 backdrop-blur-xl border-purple-500/20">
+      <Card className="card-flickmate">
         <CardHeader>
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-3">
-              <div className="p-2 bg-purple-500/20 rounded-lg">
-                <span className="text-purple-300 font-bold">Q{currentQuestion + 1}</span>
+              <div className="p-2 bg-flickmate-red/20 rounded-lg">
+                <span className="text-flickmate-red font-bold">Q{currentQuestion + 1}</span>
               </div>
               <Badge className={getDifficultyColor(currentQ.difficulty)}>
                 {currentQ.difficulty}
               </Badge>
             </div>
-            <div className="text-sm text-gray-400">
+            <div className="text-sm text-flickmate-text-secondary">
               {answers[currentQuestion] !== -1 ? '✓ Answered' : 'Not answered'}
             </div>
           </div>
-          <CardTitle className="text-white text-xl mt-4">
+          <CardTitle className="text-flickmate text-xl mt-4">
             {currentQ.question}
           </CardTitle>
         </CardHeader>
@@ -380,13 +380,21 @@ export function QuizInterface({ quiz }: QuizInterfaceProps) {
               onClick={() => handleAnswerSelect(index)}
               className={`w-full text-left p-4 rounded-lg border transition-all duration-200 ${
                 answers[currentQuestion] === index
-                  ? 'bg-purple-500/20 border-purple-500/50 text-white'
-                  : 'bg-white/5 border-white/10 text-gray-200 hover:bg-white/10 hover:border-white/20'
+                  ? 'bg-flickmate-red/30 border-flickmate-red text-flickmate ring-2 ring-flickmate-red/50'
+                  : 'bg-flickmate-dark/50 border-flickmate-border text-flickmate-text-secondary hover:bg-flickmate-dark/70 hover:border-flickmate-red/30'
               }`}
             >
-              <span className="font-medium">
-                {String.fromCharCode(65 + index)}. {option}
-              </span>
+              <div className="flex items-center justify-between">
+                <span className="font-medium">
+                  {String.fromCharCode(65 + index)}. {option}
+                </span>
+                {answers[currentQuestion] === index && (
+                  <div className="flex items-center space-x-2">
+                    <CheckCircle className="w-5 h-5 text-flickmate-red" />
+                    <span className="text-flickmate-red text-sm font-semibold">Selected</span>
+                  </div>
+                )}
+              </div>
             </button>
           ))}
         </CardContent>
@@ -398,7 +406,7 @@ export function QuizInterface({ quiz }: QuizInterfaceProps) {
           onClick={handlePrevious}
           disabled={currentQuestion === 0}
           variant="outline"
-          className="bg-transparent border-slate-600 text-white hover:bg-slate-700 disabled:opacity-50"
+          className="bg-transparent border-flickmate-red/30 text-flickmate hover:bg-flickmate-red/10 disabled:opacity-50"
         >
           <ArrowLeft className="w-4 h-4 mr-2" />
           Previous
@@ -409,7 +417,7 @@ export function QuizInterface({ quiz }: QuizInterfaceProps) {
             <Button
               onClick={handleSubmit}
               disabled={isSubmitting}
-              className="bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600"
+              className="btn-flickmate-primary"
             >
               {isSubmitting ? (
                 <>
@@ -427,7 +435,7 @@ export function QuizInterface({ quiz }: QuizInterfaceProps) {
             <Button
               onClick={handleNext}
               disabled={currentQuestion === quiz.questions.length - 1}
-              className="bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600"
+              className="btn-flickmate-primary"
             >
               Next
               <ArrowRight className="w-4 h-4 ml-2" />

@@ -578,7 +578,7 @@ export default function MoviesPage() {
                           </h3>
                         </Link>
                         
-                        <div className="flex items-center gap-3 xs:gap-4 mb-2 xs:mb-3">
+                        <div className="flex items-center gap-3 xs:gap-4">
                           <div className="flex items-center gap-1">
                             <Star className="w-3 h-3 xs:w-4 xs:h-4 text-yellow-400 fill-yellow-400" />
                             <span className="text-xs xs:text-sm text-gray-300 font-medium">
@@ -589,10 +589,6 @@ export default function MoviesPage() {
                             {formatYear(movie.releaseDate)}
                           </span>
                         </div>
-
-                        <p className="text-xs xs:text-sm sm:text-base text-gray-400 line-clamp-2 xs:line-clamp-3 leading-relaxed">
-                          {movie.overview}
-                        </p>
                       </div>
                     </div>
                   )}

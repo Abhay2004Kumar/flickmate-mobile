@@ -247,15 +247,15 @@ export default function DiscussionPage({ params }: { params: Promise<{ id: strin
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
+      <div className="min-h-screen bg-flickmate">
         <div className="container mx-auto px-4 py-8">
           <div className="max-w-4xl mx-auto">
             <div className="animate-pulse space-y-6">
-              <div className="h-12 bg-gray-300/20 rounded-lg w-1/3"></div>
-              <div className="h-32 bg-gray-300/20 rounded-lg"></div>
+              <div className="h-12 bg-flickmate-tertiary rounded-lg w-1/3"></div>
+              <div className="h-32 bg-flickmate-tertiary rounded-lg"></div>
               <div className="space-y-4">
                 {[1, 2, 3].map(i => (
-                  <div key={i} className="h-24 bg-gray-300/20 rounded-lg"></div>
+                  <div key={i} className="h-24 bg-flickmate-tertiary rounded-lg"></div>
                 ))}
               </div>
             </div>
@@ -267,11 +267,11 @@ export default function DiscussionPage({ params }: { params: Promise<{ id: strin
 
   if (!discussion) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 flex items-center justify-center">
+      <div className="min-h-screen bg-flickmate flex items-center justify-center">
         <div className="text-center">
-          <h1 className="text-2xl font-bold text-white mb-2">Discussion Not Found</h1>
-          <p className="text-gray-400 mb-4">The discussion you&apos;re looking for doesn&apos;t exist.</p>
-          <Button onClick={() => router.push('/community')}>
+          <h1 className="text-2xl font-bold text-flickmate mb-2">Discussion Not Found</h1>
+          <p className="text-flickmate-text-muted mb-4">The discussion you&apos;re looking for doesn&apos;t exist.</p>
+          <Button onClick={() => router.push('/community')} className="btn-flickmate-primary">
             <ArrowLeft className="w-4 h-4 mr-2" />
             Back to Community
           </Button>
@@ -283,21 +283,21 @@ export default function DiscussionPage({ params }: { params: Promise<{ id: strin
   const isOwner = session?.user?.id === discussion.userId
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
+    <div className="min-h-screen bg-flickmate">
       <div className="container mx-auto px-4 py-8">
         <div className="max-w-4xl mx-auto space-y-6">
           {/* Back Button */}
           <Button 
             variant="ghost" 
             onClick={() => router.back()}
-            className="text-gray-400 hover:text-white"
+            className="text-flickmate-text-muted hover:text-flickmate"
           >
             <ArrowLeft className="w-4 h-4 mr-2" />
             Back to Community
           </Button>
 
           {/* Discussion Card */}
-          <Card className="bg-gradient-to-br from-slate-900/50 via-purple-900/20 to-slate-900/50 backdrop-blur-xl border-purple-500/20">
+          <Card className="card-flickmate">
             <CardContent className="p-8">
               {/* Discussion Header */}
               <div className="flex items-start justify-between mb-6">
@@ -314,7 +314,7 @@ export default function DiscussionPage({ params }: { params: Promise<{ id: strin
                       </Badge>
                     )}
                   </div>
-                  <h1 className="text-2xl font-bold text-white mb-4">
+                  <h1 className="text-2xl font-bold text-flickmate mb-4">
                     {discussion.title}
                   </h1>
                 </div>
@@ -322,25 +322,25 @@ export default function DiscussionPage({ params }: { params: Promise<{ id: strin
                 {isOwner && (
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" size="sm" className="h-8 w-8 p-0 text-gray-400 hover:text-white">
+                      <Button variant="ghost" size="sm" className="h-8 w-8 p-0 text-flickmate-text-muted hover:text-flickmate">
                         <MoreVertical className="h-4 w-4" />
                       </Button>
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="bg-slate-900/95 backdrop-blur-xl border-slate-700/50">
+                    <DropdownMenuContent align="end" className="bg-flickmate-secondary backdrop-blur-xl border-flickmate">
                       <EditDiscussionModal
                         discussion={discussion}
                         onDiscussionUpdated={handleDiscussionUpdated}
                         trigger={
                           <DropdownMenuItem 
                             onSelect={(e) => e.preventDefault()}
-                            className="text-gray-300 hover:text-white hover:bg-slate-800/50 cursor-pointer"
+                            className="text-flickmate-text-secondary hover:text-flickmate hover:bg-flickmate-tertiary cursor-pointer"
                           >
                             <Edit className="mr-2 h-4 w-4" />
                             Edit Discussion
                           </DropdownMenuItem>
                         }
                       />
-                      <DropdownMenuSeparator className="bg-slate-700/50" />
+                      <DropdownMenuSeparator className="bg-flickmate" />
                       <AlertDialog>
                         <AlertDialogTrigger asChild>
                           <DropdownMenuItem 
@@ -351,16 +351,16 @@ export default function DiscussionPage({ params }: { params: Promise<{ id: strin
                             Delete Discussion
                           </DropdownMenuItem>
                         </AlertDialogTrigger>
-                        <AlertDialogContent className="bg-slate-900/95 backdrop-blur-xl border-slate-700/50">
+                        <AlertDialogContent className="bg-flickmate-secondary backdrop-blur-xl border-flickmate">
                           <AlertDialogHeader>
-                            <AlertDialogTitle className="text-white">Are you sure?</AlertDialogTitle>
-                            <AlertDialogDescription className="text-gray-300">
+                            <AlertDialogTitle className="text-flickmate">Are you sure?</AlertDialogTitle>
+                            <AlertDialogDescription className="text-flickmate-text-secondary">
                               This action cannot be undone. This will permanently delete your discussion
                               and all associated replies.
                             </AlertDialogDescription>
                           </AlertDialogHeader>
                           <AlertDialogFooter>
-                            <AlertDialogCancel className="bg-slate-800 border-slate-600 text-gray-300 hover:bg-slate-700">
+                            <AlertDialogCancel className="bg-flickmate-tertiary border-flickmate text-flickmate-text-secondary hover:bg-flickmate-border">
                               Cancel
                             </AlertDialogCancel>
                             <AlertDialogAction 
@@ -379,13 +379,13 @@ export default function DiscussionPage({ params }: { params: Promise<{ id: strin
 
               {/* Discussion Content */}
               <div className="prose prose-invert max-w-none mb-6">
-                <p className="text-gray-200 leading-relaxed whitespace-pre-wrap">
+                <p className="text-flickmate-text-secondary leading-relaxed whitespace-pre-wrap">
                   {discussion.content}
                 </p>
               </div>
 
               {/* Discussion Meta */}
-              <div className="flex items-center justify-between border-t border-white/10 pt-4">
+              <div className="flex items-center justify-between border-t border-flickmate pt-4">
                 <div className="flex items-center space-x-4">
                   <div className="flex items-center space-x-2">
                     <Avatar className="w-8 h-8">
@@ -394,11 +394,11 @@ export default function DiscussionPage({ params }: { params: Promise<{ id: strin
                         {(discussion.user.name || discussion.user.username || 'U')[0].toUpperCase()}
                       </AvatarFallback>
                     </Avatar>
-                    <span className="text-sm text-gray-300">
+                    <span className="text-sm text-flickmate-text-secondary">
                       {discussion.user.username || discussion.user.name}
                     </span>
                   </div>
-                  <div className="flex items-center space-x-1 text-gray-400 text-sm">
+                  <div className="flex items-center space-x-1 text-flickmate-text-muted text-sm">
                     <Clock className="w-3 h-3" />
                     <span>{formatTimeAgo(discussion.createdAt)}</span>
                     {discussion.createdAt !== discussion.updatedAt && (
@@ -413,19 +413,19 @@ export default function DiscussionPage({ params }: { params: Promise<{ id: strin
                     size="sm"
                     onClick={handleLike}
                     className={`${
-                      liked ? 'text-pink-400 hover:text-pink-300' : 'text-gray-400 hover:text-white'
+                      liked ? 'text-flickmate-red hover:text-flickmate-red/80' : 'text-flickmate-text-muted hover:text-flickmate'
                     }`}
                   >
                     <Heart className={`w-4 h-4 mr-1 ${liked ? 'fill-current' : ''}`} />
                     {likeCount}
                   </Button>
                   
-                  <Button variant="ghost" size="sm" className="text-gray-400 hover:text-white">
+                  <Button variant="ghost" size="sm" className="text-flickmate-text-muted hover:text-flickmate">
                     <MessageCircle className="w-4 h-4 mr-1" />
                     {discussion._count?.replies || replies.length}
                   </Button>
                   
-                  <Button variant="ghost" size="sm" className="text-gray-400 hover:text-white">
+                  <Button variant="ghost" size="sm" className="text-flickmate-text-muted hover:text-flickmate">
                     <Share2 className="w-4 h-4" />
                   </Button>
                 </div>
@@ -444,7 +444,7 @@ export default function DiscussionPage({ params }: { params: Promise<{ id: strin
 
           {/* Replies Section */}
           <div className="space-y-4">
-            <h2 className="text-xl font-semibold text-white">
+            <h2 className="text-xl font-semibold text-flickmate">
               Replies ({replies.length})
             </h2>
             
@@ -452,16 +452,16 @@ export default function DiscussionPage({ params }: { params: Promise<{ id: strin
               <div className="space-y-4">
                 {[1, 2, 3].map((i) => (
                   <div key={i} className="animate-pulse">
-                    <div className="h-24 bg-gray-300/20 rounded-lg"></div>
+                    <div className="h-24 bg-flickmate-tertiary rounded-lg"></div>
                   </div>
                 ))}
               </div>
             ) : replies.length === 0 ? (
-              <Card className="bg-slate-800/30 backdrop-blur-xl border-slate-600/30">
+              <Card className="card-flickmate">
                 <CardContent className="p-8 text-center">
-                  <MessageCircle className="w-16 h-16 mx-auto mb-4 text-gray-400" />
-                  <h3 className="text-lg font-semibold text-white mb-2">No replies yet</h3>
-                  <p className="text-gray-300">
+                  <MessageCircle className="w-16 h-16 mx-auto mb-4 text-flickmate-text-muted" />
+                  <h3 className="text-lg font-semibold text-flickmate mb-2">No replies yet</h3>
+                  <p className="text-flickmate-text-secondary">
                     {discussion.isLocked 
                       ? "This discussion is locked and cannot receive new replies."
                       : "Be the first to join the conversation!"

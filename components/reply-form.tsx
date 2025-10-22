@@ -51,11 +51,11 @@ export function ReplyForm({
 
   if (!session?.user) {
     return (
-      <div className="flex items-center justify-center p-6 bg-slate-800/30 rounded-lg border border-slate-600/30">
+      <div className="flex items-center justify-center p-6 card-flickmate">
         <div className="text-center">
-          <MessageSquare className="w-8 h-8 mx-auto mb-2 text-gray-400" />
-          <p className="text-gray-300 mb-2">Join the conversation</p>
-          <p className="text-sm text-gray-400">Sign in to reply to this discussion</p>
+          <MessageSquare className="w-8 h-8 mx-auto mb-2 text-flickmate-text-muted" />
+          <p className="text-flickmate mb-2">Join the conversation</p>
+          <p className="text-sm text-flickmate-text-muted">Sign in to reply to this discussion</p>
         </div>
       </div>
     )
@@ -101,11 +101,11 @@ export function ReplyForm({
   }
 
   return (
-    <div className={`bg-slate-800/30 rounded-lg border border-slate-600/30 ${compact ? 'p-4' : 'p-6'}`}>
+    <div className={`card-flickmate ${compact ? 'p-4' : 'p-6'}`}>
       <div className="flex items-start space-x-3">
         <Avatar className={compact ? "w-8 h-8" : "w-10 h-10"}>
           <AvatarImage src={session.user.image || ''} />
-          <AvatarFallback className="text-sm">
+          <AvatarFallback className="text-sm bg-flickmate-red text-white">
             {(session.user.name || session.user.email || 'U')[0].toUpperCase()}
           </AvatarFallback>
         </Avatar>
@@ -115,14 +115,14 @@ export function ReplyForm({
             value={content}
             onChange={(e) => setContent(e.target.value)}
             placeholder={placeholder}
-            className={`bg-slate-700/50 border-slate-600/50 text-white placeholder:text-gray-400 resize-none ${
+            className={`input-flickmate resize-none ${
               compact ? 'min-h-[80px]' : 'min-h-[100px]'
             }`}
             disabled={isSubmitting}
           />
           
           <div className="flex items-center justify-between">
-            <div className="text-xs text-gray-400">
+            <div className="text-xs text-flickmate-text-muted">
               {parentId ? 'Replying to a comment' : 'Adding a reply to the discussion'}
             </div>
             
@@ -133,7 +133,7 @@ export function ReplyForm({
                   variant="ghost"
                   size="sm"
                   onClick={onCancel}
-                  className="text-gray-400 hover:text-white"
+                  className="text-flickmate-text-muted hover:text-flickmate"
                   disabled={isSubmitting}
                 >
                   Cancel
@@ -143,7 +143,7 @@ export function ReplyForm({
                 type="submit"
                 size="sm"
                 disabled={isSubmitting || !content.trim()}
-                className="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600"
+                className="btn-flickmate-primary"
               >
                 {isSubmitting ? (
                   'Posting...'
