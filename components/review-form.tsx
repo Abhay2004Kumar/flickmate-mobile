@@ -100,32 +100,34 @@ export function ReviewForm({ movieId, tvShowId, contentType, existingReview, onS
   };
 
   return (
-    <Card className="bg-gradient-to-br from-slate-900/80 to-slate-800/60 border-slate-700/50 backdrop-blur-xl shadow-2xl">
-      <CardContent className="p-4 md:p-6">
-        <div className="flex items-center gap-2 mb-4">
-          <Edit3 className="w-5 h-5 text-purple-400" />
-          <h3 className="text-lg md:text-xl font-semibold text-white">
+    <Card className="bg-flickmate-secondary border-flickmate backdrop-blur-xl shadow-2xl flat">
+      <CardContent className="p-4 sm:p-5 md:p-6">
+        <div className="flex items-center gap-2 mb-3 sm:mb-4">
+          <Edit3 className="w-4 h-4 sm:w-5 sm:h-5 text-flickmate-red" />
+          <h3 className="text-base sm:text-lg md:text-xl font-semibold text-flickmate">
             {existingReview ? 'Edit Your Review' : 'Write a Review'}
           </h3>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4 md:space-y-6">
+        <form onSubmit={handleSubmit} className="space-y-3 sm:space-y-4 md:space-y-6">
           {/* Rating */}
           <div>
-            <Label className="text-white text-sm font-medium mb-2 block">
+            <Label className="text-flickmate text-xs sm:text-sm font-medium mb-2 block">
               Rating (Optional)
             </Label>
-            <StarRating
-              rating={formData.rating}
-              onRatingChange={(rating) => setFormData(prev => ({ ...prev, rating }))}
-              size="lg"
-              showValue
-            />
+            <div className="px-2 sm:px-0">
+              <StarRating
+                rating={formData.rating}
+                onRatingChange={(rating) => setFormData(prev => ({ ...prev, rating }))}
+                size="md"
+                showValue
+              />
+            </div>
           </div>
 
           {/* Title */}
           <div>
-            <Label htmlFor="review-title" className="text-white text-sm font-medium mb-2 block">
+            <Label htmlFor="review-title" className="text-flickmate text-xs sm:text-sm font-medium mb-2 block">
               Title (Optional)
             </Label>
             <Input
@@ -133,14 +135,14 @@ export function ReviewForm({ movieId, tvShowId, contentType, existingReview, onS
               value={formData.title}
               onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value }))}
               placeholder="Give your review a title..."
-              className="bg-slate-800/50 border-slate-600 text-white placeholder-slate-400"
+              className="bg-flickmate-tertiary/50 border-flickmate text-flickmate placeholder-flickmate-text-muted text-sm sm:text-base"
               maxLength={100}
             />
           </div>
 
           {/* Content */}
           <div>
-            <Label htmlFor="review-content" className="text-white text-sm font-medium mb-2 block">
+            <Label htmlFor="review-content" className="text-flickmate text-xs sm:text-sm font-medium mb-2 block">
               Your Review *
             </Label>
             <Textarea
@@ -148,11 +150,11 @@ export function ReviewForm({ movieId, tvShowId, contentType, existingReview, onS
               value={formData.content}
               onChange={(e) => setFormData(prev => ({ ...prev, content: e.target.value }))}
               placeholder="Share your thoughts about this movie..."
-              className="bg-slate-800/50 border-slate-600 text-white placeholder-slate-400 min-h-[120px] resize-none"
+              className="bg-flickmate-tertiary/50 border-flickmate text-flickmate placeholder-flickmate-text-muted min-h-[100px] sm:min-h-[120px] resize-none text-sm sm:text-base"
               maxLength={2000}
               required
             />
-            <p className="text-xs text-slate-400 mt-1">
+            <p className="text-xs text-flickmate-text-muted mt-1">
               {formData.content.length}/2000 characters
             </p>
           </div>
@@ -175,11 +177,11 @@ export function ReviewForm({ movieId, tvShowId, contentType, existingReview, onS
           </div>
 
           {/* Actions */}
-          <div className="flex flex-col sm:flex-row gap-3 pt-2">
+          <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 pt-2">
             <Button
               type="submit"
               disabled={isSubmitting || !formData.content.trim()}
-              className="flex-1 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white"
+              className="flex-1 bg-flickmate-red hover:bg-flickmate-red-hover text-white flat text-sm sm:text-base py-2.5 sm:py-3"
             >
               {isSubmitting ? (
                 <div className="flex items-center gap-2">
@@ -199,7 +201,7 @@ export function ReviewForm({ movieId, tvShowId, contentType, existingReview, onS
                 type="button"
                 variant="outline"
                 onClick={onCancel}
-                className="flex-1 border-slate-600 text-slate-300 hover:bg-slate-800"
+                className="flex-1 border-flickmate text-flickmate-text-secondary hover:bg-flickmate-border hover:text-flickmate flat text-sm sm:text-base py-2.5 sm:py-3"
               >
                 Cancel
               </Button>

@@ -80,8 +80,8 @@ const vibes = [
   { id: 'emotional', label: 'Emotional & Deep', emoji: '😢' },
   { id: 'thrilling', label: 'Thrilling & Suspenseful', emoji: '😱' },
   { id: 'romantic', label: 'Romantic & Sweet', emoji: '🥰' },
-  { id: 'smart', label: 'Smart & Thought-provoking', emoji: '🤔' },
-  { id: 'action', label: 'Action-packed & Fast', emoji: '💥' }
+  { id: 'smart', label: 'Smart & Thoughtful', emoji: '🤔' },
+  { id: 'action', label: 'Action & Fast-Paced', emoji: '💥' }
 ]
 
 export default function MovieMatchmaker() {
@@ -204,30 +204,30 @@ export default function MovieMatchmaker() {
   }
 
   return (
-    <div className="max-w-4xl mx-auto">
-      <div className="text-center mb-8">
-        <div className="flex items-center justify-center gap-3 mb-4">
-          <Heart className="w-8 h-8 text-pink-400" />
-          <h2 className="text-3xl font-bold bg-gradient-to-r from-pink-400 to-purple-400 bg-clip-text text-transparent">
+    <div className="max-w-4xl mx-auto px-4 sm:px-6">
+      <div className="text-center mb-6 sm:mb-8">
+        <div className="flex items-center justify-center gap-2 sm:gap-3 mb-3 sm:mb-4">
+          <Heart className="w-6 h-6 sm:w-8 sm:h-8 text-flickmate-red flex-shrink-0" />
+          <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-flickmate leading-tight">
             Movie Matchmaker
           </h2>
-          <Sparkles className="w-8 h-8 text-purple-400" />
+          <Sparkles className="w-6 h-6 sm:w-8 sm:h-8 text-flickmate-red flex-shrink-0" />
         </div>
-        <p className="text-gray-300">
+        <p className="text-sm sm:text-base text-flickmate-secondary px-4 sm:px-0">
           Answer a few questions and let our AI find your perfect match
         </p>
       </div>
 
       {step === 1 && (
-        <Card className="bg-black/20 border-white/20 backdrop-blur-sm">
-          <CardHeader>
-            <CardTitle className="text-white text-center">
+        <Card className="card-flickmate">
+          <CardHeader className="pb-4 sm:pb-6">
+            <CardTitle className="text-flickmate text-center text-lg sm:text-xl md:text-2xl">
               Step 1: What are you looking for?
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-6">
+          <CardContent className="space-y-4 sm:space-y-6">
             <div>
-              <Label htmlFor="subtitle" className="text-white font-medium">
+              <Label htmlFor="subtitle" className="text-flickmate font-medium text-sm sm:text-base">
                 Describe what you want to watch (optional)
               </Label>
               <Input
@@ -235,33 +235,33 @@ export default function MovieMatchmaker() {
                 placeholder="e.g., 'a mind-bending thriller' or 'something cozy and romantic'"
                 value={preferences.subtitle}
                 onChange={(e) => setPreferences(prev => ({ ...prev, subtitle: e.target.value }))}
-                className="mt-2 bg-black/20 border-white/20 text-white placeholder:text-gray-400"
+                className="mt-2 bg-flickmate-tertiary border-flickmate text-flickmate placeholder:text-flickmate-muted focus:border-flickmate-red transition-colors flat text-sm sm:text-base py-2.5 sm:py-3"
               />
             </div>
 
             <div>
-              <Label className="text-white font-medium mb-4 block">What&apos;s your vibe?</Label>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              <Label className="text-flickmate font-medium mb-3 sm:mb-4 block text-sm sm:text-base">What&apos;s your vibe?</Label>
+              <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-2 sm:gap-3">
                 {vibes.map((vibe) => (
                   <Button
                     key={vibe.id}
                     variant={preferences.vibe === vibe.id ? "default" : "outline"}
-                    className={`h-auto p-3 flex flex-col gap-1 border-white/20 ${
+                    className={`h-auto p-2 sm:p-3 flex flex-col gap-1 sm:gap-2 text-xs sm:text-sm transition-colors flat ${
                       preferences.vibe === vibe.id 
-                        ? 'bg-purple-600 hover:bg-purple-700' 
-                        : 'hover:bg-white/10'
+                        ? 'bg-flickmate-red text-white hover:bg-flickmate-red-hover' 
+                        : 'btn-flickmate-secondary'
                     }`}
                     onClick={() => setPreferences(prev => ({ ...prev, vibe: vibe.id }))}
                   >
-                    <span className="text-lg">{vibe.emoji}</span>
-                    <span className="text-xs text-center leading-tight">{vibe.label}</span>
+                    <span className="text-base sm:text-lg">{vibe.emoji}</span>
+                    <span className="text-center leading-tight">{vibe.label}</span>
                   </Button>
                 ))}
               </div>
             </div>
 
-            <div className="flex flex-wrap gap-6">
-              <div className="flex items-center space-x-2">
+            <div className="flex flex-col sm:flex-row gap-4 sm:gap-6">
+              <div className="flex items-center space-x-2 flex-1">
                 <Switch
                   id="movies"
                   checked={preferences.includeMovies}
@@ -269,12 +269,12 @@ export default function MovieMatchmaker() {
                     setPreferences(prev => ({ ...prev, includeMovies: checked }))
                   }
                 />
-                <Label htmlFor="movies" className="text-white flex items-center gap-2">
+                <Label htmlFor="movies" className="text-flickmate flex items-center gap-2 text-sm sm:text-base">
                   <Film className="w-4 h-4" />
                   Movies
                 </Label>
               </div>
-              <div className="flex items-center space-x-2">
+              <div className="flex items-center space-x-2 flex-1">
                 <Switch
                   id="tv"
                   checked={preferences.includeTVShows}
@@ -282,7 +282,7 @@ export default function MovieMatchmaker() {
                     setPreferences(prev => ({ ...prev, includeTVShows: checked }))
                   }
                 />
-                <Label htmlFor="tv" className="text-white flex items-center gap-2">
+                <Label htmlFor="tv" className="text-flickmate flex items-center gap-2 text-sm sm:text-base">
                   <Tv className="w-4 h-4" />
                   TV Shows
                 </Label>
@@ -291,7 +291,7 @@ export default function MovieMatchmaker() {
 
             <Button 
               onClick={() => setStep(2)} 
-              className="w-full bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600"
+              className="w-full btn-flickmate-primary py-3 sm:py-4 text-sm sm:text-base font-semibold transition-colors"
               disabled={!preferences.includeMovies && !preferences.includeTVShows}
             >
               Next: Preferences
@@ -302,20 +302,20 @@ export default function MovieMatchmaker() {
       )}
 
       {step === 2 && (
-        <Card className="bg-black/20 border-white/20 backdrop-blur-sm">
-          <CardHeader>
-            <CardTitle className="text-white text-center">
+        <Card className="card-flickmate">
+          <CardHeader className="pb-4 sm:pb-6">
+            <CardTitle className="text-flickmate text-center text-lg sm:text-xl md:text-2xl">
               Step 2: Fine-tune your preferences
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-8">
+          <CardContent className="space-y-6 sm:space-y-8">
             <div>
-              <div className="flex items-center justify-between mb-4">
-                <Label className="text-white font-medium flex items-center gap-2">
+              <div className="flex items-center justify-between mb-3 sm:mb-4">
+                <Label className="text-flickmate font-medium flex items-center gap-2 text-sm sm:text-base">
                   <Clock className="w-4 h-4" />
                   Runtime (minutes)
                 </Label>
-                <span className="text-gray-300 text-sm">
+                <span className="text-flickmate-secondary text-xs sm:text-sm">
                   {preferences.runtime[0]} - {preferences.runtime[1]} min
                 </span>
               </div>
@@ -330,12 +330,12 @@ export default function MovieMatchmaker() {
             </div>
 
             <div>
-              <div className="flex items-center justify-between mb-4">
-                <Label className="text-white font-medium flex items-center gap-2">
+              <div className="flex items-center justify-between mb-3 sm:mb-4">
+                <Label className="text-flickmate font-medium flex items-center gap-2 text-sm sm:text-base">
                   <Star className="w-4 h-4" />
-                  Minimum Rating
+                  Rating Range
                 </Label>
-                <span className="text-gray-300 text-sm">
+                <span className="text-flickmate-secondary text-xs sm:text-sm">
                   {preferences.rating[0]} - {preferences.rating[1]} stars
                 </span>
               </div>
@@ -349,11 +349,12 @@ export default function MovieMatchmaker() {
               />
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="flex items-center justify-between p-4 rounded-lg bg-black/20 border border-white/10">
-                <Label htmlFor="friends" className="text-white flex items-center gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+              <div className="flex items-center justify-between p-3 sm:p-4 rounded-lg bg-flickmate-tertiary border border-flickmate flat">
+                <Label htmlFor="friends" className="text-flickmate flex items-center gap-2 text-sm sm:text-base">
                   <Users className="w-4 h-4" />
-                  Watching with friends
+                  <span className="hidden sm:inline">Watching with friends</span>
+                  <span className="sm:hidden">With friends</span>
                 </Label>
                 <Switch
                   id="friends"
@@ -364,9 +365,10 @@ export default function MovieMatchmaker() {
                 />
               </div>
 
-              <div className="flex items-center justify-between p-4 rounded-lg bg-black/20 border border-white/10">
-                <Label htmlFor="recent" className="text-white">
-                  Recent releases only
+              <div className="flex items-center justify-between p-3 sm:p-4 rounded-lg bg-flickmate-tertiary border border-flickmate flat">
+                <Label htmlFor="recent" className="text-flickmate text-sm sm:text-base">
+                  <span className="hidden sm:inline">Recent releases only</span>
+                  <span className="sm:hidden">Recent only</span>
                 </Label>
                 <Switch
                   id="recent"
@@ -377,9 +379,9 @@ export default function MovieMatchmaker() {
                 />
               </div>
 
-              <div className="flex items-center justify-between p-4 rounded-lg bg-black/20 border border-white/10">
-                <Label htmlFor="family" className="text-white">
-                  Family-friendly
+              <div className="flex items-center justify-between p-3 sm:p-4 rounded-lg bg-flickmate-tertiary border border-flickmate flat sm:col-span-2">
+                <Label htmlFor="family" className="text-flickmate text-sm sm:text-base">
+                  Family-friendly content
                 </Label>
                 <Switch
                   id="family"
@@ -391,27 +393,29 @@ export default function MovieMatchmaker() {
               </div>
             </div>
 
-            <div className="flex gap-4">
+            <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
               <Button 
                 onClick={() => setStep(1)} 
                 variant="outline"
-                className="flex-1 border-white/20 text-white hover:bg-white/10"
+                className="btn-flickmate-secondary py-3 sm:py-4 text-sm sm:text-base flex-1 order-2 sm:order-1"
               >
                 Back
               </Button>
               <Button 
                 onClick={findMatches} 
-                className="flex-1 bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600"
+                className="btn-flickmate-primary py-3 sm:py-4 text-sm sm:text-base font-semibold flex-1 order-1 sm:order-2 transition-colors"
                 disabled={loading}
               >
                 {loading ? (
                   <>
                     <Sparkles className="w-4 h-4 mr-2 animate-spin" />
-                    Finding matches...
+                    <span className="hidden sm:inline">Finding matches...</span>
+                    <span className="sm:hidden">Finding...</span>
                   </>
                 ) : (
                   <>
-                    Find My Perfect Match
+                    <span className="hidden sm:inline">Find My Perfect Match</span>
+                    <span className="sm:hidden">Find Matches</span>
                     <Heart className="w-4 h-4 ml-2" />
                   </>
                 )}
@@ -422,35 +426,36 @@ export default function MovieMatchmaker() {
       )}
 
       {step === 3 && (
-        <div className="space-y-6">
-          <Card className="bg-black/20 border-white/20 backdrop-blur-sm">
-            <CardHeader>
-              <div className="flex items-center justify-between">
-                <CardTitle className="text-white flex items-center gap-2">
-                  <Sparkles className="w-5 h-5 text-purple-400" />
-                  Your Perfect Matches
+        <div className="space-y-4 sm:space-y-6">
+          <Card className="card-flickmate">
+            <CardHeader className="pb-4 sm:pb-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+                <CardTitle className="text-flickmate flex items-center gap-2 text-lg sm:text-xl md:text-2xl">
+                  <Sparkles className="w-5 h-5 text-flickmate-red flex-shrink-0" />
+                  <span>Your Perfect Matches</span>
                 </CardTitle>
                 <Button 
                   onClick={resetMatchmaker} 
                   variant="outline"
                   size="sm"
-                  className="border-white/20 text-white hover:bg-white/10"
+                  className="btn-flickmate-secondary self-start sm:self-auto text-xs sm:text-sm"
                 >
-                  <RotateCcw className="w-4 h-4 mr-2" />
-                  Start Over
+                  <RotateCcw className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
+                  <span className="hidden sm:inline">Start Over</span>
+                  <span className="sm:hidden">Reset</span>
                 </Button>
               </div>
             </CardHeader>
             <CardContent>
-              <p className="text-gray-300 mb-4">
+              <p className="text-flickmate-secondary text-xs sm:text-sm mb-4 break-words">
                 Based on: &quot;{buildSearchQuery()}&quot;
               </p>
             </CardContent>
           </Card>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 md:gap-6">
             {matches.map((match, index) => (
-              <Card key={index} className="bg-black/20 border-white/10 backdrop-blur-sm hover:bg-black/30 transition-all duration-300 overflow-hidden group">
+              <Card key={index} className="card-flickmate hover:bg-flickmate-tertiary hover:border-flickmate-text-muted transition-all duration-300 overflow-hidden group hover:scale-105">
                 <Link 
                   href={match.tmdbData ? 
                     (match.tmdbData.media_type === 'tv' ? `/tv/${match.tmdbData.id}` : `/movies/${match.tmdbData.id}`) :
@@ -464,47 +469,50 @@ export default function MovieMatchmaker() {
                         src={getImageUrl(match.tmdbData.poster_path) || ''}
                         alt={match.title}
                         fill
-                        className="object-cover group-hover:scale-105 transition-transform duration-300"
+                        className="object-cover group-hover:scale-110 transition-transform duration-300"
+                        sizes="(max-width: 480px) 50vw, (max-width: 768px) 50vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw"
                       />
                     ) : (
-                      <div className="w-full h-full bg-gradient-to-br from-pink-500/20 to-purple-500/20 flex items-center justify-center">
-                        <Film className="w-16 h-16 text-white/50" />
+                      <div className="w-full h-full bg-flickmate-tertiary flex items-center justify-center">
+                        <Film className="w-12 h-12 sm:w-16 sm:h-16 text-flickmate-muted" />
                       </div>
                     )}
-                    <div className="absolute top-3 right-3">
-                      <Badge className="bg-pink-500 text-white">
+                    <div className="absolute top-2 sm:top-3 right-2 sm:right-3">
+                      <Badge className="bg-flickmate-red text-white text-xs px-1.5 py-0.5 sm:px-2 sm:py-1 flat">
                         {match.matchScore}% match
                       </Badge>
                     </div>
-                    <div className="absolute bottom-3 right-3">
-                      <Badge className="bg-black/70 text-white">
-                        <Star className="w-3 h-3 fill-current mr-1" />
+                    <div className="absolute bottom-2 sm:bottom-3 right-2 sm:right-3">
+                      <Badge className="bg-flickmate/80 text-white text-xs px-1.5 py-0.5 sm:px-2 sm:py-1 flat">
+                        <Star className="w-2 h-2 sm:w-3 sm:h-3 fill-current mr-1" />
                         {match.rating.toFixed(1)}
                       </Badge>
                     </div>
                   </div>
-                  <CardContent className="p-4">
-                    <h3 className="font-semibold text-white mb-1 truncate">
+                  <CardContent className="p-3 sm:p-4">
+                    <h3 className="font-semibold text-flickmate mb-1 sm:mb-2 text-sm sm:text-base line-clamp-2 leading-tight">
                       {match.title} {match.year && `(${match.year})`}
                     </h3>
-                    <div className="flex items-center justify-between mb-2">
-                      <Badge variant="secondary" className="bg-purple-500/20 text-purple-300 text-xs">
+                    <div className="flex items-center justify-between mb-2 sm:mb-3 gap-1">
+                      <Badge variant="secondary" className="bg-flickmate-tertiary text-flickmate-secondary text-xs px-1.5 py-0.5 truncate max-w-16 sm:max-w-20 flat">
                         {match.genre}
                       </Badge>
                       {match.runtime && (
-                        <span className="text-xs text-gray-400 flex items-center gap-1">
-                          <Clock className="w-3 h-3" />
-                          {match.runtime}m
+                        <span className="text-xs text-flickmate-muted flex items-center gap-1 flex-shrink-0">
+                          <Clock className="w-2 h-2 sm:w-3 sm:h-3" />
+                          <span className="hidden sm:inline">{match.runtime}m</span>
+                          <span className="sm:hidden">{Math.round(match.runtime/60)}h</span>
                         </span>
                       )}
                     </div>
-                    <p className="text-sm text-gray-300 line-clamp-3 mb-3">
+                    <p className="text-xs sm:text-sm text-flickmate-secondary line-clamp-2 sm:line-clamp-3 mb-3 leading-relaxed">
                       {match.reason}
                     </p>
                     <div className="flex items-center justify-center">
-                      <Button size="sm" className="w-full bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600">
-                        <Play className="w-3 h-3 mr-2" />
-                        View Details
+                      <Button size="sm" className="w-full btn-flickmate-primary text-xs sm:text-sm py-2 sm:py-2.5 transition-colors">
+                        <Play className="w-3 h-3 mr-1 sm:mr-2" />
+                        <span className="hidden sm:inline">View Details</span>
+                        <span className="sm:hidden">View</span>
                       </Button>
                     </div>
                   </CardContent>
@@ -514,13 +522,13 @@ export default function MovieMatchmaker() {
           </div>
 
           {matches.length === 0 && !loading && (
-            <div className="text-center py-8">
-              <Heart className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-              <h3 className="text-xl font-semibold text-white mb-2">No matches found</h3>
-              <p className="text-gray-400 mb-6">
+            <div className="text-center py-6 sm:py-8 px-4">
+              <Heart className="w-12 h-12 sm:w-16 sm:h-16 text-flickmate-muted mx-auto mb-3 sm:mb-4" />
+              <h3 className="text-lg sm:text-xl font-semibold text-flickmate mb-2">No matches found</h3>
+              <p className="text-flickmate-muted mb-4 sm:mb-6 text-sm sm:text-base max-w-md mx-auto">
                 Try adjusting your preferences and search again
               </p>
-              <Button onClick={resetMatchmaker}>
+              <Button onClick={resetMatchmaker} className="btn-flickmate-primary">
                 Try Different Preferences
               </Button>
             </div>

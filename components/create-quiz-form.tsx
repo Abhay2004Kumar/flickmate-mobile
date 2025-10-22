@@ -96,7 +96,7 @@ export function CreateQuizForm({ onQuizCreated }: CreateQuizFormProps) {
         <Button 
           variant="outline" 
           size="sm" 
-          className="bg-gradient-to-r from-blue-500/20 to-indigo-500/20 hover:from-blue-500/30 hover:to-indigo-500/30 border-blue-500/50 text-white"
+          className="border-flickmate-red/50 text-flickmate-red hover:bg-flickmate-red/10"
         >
           <LogIn className="w-4 h-4 mr-2" />
           Sign in to Create Quiz
@@ -111,19 +111,19 @@ export function CreateQuizForm({ onQuizCreated }: CreateQuizFormProps) {
         <Button 
           variant="outline" 
           size="sm" 
-          className="bg-gradient-to-r from-purple-500/20 to-pink-500/20 hover:from-purple-500/30 hover:to-pink-500/30 border-purple-500/50 text-white"
+          className="border-flickmate-red/50 text-flickmate-red hover:bg-flickmate-red/10"
         >
           <Plus className="w-4 h-4 mr-2" />
           Create AI Quiz
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[425px] bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 border-slate-700">
+      <DialogContent className="sm:max-w-[425px] bg-flickmate border-flickmate-secondary/20">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-white">
-            <Brain className="w-5 h-5 text-purple-400" />
+            <Brain className="w-5 h-5 text-flickmate-red" />
             Create AI Quiz
           </DialogTitle>
-          <DialogDescription className="text-gray-300">
+          <DialogDescription className="text-flickmate-secondary">
             Let AI generate a quiz based on a movie or actor. Test your knowledge and challenge the community!
           </DialogDescription>
         </DialogHeader>
@@ -137,14 +137,14 @@ export function CreateQuizForm({ onQuizCreated }: CreateQuizFormProps) {
                 setFormData(prev => ({ ...prev, type: value }))
               }
             >
-              <SelectTrigger className="bg-slate-800 border-slate-600 text-white">
+              <SelectTrigger className="select-flickmate">
                 <SelectValue placeholder="Select quiz type" />
               </SelectTrigger>
-              <SelectContent className="bg-slate-800 border-slate-600">
-                <SelectItem value="movie" className="text-white hover:bg-slate-700">
+              <SelectContent className="bg-flickmate border-flickmate-secondary/20">
+                <SelectItem value="movie" className="text-white hover:bg-flickmate-secondary/20">
                   🎬 Movie Quiz
                 </SelectItem>
-                <SelectItem value="actor" className="text-white hover:bg-slate-700">
+                <SelectItem value="actor" className="text-white hover:bg-flickmate-secondary/20">
                   🎭 Actor Quiz
                 </SelectItem>
               </SelectContent>
@@ -166,7 +166,7 @@ export function CreateQuizForm({ onQuizCreated }: CreateQuizFormProps) {
               }
               value={formData.topic}
               onChange={(e) => setFormData(prev => ({ ...prev, topic: e.target.value }))}
-              className="bg-slate-800 border-slate-600 text-white placeholder:text-gray-400"
+              className="input-flickmate"
               disabled={isLoading}
             />
           </div>
@@ -177,14 +177,14 @@ export function CreateQuizForm({ onQuizCreated }: CreateQuizFormProps) {
               variant="outline"
               onClick={() => setOpen(false)}
               disabled={isLoading}
-              className="bg-transparent border-slate-600 text-white hover:bg-slate-700"
+              className="border-flickmate-secondary/30 text-flickmate-secondary hover:bg-flickmate-secondary/10"
             >
               Cancel
             </Button>
             <Button
               type="submit"
               disabled={isLoading || !formData.topic.trim() || !formData.type}
-              className="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white"
+              className="btn-flickmate-primary"
             >
               {isLoading ? (
                 <>

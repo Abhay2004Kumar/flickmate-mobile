@@ -161,32 +161,32 @@ function SearchPageContent() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-purple-950/90 to-slate-950">
+    <div className="min-h-screen bg-flickmate">
       <div className="container-mobile mx-auto py-6 sm:py-8">
         {/* Header */}
         <div className="text-center mb-8 sm:mb-12">
-          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-purple-900/20 to-slate-900/40 backdrop-blur-sm border border-white/10 p-8 sm:p-12 mb-8">
-            <div className="absolute inset-0 bg-gradient-to-r from-purple-500/5 to-pink-500/5" />
+          <div className="relative overflow-hidden rounded-3xl bg-flickmate-secondary/20 backdrop-blur-sm border border-flickmate-secondary/20 p-8 sm:p-12 mb-8">
+            <div className="absolute inset-0 bg-flickmate-red/5" />
             <div className="relative z-10">
-              <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold mb-4 sm:mb-6 bg-gradient-to-r from-white via-purple-200 to-white bg-clip-text text-transparent">
+              <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold mb-4 sm:mb-6 bg-gradient-to-r from-white via-flickmate-red to-white bg-clip-text text-transparent">
                 Discover Content
               </h1>
-              <p className="text-base sm:text-lg md:text-xl text-gray-300/90 mb-6 sm:mb-8 max-w-2xl mx-auto leading-relaxed">
+              <p className="text-base sm:text-lg md:text-xl text-flickmate-secondary mb-6 sm:mb-8 max-w-2xl mx-auto leading-relaxed">
                 Search through millions of movies, TV shows, and discover your next favorite story
               </p>
 
               {/* Search Bar */}
               <form onSubmit={handleSearch} className="relative w-full max-w-3xl mx-auto mb-6 sm:mb-8">
                 <div className="relative group">
-                  <Search className="absolute left-5 sm:left-6 top-1/2 transform -translate-y-1/2 text-gray-400 group-focus-within:text-purple-400 w-5 h-5 sm:w-6 sm:h-6 transition-colors duration-200" />
+                  <Search className="absolute left-5 sm:left-6 top-1/2 transform -translate-y-1/2 text-flickmate-secondary group-focus-within:text-flickmate-red w-5 h-5 sm:w-6 sm:h-6 transition-colors duration-200" />
                   <Input
                     type="text"
                     placeholder="Search movies, TV shows, actors..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="pl-14 sm:pl-16 pr-6 py-4 sm:py-5 text-base sm:text-lg bg-black/30 border-white/20 text-white placeholder:text-gray-400 focus:border-purple-400 focus:bg-black/40 rounded-2xl btn-touch transition-all duration-200 shadow-lg focus:shadow-purple-500/10"
+                    className="pl-14 sm:pl-16 pr-6 py-4 sm:py-5 text-base sm:text-lg bg-flickmate-secondary/10 border-flickmate-secondary/20 text-white placeholder:text-flickmate-secondary focus:border-flickmate-red focus:bg-flickmate-secondary/20 rounded-2xl btn-touch transition-all duration-200 shadow-lg focus:shadow-flickmate-red/10"
                   />
-                  <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-purple-500/10 to-pink-500/10 opacity-0 group-focus-within:opacity-100 transition-opacity duration-200 -z-10" />
+                  <div className="absolute inset-0 rounded-2xl bg-flickmate-red/10 opacity-0 group-focus-within:opacity-100 transition-opacity duration-200 -z-10" />
                 </div>
               </form>
 
@@ -208,22 +208,22 @@ function SearchPageContent() {
             <Button
               variant="outline"
               onClick={() => setShowFilters(!showFilters)}
-              className="border-white/20 bg-black/20 backdrop-blur-sm text-white hover:bg-black/30 hover:border-purple-400 btn-touch transition-all duration-200"
+              className="border-flickmate-secondary/20 bg-flickmate-secondary/10 backdrop-blur-sm text-white hover:bg-flickmate-secondary/20 hover:border-flickmate-red btn-touch transition-all duration-200"
             >
               <SlidersHorizontal className="w-4 h-4 mr-2" />
               {showFilters ? 'Hide Filters' : 'Show Filters'}
             </Button>
             
             {/* View Mode Toggle */}
-            <div className="flex border border-white/20 bg-black/20 backdrop-blur-sm rounded-xl overflow-hidden">
+            <div className="flex border border-flickmate-secondary/20 bg-flickmate-secondary/10 backdrop-blur-sm rounded-xl overflow-hidden">
               <Button
                 variant={viewMode === 'grid' ? 'default' : 'ghost'}
                 size="sm"
                 onClick={() => setViewMode('grid')}
                 className={`rounded-none border-0 px-4 py-2 transition-all duration-200 ${
                   viewMode === 'grid' 
-                    ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white' 
-                    : 'text-gray-300 hover:text-white hover:bg-white/10'
+                    ? 'bg-flickmate-red text-white' 
+                    : 'text-flickmate-secondary hover:text-white hover:bg-flickmate-secondary/10'
                 }`}
               >
                 <Grid className="w-4 h-4 mr-2 sm:mr-0" />
@@ -233,10 +233,10 @@ function SearchPageContent() {
                 variant={viewMode === 'list' ? 'default' : 'ghost'}
                 size="sm"
                 onClick={() => setViewMode('list')}
-                className={`rounded-none border-0 px-4 py-2 border-l border-white/20 transition-all duration-200 ${
+                className={`rounded-none border-0 px-4 py-2 border-l border-flickmate-secondary/20 transition-all duration-200 ${
                   viewMode === 'list' 
-                    ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white' 
-                    : 'text-gray-300 hover:text-white hover:bg-white/10'
+                    ? 'bg-flickmate-red text-white' 
+                    : 'text-flickmate-secondary hover:text-white hover:bg-flickmate-secondary/10'
                 }`}
               >
                 <List className="w-4 h-4 mr-2 sm:mr-0" />
@@ -248,18 +248,18 @@ function SearchPageContent() {
 
         {/* Filters */}
         {showFilters && (
-          <Card className="bg-gradient-to-br from-black/30 to-purple-900/20 border-white/20 backdrop-blur-xl mb-8 sm:mb-12 shadow-2xl shadow-purple-500/5">
+          <Card className="card-flickmate mb-8 sm:mb-12">
             <CardContent className="p-6 sm:p-8">
               <div className="space-y-6 sm:space-y-8">
                 {/* Content Type */}
                 <div>
                   <label className="text-white font-semibold mb-4 block text-base sm:text-lg">Content Type</label>
                   <Tabs value={selectedType} onValueChange={(value) => setSelectedType(value as 'all' | 'movie' | 'tv' | 'person')}>
-                    <TabsList className="grid w-full grid-cols-4 bg-black/40 border border-white/10 h-auto p-1 rounded-xl">
-                      <TabsTrigger value="all" className="text-sm py-3 px-4 btn-touch rounded-lg data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-pink-500 data-[state=active]:text-white transition-all duration-200">All</TabsTrigger>
-                      <TabsTrigger value="movie" className="text-sm py-3 px-4 btn-touch rounded-lg data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-pink-500 data-[state=active]:text-white transition-all duration-200">Movies</TabsTrigger>
-                      <TabsTrigger value="tv" className="text-sm py-3 px-4 btn-touch rounded-lg data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-pink-500 data-[state=active]:text-white transition-all duration-200">TV</TabsTrigger>
-                      <TabsTrigger value="person" className="text-sm py-3 px-4 btn-touch rounded-lg data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-pink-500 data-[state=active]:text-white transition-all duration-200">People</TabsTrigger>
+                    <TabsList className="grid w-full grid-cols-4 bg-flickmate-secondary/20 border border-flickmate-secondary/20 h-auto p-1 rounded-xl">
+                      <TabsTrigger value="all" className="text-sm py-3 px-4 btn-touch rounded-lg data-[state=active]:bg-flickmate-red data-[state=active]:text-white transition-all duration-200">All</TabsTrigger>
+                      <TabsTrigger value="movie" className="text-sm py-3 px-4 btn-touch rounded-lg data-[state=active]:bg-flickmate-red data-[state=active]:text-white transition-all duration-200">Movies</TabsTrigger>
+                      <TabsTrigger value="tv" className="text-sm py-3 px-4 btn-touch rounded-lg data-[state=active]:bg-flickmate-red data-[state=active]:text-white transition-all duration-200">TV</TabsTrigger>
+                      <TabsTrigger value="person" className="text-sm py-3 px-4 btn-touch rounded-lg data-[state=active]:bg-flickmate-red data-[state=active]:text-white transition-all duration-200">People</TabsTrigger>
                     </TabsList>
                   </Tabs>
                 </div>
@@ -271,13 +271,13 @@ function SearchPageContent() {
                     <div>
                       <label className="text-white font-medium mb-2 block text-sm sm:text-base">Genre</label>
                       <Select value={selectedGenre} onValueChange={setSelectedGenre}>
-                        <SelectTrigger className="bg-black/20 border-white/20 text-white hover:bg-black/30 transition-colors btn-touch w-full">
+                        <SelectTrigger className="select-flickmate w-full">
                           <SelectValue placeholder="All Genres" />
                         </SelectTrigger>
-                        <SelectContent className="dropdown-mobile bg-gradient-to-br from-slate-900/95 via-purple-900/90 to-slate-900/95 backdrop-blur-xl border-purple-500/20 shadow-2xl shadow-purple-500/10">
-                          <SelectItem value="all" className="text-white hover:bg-gradient-to-r hover:from-purple-600/20 hover:to-pink-600/20 focus:bg-gradient-to-r focus:from-purple-600/20 focus:to-pink-600/20 border-l-2 border-transparent hover:border-purple-400">All Genres</SelectItem>
+                        <SelectContent className="dropdown-mobile bg-flickmate backdrop-blur-xl border-flickmate-secondary/20 shadow-2xl">
+                          <SelectItem value="all" className="text-white hover:bg-flickmate-red/10 focus:bg-flickmate-red/10 border-l-2 border-transparent hover:border-flickmate-red">All Genres</SelectItem>
                           {genres.map((genre) => (
-                            <SelectItem key={genre.id} value={genre.id.toString()} className="text-white hover:bg-gradient-to-r hover:from-purple-600/20 hover:to-pink-600/20 focus:bg-gradient-to-r focus:from-purple-600/20 focus:to-pink-600/20 border-l-2 border-transparent hover:border-purple-400">
+                            <SelectItem key={genre.id} value={genre.id.toString()} className="text-white hover:bg-flickmate-red/10 focus:bg-flickmate-red/10 border-l-2 border-transparent hover:border-flickmate-red">
                               {genre.name}
                             </SelectItem>
                           ))}
@@ -317,7 +317,7 @@ function SearchPageContent() {
                   </div>
                 )}
 
-                <Separator className="my-4 bg-white/20" />
+                <Separator className="my-4 bg-flickmate-secondary/20" />
 
                 {/* Sort and Reset Controls */}
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
@@ -325,7 +325,7 @@ function SearchPageContent() {
                   <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
                     <label className="text-white font-medium text-sm sm:text-base">Sort by:</label>
                     <Select value={sortBy} onValueChange={setSortBy}>
-                      <SelectTrigger className="w-full sm:w-40 bg-black/20 border-white/20 text-white btn-touch">
+                      <SelectTrigger className="w-full sm:w-40 select-flickmate btn-touch">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent className="dropdown-mobile">
@@ -339,7 +339,7 @@ function SearchPageContent() {
                   </div>
 
                   {/* Reset Filters */}
-                  <Button variant="outline" onClick={resetFilters} className="border-white/20 text-white hover:bg-white/10 btn-touch w-full sm:w-auto">
+                  <Button variant="outline" onClick={resetFilters} className="border-flickmate-secondary/20 text-white hover:bg-flickmate-secondary/10 btn-touch w-full sm:w-auto">
                     Reset Filters
                   </Button>
                 </div>
@@ -373,7 +373,7 @@ function SearchPageContent() {
                   href={item.media_type === 'person' ? `/people/${item.id}` : item.media_type === 'tv' ? `/tv/${item.id}` : `/movies/${item.id}`}
                   className="block"
                 >
-                  <Card className="bg-black/20 border-white/10 backdrop-blur-sm hover:bg-black/30 transition-all duration-300 overflow-hidden group cursor-pointer p-0 py-0">
+                  <Card className="card-flickmate hover:bg-flickmate-secondary/20 transition-all duration-300 overflow-hidden group cursor-pointer p-0 py-0">
                     {viewMode === 'grid' ? (
                     /* Grid View */
                     <>
@@ -543,7 +543,7 @@ function SearchPageContent() {
 // Loading component for Suspense fallback
 function SearchPageLoading() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 text-white">
+    <div className="min-h-screen bg-flickmate text-white">
       <div className="container mx-auto px-4 py-8">
         <div className="max-w-6xl mx-auto">
           <div className="text-center py-16">

@@ -201,7 +201,7 @@ export default function DiscoveryPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
+    <div className="min-h-screen bg-flickmate">
       <style jsx global>{`
         .scrollbar-hide {
           -ms-overflow-style: none;
@@ -249,6 +249,7 @@ export default function DiscoveryPage() {
             margin-top: calc(1.75rem * calc(1 - var(--tw-space-y-reverse)));
             margin-bottom: calc(1.75rem * var(--tw-space-y-reverse));
           }
+          .xs\\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
           .xs\\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
           .xs\\:max-w-sm { max-width: 24rem; }
           .xs\\:max-w-md { max-width: 28rem; }
@@ -261,6 +262,57 @@ export default function DiscoveryPage() {
             -webkit-line-clamp: 4;
             -webkit-box-orient: vertical;
             overflow: hidden;
+          }
+        }
+        
+        /* Improved mobile-first responsive design */
+        @media (max-width: 640px) {
+          .mobile-optimized-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.75rem;
+          }
+          
+          .mobile-card-spacing {
+            padding: 0.75rem;
+          }
+          
+          .mobile-text-responsive {
+            font-size: 0.875rem;
+            line-height: 1.25rem;
+          }
+          
+          .mobile-button-size {
+            min-height: 44px;
+            font-size: 0.875rem;
+            padding: 0.75rem 1rem;
+          }
+          
+          .mobile-touch-target {
+            min-height: 44px;
+            min-width: 44px;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+          }
+          
+          .mobile-touch-target:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(229, 9, 20, 0.15);
+          }
+          
+          .mobile-touch-target:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 8px rgba(229, 9, 20, 0.1);
+          }
+        }
+        
+        /* Enhanced tablet breakpoint */
+        @media (min-width: 768px) and (max-width: 1024px) {
+          .tablet-grid-3 {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+          }
+          
+          .tablet-grid-4 {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
           }
         }
         
@@ -293,13 +345,13 @@ export default function DiscoveryPage() {
         {/* Header */}
         <div className="text-center mb-6 sm:mb-8 md:mb-10 lg:mb-12 xl:mb-16">
           <div className="flex items-center justify-center gap-2 sm:gap-3 md:gap-4 mb-3 sm:mb-4 md:mb-5 lg:mb-6">
-            <Sparkles className="w-5 h-5 xs:w-6 xs:h-6 sm:w-7 sm:h-7 md:w-8 md:h-8 lg:w-9 lg:h-9 xl:w-10 xl:h-10 text-purple-400 flex-shrink-0" />
-            <h1 className="text-xl xs:text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl 2xl:text-7xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent leading-tight">
+            <Sparkles className="w-5 h-5 xs:w-6 xs:h-6 sm:w-7 sm:h-7 md:w-8 md:h-8 lg:w-9 lg:h-9 xl:w-10 xl:h-10 text-flickmate-red flex-shrink-0" />
+            <h1 className="text-xl xs:text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl 2xl:text-7xl font-bold text-flickmate leading-tight">
               AI Discovery
             </h1>
-            <Brain className="w-5 h-5 xs:w-6 xs:h-6 sm:w-7 sm:h-7 md:w-8 md:h-8 lg:w-9 lg:h-9 xl:w-10 xl:h-10 text-pink-400 flex-shrink-0" />
+            <Brain className="w-5 h-5 xs:w-6 xs:h-6 sm:w-7 sm:h-7 md:w-8 md:h-8 lg:w-9 lg:h-9 xl:w-10 xl:h-10 text-flickmate-red flex-shrink-0" />
           </div>
-          <p className="text-sm xs:text-base sm:text-lg md:text-xl lg:text-2xl text-slate-300 max-w-xs xs:max-w-sm sm:max-w-md md:max-w-2xl lg:max-w-3xl xl:max-w-4xl mx-auto leading-relaxed px-2 xs:px-4 sm:px-6 md:px-8 lg:px-0">
+          <p className="text-sm xs:text-base sm:text-lg md:text-xl lg:text-2xl text-flickmate-secondary max-w-xs xs:max-w-sm sm:max-w-md md:max-w-2xl lg:max-w-3xl xl:max-w-4xl mx-auto leading-relaxed px-2 xs:px-4 sm:px-6 md:px-8 lg:px-0">
             Let our AI discover your next favorite movie or show based on your mood, preferences, and the perfect moment
           </p>
         </div>
@@ -307,31 +359,31 @@ export default function DiscoveryPage() {
         {/* Discovery Methods */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full mb-6 sm:mb-8 md:mb-10 lg:mb-12 xl:mb-16">
           <div className="flex justify-center px-2 sm:px-4">
-            <TabsList className="inline-flex items-center p-1 xs:p-1.5 sm:p-2 bg-white/5 backdrop-blur-xl rounded-xl sm:rounded-2xl border border-white/10 shadow-2xl w-full max-w-xs xs:max-w-sm sm:max-w-md md:max-w-lg lg:max-w-2xl xl:max-w-3xl overflow-x-auto scrollbar-hide">
+            <TabsList className="inline-flex items-center p-1 xs:p-1.5 sm:p-2 bg-flickmate-secondary rounded-lg sm:rounded-xl border border-flickmate w-full max-w-xs xs:max-w-sm sm:max-w-md md:max-w-lg lg:max-w-2xl xl:max-w-3xl overflow-x-auto scrollbar-hide flat">
               <TabsTrigger 
                 value="mood" 
-                className="relative px-2 xs:px-3 sm:px-4 md:px-5 lg:px-6 py-1.5 xs:py-2 sm:py-2.5 md:py-3 text-xs xs:text-sm sm:text-base font-medium text-white/70 rounded-lg sm:rounded-xl transition-all duration-300 hover:text-white data-[state=active]:text-white data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-pink-500 data-[state=active]:shadow-lg data-[state=active]:shadow-purple-500/25 whitespace-nowrap flex-shrink-0 min-w-0"
+                className="relative px-2 xs:px-3 sm:px-4 md:px-5 lg:px-6 py-1.5 xs:py-2 sm:py-2.5 md:py-3 text-xs xs:text-sm sm:text-base font-medium text-flickmate-muted rounded-lg sm:rounded-lg transition-all duration-300 hover:text-flickmate data-[state=active]:text-white data-[state=active]:bg-flickmate-red whitespace-nowrap flex-shrink-0 min-w-0 flat"
               >
                 <span className="hidden xs:inline">Mood Based</span>
                 <span className="xs:hidden">Mood</span>
               </TabsTrigger>
               <TabsTrigger 
                 value="natural" 
-                className="relative px-2 xs:px-3 sm:px-4 md:px-5 lg:px-6 py-1.5 xs:py-2 sm:py-2.5 md:py-3 text-xs xs:text-sm sm:text-base font-medium text-white/70 rounded-lg sm:rounded-xl transition-all duration-300 hover:text-white data-[state=active]:text-white data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-pink-500 data-[state=active]:shadow-lg data-[state=active]:shadow-purple-500/25 whitespace-nowrap flex-shrink-0 min-w-0"
+                className="relative px-2 xs:px-3 sm:px-4 md:px-5 lg:px-6 py-1.5 xs:py-2 sm:py-2.5 md:py-3 text-xs xs:text-sm sm:text-base font-medium text-flickmate-muted rounded-lg sm:rounded-lg transition-all duration-300 hover:text-flickmate data-[state=active]:text-white data-[state=active]:bg-flickmate-red whitespace-nowrap flex-shrink-0 min-w-0 flat"
               >
                 <span className="hidden xs:inline">Ask AI</span>
                 <span className="xs:hidden">AI</span>
               </TabsTrigger>
               <TabsTrigger 
                 value="preferences" 
-                className="relative px-2 xs:px-3 sm:px-4 md:px-5 lg:px-6 py-1.5 xs:py-2 sm:py-2.5 md:py-3 text-xs xs:text-sm sm:text-base font-medium text-white/70 rounded-lg sm:rounded-xl transition-all duration-300 hover:text-white data-[state=active]:text-white data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-pink-500 data-[state=active]:shadow-lg data-[state=active]:shadow-purple-500/25 whitespace-nowrap flex-shrink-0 min-w-0"
+                className="relative px-2 xs:px-3 sm:px-4 md:px-5 lg:px-6 py-1.5 xs:py-2 sm:py-2.5 md:py-3 text-xs xs:text-sm sm:text-base font-medium text-flickmate-muted rounded-lg sm:rounded-lg transition-all duration-300 hover:text-flickmate data-[state=active]:text-white data-[state=active]:bg-flickmate-red whitespace-nowrap flex-shrink-0 min-w-0 flat"
               >
                 <span className="hidden sm:inline">Preferences</span>
                 <span className="sm:hidden">Prefs</span>
               </TabsTrigger>
               <TabsTrigger 
                 value="matchmaker" 
-                className="relative px-2 xs:px-3 sm:px-4 md:px-5 lg:px-6 py-1.5 xs:py-2 sm:py-2.5 md:py-3 text-xs xs:text-sm sm:text-base font-medium text-white/70 rounded-lg sm:rounded-xl transition-all duration-300 hover:text-white data-[state=active]:text-white data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-pink-500 data-[state=active]:shadow-lg data-[state=active]:shadow-purple-500/25 whitespace-nowrap flex-shrink-0 min-w-0"
+                className="relative px-2 xs:px-3 sm:px-4 md:px-5 lg:px-6 py-1.5 xs:py-2 sm:py-2.5 md:py-3 text-xs xs:text-sm sm:text-base font-medium text-flickmate-muted rounded-lg sm:rounded-lg transition-all duration-300 hover:text-flickmate data-[state=active]:text-white data-[state=active]:bg-flickmate-red whitespace-nowrap flex-shrink-0 min-w-0 flat"
               >
                 <span className="hidden sm:inline">Matchmaker</span>
                 <span className="sm:hidden">Match</span>
@@ -340,18 +392,18 @@ export default function DiscoveryPage() {
           </div>
 
           <TabsContent value="mood" className="mt-4 xs:mt-5 sm:mt-6 md:mt-8 px-2 sm:px-4">
-            <Card className="bg-slate-900/60 border-slate-700/50 backdrop-blur-sm shadow-xl max-w-xs xs:max-w-sm sm:max-w-md md:max-w-2xl lg:max-w-4xl xl:max-w-5xl mx-auto">
+            <Card className="card-flickmate max-w-xs xs:max-w-sm sm:max-w-md md:max-w-2xl lg:max-w-4xl xl:max-w-5xl mx-auto">
               <CardHeader className="pb-4 xs:pb-5 sm:pb-6 md:pb-8 px-3 xs:px-4 sm:px-6 pt-4 xs:pt-5 sm:pt-6">
-                <CardTitle className="text-white text-center flex items-center justify-center gap-2 xs:gap-3 md:gap-4 text-base xs:text-lg sm:text-xl md:text-2xl lg:text-3xl font-semibold">
-                  <Heart className="w-4 h-4 xs:w-5 xs:h-5 sm:w-6 sm:h-6 md:w-7 md:h-7 text-pink-400 flex-shrink-0" />
+                <CardTitle className="text-flickmate text-center flex items-center justify-center gap-2 xs:gap-3 md:gap-4 text-base xs:text-lg sm:text-xl md:text-2xl lg:text-3xl font-semibold">
+                  <Heart className="w-4 h-4 xs:w-5 xs:h-5 sm:w-6 sm:h-6 md:w-7 md:h-7 text-flickmate-red flex-shrink-0" />
                   <span className="leading-tight">How are you feeling right now?</span>
                 </CardTitle>
-                <p className="text-slate-400 text-center text-xs xs:text-sm sm:text-base mt-2 xs:mt-3 md:mt-4 px-2 xs:px-4 sm:px-0">
+                <p className="text-flickmate-muted text-center text-xs xs:text-sm sm:text-base mt-2 xs:mt-3 md:mt-4 px-2 xs:px-4 sm:px-0">
                   Choose your current mood to get personalized recommendations
                 </p>
               </CardHeader>
               <CardContent className="px-3 xs:px-4 sm:px-6 pb-4 xs:pb-5 sm:pb-6 md:pb-8">
-                <div className="grid grid-cols-2 xs:grid-cols-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2 xs:gap-3 sm:gap-4 md:gap-5 lg:gap-6">
+                <div className="grid grid-cols-2 xs:grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 xs:gap-4 sm:gap-4 md:gap-5 lg:gap-6">
                   {moods.map((mood) => {
                     const IconComponent = mood.icon
                     const isSelected = selectedMood === mood.value
@@ -361,24 +413,21 @@ export default function DiscoveryPage() {
                         onClick={() => handleMoodRecommendations(mood.value)}
                         disabled={loading}
                         className={`
-                          relative group h-16 xs:h-18 sm:h-20 md:h-24 lg:h-28 xl:h-32 rounded-lg xs:rounded-xl border-2 transition-all duration-300 
-                          flex flex-col items-center justify-center gap-1 xs:gap-2 md:gap-3 p-2 xs:p-3 md:p-4
+                          relative group h-24 xs:h-26 sm:h-28 md:h-30 lg:h-32 xl:h-36 rounded-lg border-2 transition-all duration-300 
+                          flex flex-col items-center justify-center gap-2 xs:gap-2 md:gap-3 p-2 xs:p-3 md:p-4 flat min-h-[96px]
                           ${isSelected 
-                            ? 'bg-gradient-to-br from-purple-600 to-purple-700 border-purple-500 shadow-lg shadow-purple-500/25' 
-                            : 'bg-slate-800/50 border-slate-600/50 hover:border-slate-500 hover:bg-slate-700/50'
+                            ? 'bg-flickmate-red border-flickmate-red' 
+                            : 'bg-flickmate-secondary border-flickmate hover:border-flickmate-text-muted hover:bg-flickmate-tertiary'
                           }
                           ${loading ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer hover:scale-105'}
                         `}
                       >
-                        <IconComponent className={`w-4 h-4 xs:w-5 xs:h-5 sm:w-6 sm:h-6 md:w-7 md:h-7 lg:w-8 lg:h-8 transition-all duration-300 ${isSelected ? 'text-white' : mood.color} group-hover:scale-110`} />
-                        <span className={`text-xs xs:text-xs sm:text-sm md:text-base font-medium transition-colors text-center leading-tight ${
-                          isSelected ? 'text-white' : 'text-slate-200'
+                        <IconComponent className={`w-5 h-5 xs:w-6 xs:h-6 sm:w-6 sm:h-6 md:w-7 md:h-7 lg:w-8 lg:h-8 transition-all duration-300 ${isSelected ? 'text-white' : 'text-flickmate-red'} group-hover:scale-110 flex-shrink-0`} />
+                        <span className={`text-xs xs:text-sm sm:text-sm md:text-base font-medium transition-colors text-center leading-snug px-1 break-words hyphens-auto max-w-full ${
+                          isSelected ? 'text-white' : 'text-flickmate-secondary'
                         }`}>
                           {mood.label}
                         </span>
-                        {isSelected && (
-                          <div className="absolute inset-0 rounded-lg xs:rounded-xl ring-2 ring-purple-400 ring-offset-2 ring-offset-transparent"></div>
-                        )}
                       </button>
                     )
                   })}
@@ -388,13 +437,13 @@ export default function DiscoveryPage() {
           </TabsContent>
 
           <TabsContent value="natural" className="mt-4 xs:mt-5 sm:mt-6 md:mt-8 px-2 sm:px-4">
-            <Card className="bg-slate-900/60 border-slate-700/50 backdrop-blur-sm shadow-xl max-w-xs xs:max-w-sm sm:max-w-md md:max-w-2xl lg:max-w-4xl xl:max-w-5xl mx-auto">
+            <Card className="card-flickmate max-w-xs xs:max-w-sm sm:max-w-md md:max-w-2xl lg:max-w-4xl xl:max-w-5xl mx-auto">
               <CardHeader className="pb-4 xs:pb-5 sm:pb-6 md:pb-8 px-3 xs:px-4 sm:px-6 pt-4 xs:pt-5 sm:pt-6">
-                <CardTitle className="text-white text-center flex items-center justify-center gap-2 xs:gap-3 md:gap-4 text-base xs:text-lg sm:text-xl md:text-2xl lg:text-3xl font-semibold">
-                  <Lightbulb className="w-4 h-4 xs:w-5 xs:h-5 sm:w-6 sm:h-6 md:w-7 md:h-7 text-yellow-400 flex-shrink-0" />
+                <CardTitle className="text-flickmate text-center flex items-center justify-center gap-2 xs:gap-3 md:gap-4 text-base xs:text-lg sm:text-xl md:text-2xl lg:text-3xl font-semibold">
+                  <Lightbulb className="w-4 h-4 xs:w-5 xs:h-5 sm:w-6 sm:h-6 md:w-7 md:h-7 text-flickmate-red flex-shrink-0" />
                   <span className="leading-tight">Tell our AI what you want to watch</span>
                 </CardTitle>
-                <p className="text-slate-400 text-center text-xs xs:text-sm sm:text-base mt-2 xs:mt-3 md:mt-4 px-2 xs:px-4 sm:px-0">
+                <p className="text-flickmate-muted text-center text-xs xs:text-sm sm:text-base mt-2 xs:mt-3 md:mt-4 px-2 xs:px-4 sm:px-0">
                   Describe your perfect movie or show in natural language
                 </p>
               </CardHeader>
@@ -404,17 +453,17 @@ export default function DiscoveryPage() {
                     placeholder="e.g., 'I want something funny but not too silly, maybe from the 90s' or 'Looking for a mind-bending sci-fi thriller' or 'Something cozy for a rainy evening'"
                     value={naturalLanguageQuery}
                     onChange={(e) => setNaturalLanguageQuery(e.target.value)}
-                    className="bg-slate-800/50 border-slate-600/50 text-white placeholder:text-slate-400 min-h-20 xs:min-h-24 sm:min-h-28 md:min-h-32 text-sm xs:text-base resize-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 transition-all rounded-lg xs:rounded-xl"
+                    className="bg-flickmate-tertiary border-flickmate text-flickmate placeholder:text-flickmate-muted min-h-20 xs:min-h-24 sm:min-h-28 md:min-h-32 text-sm xs:text-base resize-none focus:border-flickmate-red transition-all rounded-lg flat"
                   />
                   <div className="text-right">
-                    <span className="text-xs text-slate-500">
+                    <span className="text-xs text-flickmate-muted">
                       {naturalLanguageQuery.length}/500
                     </span>
                   </div>
                 </div>
                 <Button 
                   onClick={handleNaturalLanguageSearch} 
-                  className="w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 py-3 xs:py-4 sm:py-4 md:py-5 text-sm xs:text-base sm:text-lg font-semibold shadow-lg hover:shadow-xl transition-all disabled:opacity-50 rounded-lg xs:rounded-xl"
+                  className="w-full btn-flickmate-primary py-3 xs:py-4 sm:py-4 md:py-5 text-sm xs:text-base sm:text-lg font-semibold transition-colors disabled:opacity-50"
                   disabled={!naturalLanguageQuery.trim() || loading}
                 >
                   <Sparkles className="w-4 h-4 xs:w-5 xs:h-5 mr-2" />
@@ -426,20 +475,20 @@ export default function DiscoveryPage() {
           </TabsContent>
 
           <TabsContent value="preferences" className="mt-4 xs:mt-5 sm:mt-6 md:mt-8 px-2 sm:px-4">
-            <Card className="bg-slate-900/60 border-slate-700/50 backdrop-blur-sm shadow-xl max-w-xs xs:max-w-sm sm:max-w-md md:max-w-2xl lg:max-w-4xl xl:max-w-5xl mx-auto">
+            <Card className="card-flickmate max-w-xs xs:max-w-sm sm:max-w-md md:max-w-2xl lg:max-w-4xl xl:max-w-5xl mx-auto">
               <CardHeader className="pb-4 xs:pb-5 sm:pb-6 md:pb-8 px-3 xs:px-4 sm:px-6 pt-4 xs:pt-5 sm:pt-6">
-                <CardTitle className="text-white text-center flex items-center justify-center gap-2 xs:gap-3 md:gap-4 text-base xs:text-lg sm:text-xl md:text-2xl lg:text-3xl font-semibold">
-                  <Users className="w-4 h-4 xs:w-5 xs:h-5 sm:w-6 sm:h-6 md:w-7 md:h-7 text-blue-400 flex-shrink-0" />
+                <CardTitle className="text-flickmate text-center flex items-center justify-center gap-2 xs:gap-3 md:gap-4 text-base xs:text-lg sm:text-xl md:text-2xl lg:text-3xl font-semibold">
+                  <Users className="w-4 h-4 xs:w-5 xs:h-5 sm:w-6 sm:h-6 md:w-7 md:h-7 text-flickmate-red flex-shrink-0" />
                   <span className="leading-tight">Your Preferences</span>
                 </CardTitle>
-                <p className="text-slate-400 text-center text-xs xs:text-sm sm:text-base mt-2 xs:mt-3 md:mt-4 px-2 xs:px-4 sm:px-0">
+                <p className="text-flickmate-muted text-center text-xs xs:text-sm sm:text-base mt-2 xs:mt-3 md:mt-4 px-2 xs:px-4 sm:px-0">
                   Customize your preferences to get better recommendations
                 </p>
               </CardHeader>
               <CardContent className="space-y-6 xs:space-y-7 sm:space-y-8 px-3 xs:px-4 sm:px-6 pb-4 xs:pb-5 sm:pb-6 md:pb-8">
                 <div className="space-y-4 xs:space-y-5 sm:space-y-6">
                   <div>
-                    <label className="text-white font-semibold mb-3 xs:mb-4 text-sm xs:text-base flex items-center gap-2">
+                    <label className="text-flickmate font-semibold mb-3 xs:mb-4 text-sm xs:text-base flex items-center gap-2">
                       <Film className="w-3 h-3 xs:w-4 xs:h-4" />
                       Favorite Genres
                     </label>
@@ -456,10 +505,10 @@ export default function DiscoveryPage() {
                               setPreferences(prev => ({ ...prev, favoriteGenres: newGenres }))
                             }}
                             className={`
-                              px-2 xs:px-3 py-1.5 xs:py-2 rounded-md xs:rounded-lg text-xs xs:text-sm font-medium border transition-all duration-200 hover:scale-105
+                              px-2 xs:px-3 py-1.5 xs:py-2 rounded-md xs:rounded-lg text-xs xs:text-sm font-medium border transition-all duration-200 hover:scale-105 flat
                               ${isSelected
-                                ? 'bg-purple-600 border-purple-500 text-white shadow-md'
-                                : 'bg-slate-800/50 border-slate-600/50 text-slate-300 hover:border-slate-500 hover:bg-slate-700/50'
+                                ? 'bg-flickmate-red border-flickmate-red text-white'
+                                : 'bg-flickmate-secondary border-flickmate text-flickmate-secondary hover:border-flickmate-text-muted hover:bg-flickmate-tertiary'
                               }
                             `}
                           >
@@ -471,7 +520,7 @@ export default function DiscoveryPage() {
                   </div>
 
                   <div>
-                    <label className="text-white font-semibold mb-3 xs:mb-4 text-sm xs:text-base flex items-center gap-2">
+                    <label className="text-flickmate font-semibold mb-3 xs:mb-4 text-sm xs:text-base flex items-center gap-2">
                       <Clock className="w-3 h-3 xs:w-4 xs:h-4" />
                       Favorite Decades
                     </label>
@@ -488,10 +537,10 @@ export default function DiscoveryPage() {
                               setPreferences(prev => ({ ...prev, preferredDecades: newDecades }))
                             }}
                             className={`
-                              px-2 xs:px-3 py-1.5 xs:py-2 rounded-md xs:rounded-lg text-xs xs:text-sm font-medium border transition-all duration-200 hover:scale-105
+                              px-2 xs:px-3 py-1.5 xs:py-2 rounded-md xs:rounded-lg text-xs xs:text-sm font-medium border transition-all duration-200 hover:scale-105 flat
                               ${isSelected
-                                ? 'bg-purple-600 border-purple-500 text-white shadow-md'
-                                : 'bg-slate-800/50 border-slate-600/50 text-slate-300 hover:border-slate-500 hover:bg-slate-700/50'
+                                ? 'bg-flickmate-red border-flickmate-red text-white'
+                                : 'bg-flickmate-secondary border-flickmate text-flickmate-secondary hover:border-flickmate-text-muted hover:bg-flickmate-tertiary'
                               }
                             `}
                           >
@@ -505,7 +554,7 @@ export default function DiscoveryPage() {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 xs:gap-5 sm:gap-6">
                   <div className="space-y-2 xs:space-y-3">
-                    <label className="text-white font-semibold text-sm xs:text-base flex items-center gap-2">
+                    <label className="text-flickmate font-semibold text-sm xs:text-base flex items-center gap-2">
                       <Users className="w-3 h-3 xs:w-4 xs:h-4" />
                       Favorite Actors
                     </label>
@@ -513,11 +562,11 @@ export default function DiscoveryPage() {
                       placeholder="e.g., Tom Hanks, Emma Stone"
                       value={preferences.favoriteActors}
                       onChange={(e) => setPreferences(prev => ({ ...prev, favoriteActors: e.target.value }))}
-                      className="bg-slate-800/50 border-slate-600/50 text-white placeholder:text-slate-400 text-sm xs:text-base py-2.5 xs:py-3 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 transition-all rounded-lg xs:rounded-xl"
+                      className="bg-flickmate-tertiary border-flickmate text-flickmate placeholder:text-flickmate-muted text-sm xs:text-base py-2.5 xs:py-3 focus:border-flickmate-red transition-all rounded-lg flat"
                     />
                   </div>
                   <div className="space-y-2 xs:space-y-3">
-                    <label className="text-white font-semibold text-sm xs:text-base flex items-center gap-2">
+                    <label className="text-flickmate font-semibold text-sm xs:text-base flex items-center gap-2">
                       <Film className="w-3 h-3 xs:w-4 xs:h-4" />
                       Favorite Directors
                     </label>
@@ -525,14 +574,14 @@ export default function DiscoveryPage() {
                       placeholder="e.g., Christopher Nolan, Greta Gerwig"
                       value={preferences.favoriteDirectors}
                       onChange={(e) => setPreferences(prev => ({ ...prev, favoriteDirectors: e.target.value }))}
-                      className="bg-slate-800/50 border-slate-600/50 text-white placeholder:text-slate-400 text-sm xs:text-base py-2.5 xs:py-3 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 transition-all rounded-lg xs:rounded-xl"
+                      className="bg-flickmate-tertiary border-flickmate text-flickmate placeholder:text-flickmate-muted text-sm xs:text-base py-2.5 xs:py-3 focus:border-flickmate-red transition-all rounded-lg flat"
                     />
                   </div>
                 </div>
 
                 <Button 
                   onClick={() => generateRecommendations()} 
-                  className="w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 py-3 xs:py-4 sm:py-4 md:py-5 text-sm xs:text-base sm:text-lg font-semibold shadow-lg hover:shadow-xl transition-all disabled:opacity-50 rounded-lg xs:rounded-xl"
+                  className="w-full btn-flickmate-primary py-3 xs:py-4 sm:py-4 md:py-5 text-sm xs:text-base sm:text-lg font-semibold transition-colors disabled:opacity-50"
                   disabled={loading}
                 >
                   <Brain className="w-4 h-4 xs:w-5 xs:h-5 mr-2" />
@@ -550,19 +599,19 @@ export default function DiscoveryPage() {
           </TabsContent>
         </Tabs>
 
-        <Separator className="my-6 xs:my-8 sm:my-10 md:my-12 lg:my-16 bg-slate-700/50" />
+        <Separator className="my-6 xs:my-8 sm:my-10 md:my-12 lg:my-16 bg-flickmate" />
 
         {/* Recommendations Results */}
         <div className="mb-6 sm:mb-8 md:mb-10 lg:mb-12 px-2 sm:px-4">
           <div className="flex flex-col xs:flex-row items-start xs:items-center justify-between gap-3 xs:gap-4 mb-4 xs:mb-5 sm:mb-6 md:mb-8">
-            <h2 className="text-lg xs:text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold text-white flex items-center gap-2 xs:gap-3 md:gap-4">
-              <Sparkles className="w-5 h-5 xs:w-6 xs:h-6 sm:w-7 sm:h-7 md:w-8 md:h-8 text-purple-400 flex-shrink-0" />
+            <h2 className="text-lg xs:text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold text-flickmate flex items-center gap-2 xs:gap-3 md:gap-4">
+              <Sparkles className="w-5 h-5 xs:w-6 xs:h-6 sm:w-7 sm:h-7 md:w-8 md:h-8 text-flickmate-red flex-shrink-0" />
               <span className="leading-tight">AI Recommendations</span>
             </h2>
             <Button 
               onClick={loadQuickRecommendations} 
               variant="outline" 
-              className="border-slate-600 bg-slate-800/50 text-white hover:bg-slate-700 px-3 xs:px-4 py-2 xs:py-2.5 text-xs xs:text-sm font-medium transition-all hover:scale-105 rounded-lg xs:rounded-xl flex-shrink-0"
+              className="btn-flickmate-secondary px-3 xs:px-4 py-2 xs:py-2.5 text-xs xs:text-sm font-medium transition-all flex-shrink-0"
               disabled={loading}
             >
               <RefreshCw className={`w-3 h-3 xs:w-4 xs:h-4 mr-1.5 xs:mr-2 ${loading ? 'animate-spin' : ''}`} />
@@ -572,14 +621,14 @@ export default function DiscoveryPage() {
           </div>
 
           {loading ? (
-            <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-3 xs:gap-4 sm:gap-5 md:gap-6">
+            <div className="grid grid-cols-2 xs:grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7 gap-2 xs:gap-3 sm:gap-4 md:gap-5 lg:gap-6 mobile-optimized-grid">
               {Array.from({ length: 12 }).map((_, index) => (
-                <Card key={index} className="bg-black/20 border-white/10 animate-pulse rounded-lg xs:rounded-xl overflow-hidden">
-                  <div className="aspect-[2/3] bg-white/10"></div>
+                <Card key={index} className="card-flickmate animate-pulse rounded-lg overflow-hidden mobile-touch-target">
+                  <div className="aspect-[2/3] bg-flickmate-tertiary rounded-t-lg"></div>
                   <CardContent className="p-3 xs:p-4">
-                    <div className="h-3 xs:h-4 bg-white/10 rounded mb-2"></div>
-                    <div className="h-2 xs:h-3 bg-white/10 rounded mb-2 w-3/4"></div>
-                    <div className="h-12 xs:h-14 sm:h-16 bg-white/10 rounded"></div>
+                    <div className="h-4 bg-flickmate-tertiary rounded mb-2"></div>
+                    <div className="h-6 bg-flickmate-tertiary rounded mb-3 w-3/4"></div>
+                    <div className="h-12 bg-flickmate-tertiary rounded"></div>
                   </CardContent>
                 </Card>
               ))}
@@ -587,7 +636,7 @@ export default function DiscoveryPage() {
           ) : (
             <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-3 xs:gap-4 sm:gap-5 md:gap-6">
               {recommendations.map((rec, index) => (
-                <Card key={index} className="bg-black/20 border-white/10 backdrop-blur-sm hover:bg-black/30 transition-all duration-300 overflow-hidden group rounded-lg xs:rounded-xl hover:scale-105">
+                <Card key={index} className="card-flickmate hover:bg-flickmate-tertiary hover:border-flickmate-text-muted transition-all duration-300 overflow-hidden group rounded-lg hover:scale-105">
                   <Link 
                     href={rec.tmdbData ? 
                       (rec.tmdbData.media_type === 'tv' ? `/tv/${rec.tmdbData.id}` : `/movies/${rec.tmdbData.id}`) :
@@ -601,26 +650,26 @@ export default function DiscoveryPage() {
                           src={getImageUrl(rec.tmdbData.poster_path) || ''}
                           alt={rec.title}
                           fill
-                          className="object-cover group-hover:scale-110 transition-transform duration-500"
+                          className="object-cover group-hover:scale-110 transition-transform duration-300"
                           sizes="(max-width: 480px) 50vw, (max-width: 768px) 50vw, (max-width: 1024px) 33vw, (max-width: 1280px) 25vw, (max-width: 1536px) 20vw, 16vw"
                         />
                       ) : (
-                        <div className="w-full h-full bg-gradient-to-br from-purple-500/20 to-pink-500/20 flex items-center justify-center">
-                          <Film className="w-12 h-12 xs:w-14 xs:h-14 sm:w-16 sm:h-16 text-white/50" />
+                        <div className="w-full h-full bg-flickmate-tertiary flex items-center justify-center">
+                          <Film className="w-12 h-12 xs:w-14 xs:h-14 sm:w-16 sm:h-16 text-flickmate-muted" />
                         </div>
                       )}
                       <div className="absolute top-2 xs:top-3 right-2 xs:right-3">
-                        <Badge className="bg-black/70 text-white text-xs xs:text-sm px-1.5 xs:px-2 py-0.5 xs:py-1">
+                        <Badge className="bg-flickmate/80 text-white text-xs xs:text-sm px-1.5 xs:px-2 py-0.5 xs:py-1 flat">
                           {rec.confidence}%
                         </Badge>
                       </div>
                     </div>
                     <CardContent className="p-3 xs:p-4">
-                      <h3 className="font-semibold text-white mb-1 xs:mb-2 text-sm xs:text-base line-clamp-2 leading-tight">
+                      <h3 className="font-semibold text-flickmate mb-2 text-sm xs:text-base line-clamp-2 leading-tight">
                         {rec.title} {rec.year && `(${rec.year})`}
                       </h3>
-                      <div className="flex items-center justify-between mb-2 xs:mb-3 gap-1">
-                        <Badge variant="secondary" className="bg-purple-500/20 text-purple-300 text-xs px-1.5 py-0.5 truncate max-w-20 xs:max-w-24">
+                      <div className="flex items-center justify-between mb-3 gap-2">
+                        <Badge variant="secondary" className="bg-flickmate-tertiary text-flickmate-secondary text-xs px-2 py-1 truncate flex-1 flat">
                           {rec.genre}
                         </Badge>
                         {rec.tmdbData?.vote_average && (
@@ -630,7 +679,7 @@ export default function DiscoveryPage() {
                           </div>
                         )}
                       </div>
-                      <p className="text-xs xs:text-sm text-gray-300 line-clamp-3 xs:line-clamp-4 leading-relaxed">
+                      <p className="text-xs xs:text-sm text-flickmate-secondary line-clamp-3 xs:line-clamp-4 leading-relaxed">
                         {rec.reason}
                       </p>
                     </CardContent>
@@ -642,9 +691,9 @@ export default function DiscoveryPage() {
 
           {!loading && recommendations.length === 0 && (
             <div className="text-center py-6 xs:py-8 sm:py-10 md:py-12 lg:py-16 px-3 xs:px-4 sm:px-6">
-              <Brain className="w-10 h-10 xs:w-12 xs:h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 text-gray-400 mx-auto mb-3 xs:mb-4 sm:mb-6" />
-              <h3 className="text-base xs:text-lg sm:text-xl md:text-2xl font-semibold text-white mb-2 xs:mb-3 sm:mb-4">No recommendations yet</h3>
-              <p className="text-xs xs:text-sm sm:text-base md:text-lg text-gray-400 mb-4 xs:mb-5 sm:mb-6 max-w-xs xs:max-w-sm sm:max-w-md md:max-w-lg mx-auto leading-relaxed">
+              <Brain className="w-10 h-10 xs:w-12 xs:h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 text-flickmate-muted mx-auto mb-3 xs:mb-4 sm:mb-6" />
+              <h3 className="text-base xs:text-lg sm:text-xl md:text-2xl font-semibold text-flickmate mb-2 xs:mb-3 sm:mb-4">No recommendations yet</h3>
+              <p className="text-xs xs:text-sm sm:text-base md:text-lg text-flickmate-muted mb-4 xs:mb-5 sm:mb-6 max-w-xs xs:max-w-sm sm:max-w-md md:max-w-lg mx-auto leading-relaxed">
                 Choose your mood or tell us what you want to watch to get AI-powered recommendations!
               </p>
             </div>

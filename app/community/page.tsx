@@ -441,14 +441,14 @@ export default function CommunityPage() {
 
   if (status === 'loading') {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-purple-400"></div>
+      <div className="min-h-screen bg-flickmate flex items-center justify-center">
+        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-flickmate-red"></div>
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 mobile-scroll">
+    <div className="min-h-screen bg-flickmate mobile-scroll">
       {/* Navigation Header */}
       <nav className="sticky top-0 z-50 backdrop-blur-md bg-black/20 border-b border-white/10">
         <div className="container-mobile mx-auto px-4 py-4">
@@ -464,7 +464,7 @@ export default function CommunityPage() {
                 <span className="hidden sm:inline">Back</span>
               </Button>
               <h1 className="text-lg sm:text-xl font-bold text-white flex items-center">
-                <Users className="w-5 h-5 sm:w-6 sm:h-6 mr-1 sm:mr-2 text-purple-400" />
+                <Users className="w-5 h-5 sm:w-6 sm:h-6 mr-1 sm:mr-2 text-flickmate-red" />
                 <span className="hidden xs:inline">Community</span>
               </h1>
             </div>
@@ -497,7 +497,7 @@ export default function CommunityPage() {
                   placeholder="Search community..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10 w-48 lg:w-64 bg-black/20 border-white/10 text-white placeholder-gray-400 focus:border-purple-400"
+                  className="pl-10 w-48 lg:w-64 input-flickmate"
                 />
               </div>
             </div>
@@ -513,7 +513,7 @@ export default function CommunityPage() {
                 placeholder="Search community..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10 w-full bg-black/20 border-white/10 text-white placeholder-gray-400 focus:border-purple-400"
+                className="pl-10 w-full input-flickmate"
               />
             </div>
           </div>
@@ -523,9 +523,9 @@ export default function CommunityPage() {
       <div className="container-mobile mx-auto px-4 py-6">
         {/* Community Stats */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 mb-8">
-          <Card className="bg-gradient-to-br from-purple-900/50 via-purple-800/30 to-purple-900/50 backdrop-blur-xl border-purple-500/20">
+          <Card className="card-flickmate">
             <CardContent className="p-4 sm:p-4 text-center">
-              <MessageSquare className="w-6 h-6 sm:w-8 sm:h-8 mx-auto mb-2 text-purple-400" />
+              <MessageSquare className="w-6 h-6 sm:w-8 sm:h-8 mx-auto mb-2 text-flickmate-red" />
               <div className="text-lg sm:text-2xl font-bold text-white">
                 {statsLoading ? (
                   <div className="animate-pulse bg-gray-300/20 h-6 sm:h-8 w-12 sm:w-16 mx-auto rounded"></div>
@@ -537,9 +537,9 @@ export default function CommunityPage() {
             </CardContent>
           </Card>
           
-          <Card className="bg-gradient-to-br from-blue-900/50 via-blue-800/30 to-blue-900/50 backdrop-blur-xl border-blue-500/20">
+          <Card className="card-flickmate">
             <CardContent className="p-4 sm:p-4 text-center">
-              <BarChart3 className="w-6 h-6 sm:w-8 sm:h-8 mx-auto mb-2 text-blue-400" />
+              <BarChart3 className="w-6 h-6 sm:w-8 sm:h-8 mx-auto mb-2 text-flickmate-red" />
               <div className="text-lg sm:text-2xl font-bold text-white">
                 {statsLoading ? (
                   <div className="animate-pulse bg-gray-300/20 h-6 sm:h-8 w-12 sm:w-16 mx-auto rounded"></div>
@@ -547,13 +547,13 @@ export default function CommunityPage() {
                   formatNumber(communityStats.activePolls)
                 )}
               </div>
-              <div className="text-xs sm:text-sm text-gray-300">Active Polls</div>
+              <div className="text-xs sm:text-sm text-flickmate-secondary">Active Polls</div>
             </CardContent>
           </Card>
 
-          <Card className="bg-gradient-to-br from-pink-900/50 via-purple-800/30 to-pink-900/50 backdrop-blur-xl border-pink-500/20">
+          <Card className="card-flickmate">
             <CardContent className="p-4 sm:p-4 text-center">
-              <Brain className="w-6 h-6 sm:w-8 sm:h-8 mx-auto mb-2 text-pink-400" />
+              <Brain className="w-6 h-6 sm:w-8 sm:h-8 mx-auto mb-2 text-flickmate-red" />
               <div className="text-lg sm:text-2xl font-bold text-white">
                 {statsLoading ? (
                   <div className="animate-pulse bg-gray-300/20 h-6 sm:h-8 w-12 sm:w-16 mx-auto rounded"></div>
@@ -561,13 +561,13 @@ export default function CommunityPage() {
                   formatNumber(communityStats.quizzes)
                 )}
               </div>
-              <div className="text-xs sm:text-sm text-gray-300">AI Quizzes</div>
+              <div className="text-xs sm:text-sm text-flickmate-secondary">AI Quizzes</div>
             </CardContent>
           </Card>
           
-          <Card className="bg-gradient-to-br from-yellow-900/50 via-yellow-800/30 to-yellow-900/50 backdrop-blur-xl border-yellow-500/20">
+          <Card className="card-flickmate">
             <CardContent className="p-4 sm:p-4 text-center">
-              <Trophy className="w-6 h-6 sm:w-8 sm:h-8 mx-auto mb-2 text-yellow-400" />
+              <Trophy className="w-6 h-6 sm:w-8 sm:h-8 mx-auto mb-2 text-flickmate-red" />
               <div className="text-lg sm:text-2xl font-bold text-white">
                 {statsLoading ? (
                   <div className="animate-pulse bg-gray-300/20 h-6 sm:h-8 w-12 sm:w-16 mx-auto rounded"></div>
@@ -575,13 +575,13 @@ export default function CommunityPage() {
                   formatNumber(communityStats.members)
                 )}
               </div>
-              <div className="text-xs sm:text-sm text-gray-300">Members</div>
+              <div className="text-xs sm:text-sm text-flickmate-secondary">Members</div>
             </CardContent>
           </Card>
           
-          <Card className="bg-gradient-to-br from-green-900/50 via-green-800/30 to-green-900/50 backdrop-blur-xl border-green-500/20">
+          <Card className="card-flickmate">
             <CardContent className="p-4 sm:p-4 text-center">
-              <Award className="w-6 h-6 sm:w-8 sm:h-8 mx-auto mb-2 text-green-400" />
+              <Award className="w-6 h-6 sm:w-8 sm:h-8 mx-auto mb-2 text-flickmate-red" />
               <div className="text-lg sm:text-2xl font-bold text-white">
                 {statsLoading ? (
                   <div className="animate-pulse bg-gray-300/20 h-6 sm:h-8 w-12 sm:w-16 mx-auto rounded"></div>
@@ -589,38 +589,38 @@ export default function CommunityPage() {
                   formatNumber(communityStats.badgesEarned)
                 )}
               </div>
-              <div className="text-xs sm:text-sm text-gray-300">Badges Earned</div>
+              <div className="text-xs sm:text-sm text-flickmate-secondary">Badges Earned</div>
             </CardContent>
           </Card>
         </div>
 
         {/* Main Content Tabs */}
         <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full">
-          <TabsList className="grid w-full grid-cols-4 mb-6 bg-black/20 backdrop-blur-xl border border-white/10 h-auto p-1 rounded-lg">
+          <TabsList className="grid w-full grid-cols-4 mb-6 bg-flickmate-secondary backdrop-blur-xl border border-flickmate h-auto p-1 rounded-lg">
             <TabsTrigger 
               value="discussions" 
-              className="flex flex-col sm:flex-row items-center sm:space-x-1 space-y-1 sm:space-y-0 data-[state=active]:bg-purple-600/50 data-[state=active]:text-white py-3 px-2 text-xs sm:text-sm min-h-[48px] rounded-md transition-all"
+              className="flex flex-col sm:flex-row items-center sm:space-x-1 space-y-1 sm:space-y-0 data-[state=active]:bg-flickmate-red data-[state=active]:text-white py-3 px-2 text-xs sm:text-sm min-h-[48px] rounded-md transition-all"
             >
               <MessageSquare className="w-4 h-4" />
               <span className="text-[10px] sm:text-xs">Discussions</span>
             </TabsTrigger>
             <TabsTrigger 
               value="polls" 
-              className="flex flex-col sm:flex-row items-center sm:space-x-1 space-y-1 sm:space-y-0 data-[state=active]:bg-blue-600/50 data-[state=active]:text-white py-3 px-2 text-xs sm:text-sm min-h-[48px] rounded-md transition-all"
+              className="flex flex-col sm:flex-row items-center sm:space-x-1 space-y-1 sm:space-y-0 data-[state=active]:bg-flickmate-red data-[state=active]:text-white py-3 px-2 text-xs sm:text-sm min-h-[48px] rounded-md transition-all"
             >
               <BarChart3 className="w-4 h-4" />
               <span className="text-[10px] sm:text-xs">Polls & Quiz</span>
             </TabsTrigger>
             <TabsTrigger 
               value="leaderboard" 
-              className="flex flex-col sm:flex-row items-center sm:space-x-1 space-y-1 sm:space-y-0 data-[state=active]:bg-yellow-600/50 data-[state=active]:text-white py-3 px-2 text-xs sm:text-sm min-h-[48px] rounded-md transition-all"
+              className="flex flex-col sm:flex-row items-center sm:space-x-1 space-y-1 sm:space-y-0 data-[state=active]:bg-flickmate-red data-[state=active]:text-white py-3 px-2 text-xs sm:text-sm min-h-[48px] rounded-md transition-all"
             >
               <Trophy className="w-4 h-4" />
               <span className="text-[10px] sm:text-xs">Leaderboard</span>
             </TabsTrigger>
             <TabsTrigger 
               value="badges" 
-              className="flex flex-col sm:flex-row items-center sm:space-x-1 space-y-1 sm:space-y-0 data-[state=active]:bg-green-600/50 data-[state=active]:text-white py-3 px-2 text-xs sm:text-sm min-h-[48px] rounded-md transition-all"
+              className="flex flex-col sm:flex-row items-center sm:space-x-1 space-y-1 sm:space-y-0 data-[state=active]:bg-flickmate-red data-[state=active]:text-white py-3 px-2 text-xs sm:text-sm min-h-[48px] rounded-md transition-all"
             >
               <Award className="w-4 h-4" />
               <span className="text-[10px] sm:text-xs">Badges</span>
@@ -654,11 +654,11 @@ export default function CommunityPage() {
                 ))}
               </div>
             ) : discussions.length === 0 ? (
-              <Card className="bg-gradient-to-br from-slate-900/50 via-purple-900/20 to-slate-900/50 backdrop-blur-xl border-purple-500/20">
+              <Card className="card-flickmate">
                 <CardContent className="p-6 sm:p-8 text-center">
-                  <MessageSquare className="w-12 h-12 sm:w-16 sm:h-16 mx-auto mb-3 sm:mb-4 text-purple-400" />
+                  <MessageSquare className="w-12 h-12 sm:w-16 sm:h-16 mx-auto mb-3 sm:mb-4 text-flickmate-red" />
                   <h3 className="text-lg sm:text-xl font-semibold text-white mb-2">No Discussions Yet</h3>
-                  <p className="text-sm sm:text-base text-gray-300 mb-4">
+                  <p className="text-sm sm:text-base text-flickmate-secondary mb-4">
                     Be the first to start a conversation in the community!
                   </p>
                   <CreateDiscussionForm onDiscussionCreated={(newDiscussion) => {
@@ -671,14 +671,14 @@ export default function CommunityPage() {
             ) : (
               <div className="space-y-3 sm:space-y-4">
                 {discussions.map((discussion) => (
-                  <Card key={discussion.id} className="bg-gradient-to-br from-slate-900/50 via-purple-900/20 to-slate-900/50 backdrop-blur-xl border-purple-500/20 hover:border-purple-400/40 transition-all duration-200">
+                  <Card key={discussion.id} className="card-flickmate hover:bg-flickmate-tertiary transition-all duration-200">
                     <CardContent className="p-4 sm:p-6">
                       <div className="flex items-start justify-between">
                         <div className="flex-1">
                           <div className="flex items-center justify-between mb-2">
                             <div className="flex items-center space-x-2">
                               {discussion.isPinned && (
-                                <Badge className="bg-yellow-500/20 text-yellow-300 border-yellow-500/30">
+                                <Badge className="bg-flickmate-red/20 text-flickmate-red border-flickmate-red/30">
                                   Pinned
                                 </Badge>
                               )}
@@ -751,10 +751,10 @@ export default function CommunityPage() {
                             className="cursor-pointer" 
                             onClick={() => router.push(`/discussions/${discussion.id}`)}
                           >
-                            <h3 className="text-base sm:text-lg font-semibold text-white mb-2 line-clamp-2 hover:text-purple-300 transition-colors">
+                            <h3 className="text-base sm:text-lg font-semibold text-white mb-2 line-clamp-2 hover:text-flickmate-red transition-colors">
                               {discussion.title}
                             </h3>
-                            <p className="text-gray-300 text-sm mb-3 sm:mb-4 line-clamp-2 sm:line-clamp-3">
+                            <p className="text-flickmate-secondary text-sm mb-3 sm:mb-4 line-clamp-2 sm:line-clamp-3">
                               {discussion.content}
                             </p>
                           </div>

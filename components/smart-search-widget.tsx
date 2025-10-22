@@ -98,12 +98,12 @@ export default function SmartSearchWidget({ onSearch, currentQuery }: SmartSearc
   }
 
   return (
-    <Card className="bg-gradient-to-r from-purple-900/50 to-pink-900/50 border-purple-500/30 backdrop-blur-sm mb-6">
+    <Card className="card-flickmate mb-6">
       <CardContent className="p-6">
         <div className="flex items-center gap-2 mb-4">
-          <Brain className="w-5 h-5 text-purple-300" />
+          <Brain className="w-5 h-5 text-flickmate-red" />
           <h3 className="text-lg font-semibold text-white">Smart Search</h3>
-          <Badge className="bg-purple-500/20 text-purple-300 border-purple-500/30">
+          <Badge className="bg-flickmate-red/20 text-flickmate-red border-flickmate-red/30">
             AI-Powered
           </Badge>
         </div>
@@ -114,13 +114,13 @@ export default function SmartSearchWidget({ onSearch, currentQuery }: SmartSearc
               placeholder="Describe what you want to watch in natural language..."
               value={naturalQuery}
               onChange={(e) => setNaturalQuery(e.target.value)}
-              className="bg-black/20 border-white/20 text-white placeholder:text-gray-400"
+              className="input-flickmate"
               onKeyPress={(e) => e.key === 'Enter' && convertToSmartQuery()}
             />
             <Button 
               onClick={convertToSmartQuery} 
               disabled={!naturalQuery.trim() || loading}
-              className="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 shrink-0"
+              className="btn-flickmate-primary shrink-0"
             >
               {loading ? (
                 <Sparkles className="w-4 h-4 animate-spin" />
@@ -131,17 +131,17 @@ export default function SmartSearchWidget({ onSearch, currentQuery }: SmartSearc
           </div>
 
           {aiQuery && (
-            <div className="p-3 rounded-lg bg-green-500/10 border border-green-500/20">
+            <div className="p-3 rounded-lg bg-flickmate-red/10 border border-flickmate-red/20">
               <div className="flex items-center gap-2 mb-2">
-                <Lightbulb className="w-4 h-4 text-green-400" />
-                <span className="text-sm text-green-300 font-medium">AI Converted Query:</span>
+                <Lightbulb className="w-4 h-4 text-flickmate-red" />
+                <span className="text-sm text-flickmate-red font-medium">AI Converted Query:</span>
               </div>
               <p className="text-white text-sm">{aiQuery}</p>
             </div>
           )}
 
           <div>
-            <h4 className="text-sm font-medium text-gray-300 mb-3 flex items-center gap-2">
+            <h4 className="text-sm font-medium text-flickmate-secondary mb-3 flex items-center gap-2">
               <Zap className="w-4 h-4" />
               Try these smart searches:
             </h4>
@@ -150,18 +150,18 @@ export default function SmartSearchWidget({ onSearch, currentQuery }: SmartSearc
                 <button
                   key={index}
                   onClick={() => handleSuggestionClick(suggestion)}
-                  className="text-left p-3 rounded-lg bg-black/20 hover:bg-black/40 border border-white/10 hover:border-purple-500/30 transition-all duration-200 group"
+                  className="text-left p-3 rounded-lg bg-flickmate-secondary/10 hover:bg-flickmate-secondary/20 border border-flickmate-secondary/20 hover:border-flickmate-red/30 transition-all duration-200 group"
                 >
                   <div className="flex items-start gap-2">
-                    <Search className="w-4 h-4 text-purple-400 mt-0.5 shrink-0" />
+                    <Search className="w-4 h-4 text-flickmate-red mt-0.5 shrink-0" />
                     <div>
-                      <p className="text-white text-sm font-medium group-hover:text-purple-300 transition-colors">
+                      <p className="text-white text-sm font-medium group-hover:text-flickmate-red transition-colors">
                         &quot;{suggestion.query}&quot;
                       </p>
-                      <p className="text-xs text-gray-400 mt-1">
+                      <p className="text-xs text-flickmate-secondary mt-1">
                         {suggestion.explanation}
                       </p>
-                      <Badge variant="outline" className="mt-2 text-xs border-purple-500/30 text-purple-300">
+                      <Badge variant="outline" className="mt-2 text-xs border-flickmate-red/30 text-flickmate-red">
                         {suggestion.category}
                       </Badge>
                     </div>

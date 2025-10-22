@@ -141,45 +141,45 @@ export function Reviews({ movieId, tvShowId, contentType }: ReviewsProps) {
   const canAddReview = session?.user && !userReview && !editingReview;
 
   return (
-    <div className="space-y-6 md:space-y-8">
+    <div className="space-y-3 sm:space-y-4 md:space-y-6 lg:space-y-8">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <MessageSquare className="w-6 h-6 text-purple-400" />
-          <h2 className="text-xl md:text-2xl lg:text-3xl font-bold text-white">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-0">
+        <div className="flex items-center gap-2 sm:gap-3">
+          <MessageSquare className="w-5 h-5 sm:w-6 sm:h-6 text-flickmate-red" />
+          <h2 className="text-lg sm:text-xl md:text-2xl lg:text-3xl font-bold text-flickmate">
             Reviews & Ratings
           </h2>
         </div>
 
         {/* Add Review Button */}
-        {status === 'loading' ? (
-          <div className="animate-pulse">
-            <div className="h-10 w-32 bg-slate-700 rounded-lg"></div>
-          </div>
-        ) : session?.user ? (
-          canAddReview && (
-            <Button
-              onClick={() => setShowForm(true)}
-              className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white"
-            >
-              <Plus className="w-4 h-4 mr-2" />
-              <span className="hidden sm:inline">Write Review</span>
-              <span className="sm:hidden">Review</span>
-            </Button>
-          )
-        ) : (
-          <div className="flex flex-col sm:flex-row gap-2">
+        <div className="flex-shrink-0">
+          {status === 'loading' ? (
+            <div className="animate-pulse">
+              <div className="h-8 sm:h-9 md:h-10 w-20 sm:w-24 md:w-32 bg-flickmate-tertiary rounded-lg"></div>
+            </div>
+          ) : session?.user ? (
+            canAddReview && (
+              <Button
+                onClick={() => setShowForm(true)}
+                className="bg-flickmate-red hover:bg-flickmate-red-hover text-white flat text-xs sm:text-sm md:text-base px-2 sm:px-3 md:px-4 py-1.5 sm:py-2 md:py-2.5 h-8 sm:h-9 md:h-10 whitespace-nowrap"
+              >
+                <Plus className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
+                <span className="hidden md:inline">Write Review</span>
+                <span className="md:hidden">Review</span>
+              </Button>
+            )
+          ) : (
             <Button
               onClick={() => signIn('google', { callbackUrl: window.location.href })}
               variant="outline"
-              className="border-slate-600 text-slate-300 hover:bg-slate-800"
+              className="border-flickmate text-flickmate-text-secondary hover:bg-flickmate-border hover:text-flickmate flat text-xs sm:text-sm md:text-base px-2 sm:px-3 md:px-4 py-1.5 sm:py-2 md:py-2.5 h-8 sm:h-9 md:h-10 whitespace-nowrap"
             >
-              <LogIn className="w-4 h-4 mr-2" />
-              <span className="hidden sm:inline">Sign in to Review</span>
-              <span className="sm:hidden">Sign in</span>
+              <LogIn className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
+              <span className="hidden md:inline">Sign in to Review</span>
+              <span className="md:hidden">Sign in</span>
             </Button>
-          </div>
-        )}
+          )}
+        </div>
       </div>
 
       {/* Stats */}
@@ -212,24 +212,24 @@ export function Reviews({ movieId, tvShowId, contentType }: ReviewsProps) {
 
       {/* Login Prompt for Non-Authenticated Users */}
       {!session?.user && status !== 'loading' && !loading && (
-        <Card className="bg-gradient-to-br from-slate-900/80 to-slate-800/60 border-slate-700/50">
+        <Card className="bg-flickmate-secondary border-flickmate backdrop-blur-xl shadow-2xl flat">
           <CardContent className="p-6 md:p-8 text-center">
-            <LogIn className="w-12 h-12 text-slate-400 mx-auto mb-4" />
-            <h3 className="text-lg font-semibold text-white mb-2">
+            <LogIn className="w-12 h-12 text-flickmate-text-muted mx-auto mb-4" />
+            <h3 className="text-lg font-semibold text-flickmate mb-2">
               Join the Conversation
             </h3>
-            <p className="text-slate-400 mb-4">
+            <p className="text-flickmate-text-secondary mb-4">
               Sign in to share your thoughts and read what others are saying about this movie.
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <Button
                 onClick={() => signIn('google', { callbackUrl: window.location.href })}
-                className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white"
+                className="bg-flickmate-red hover:bg-flickmate-red-hover text-white flat"
               >
                 Sign In to Write Review
               </Button>
               <Link href={`/auth/signup?callbackUrl=${encodeURIComponent(window.location.href)}`}>
-                <Button variant="outline" className="border-slate-600 text-slate-300 hover:bg-slate-800 w-full sm:w-auto">
+                <Button variant="outline" className="border-flickmate text-flickmate-text-secondary hover:bg-flickmate-border hover:text-flickmate w-full sm:w-auto flat">
                   Create Account
                 </Button>
               </Link>
@@ -254,7 +254,7 @@ export function Reviews({ movieId, tvShowId, contentType }: ReviewsProps) {
               <Button
                 onClick={loadMoreReviews}
                 variant="outline"
-                className="border-slate-600 text-slate-300 hover:bg-slate-800"
+                className="border-flickmate text-flickmate-text-secondary hover:bg-flickmate-border hover:text-flickmate flat"
               >
                 Load More Reviews ({reviewData.pagination.total - reviewData.reviews.length} remaining)
               </Button>
@@ -267,19 +267,19 @@ export function Reviews({ movieId, tvShowId, contentType }: ReviewsProps) {
       {loading && !reviewData && (
         <div className="space-y-4">
           {[...Array(3)].map((_, index) => (
-            <Card key={index} className="bg-gradient-to-br from-slate-900/80 to-slate-800/60 border-slate-700/50">
+            <Card key={index} className="bg-flickmate-secondary border-flickmate backdrop-blur-xl shadow-2xl flat">
               <CardContent className="p-4 md:p-6">
                 <div className="animate-pulse">
                   <div className="flex items-start gap-3 mb-4">
-                    <div className="w-10 h-10 bg-slate-700 rounded-full"></div>
+                    <div className="w-10 h-10 bg-flickmate-tertiary rounded-full"></div>
                     <div className="flex-1">
-                      <div className="h-4 bg-slate-700 rounded w-32 mb-2"></div>
-                      <div className="h-3 bg-slate-700 rounded w-20"></div>
+                      <div className="h-4 bg-flickmate-tertiary rounded w-32 mb-2"></div>
+                      <div className="h-3 bg-flickmate-tertiary rounded w-20"></div>
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <div className="h-4 bg-slate-700 rounded w-full"></div>
-                    <div className="h-4 bg-slate-700 rounded w-3/4"></div>
+                    <div className="h-4 bg-flickmate-tertiary rounded w-full"></div>
+                    <div className="h-4 bg-flickmate-tertiary rounded w-3/4"></div>
                   </div>
                 </div>
               </CardContent>

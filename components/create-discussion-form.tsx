@@ -107,15 +107,15 @@ export function CreateDiscussionForm({ onDiscussionCreated }: CreateDiscussionFo
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
-        <Button className="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600">
+        <Button className="btn-flickmate-primary">
           <Plus className="w-4 h-4 mr-2" />
           New Discussion
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[600px] bg-gradient-to-br from-slate-900/95 via-purple-900/90 to-slate-900/95 backdrop-blur-xl border-purple-500/20">
+      <DialogContent className="sm:max-w-[600px] bg-flickmate border-flickmate-secondary/20 backdrop-blur-xl">
         <DialogHeader>
           <DialogTitle className="text-white">Start a New Discussion</DialogTitle>
-          <DialogDescription className="text-gray-300">
+          <DialogDescription className="text-flickmate-secondary">
             Share your thoughts and connect with the community
           </DialogDescription>
         </DialogHeader>
@@ -128,7 +128,7 @@ export function CreateDiscussionForm({ onDiscussionCreated }: CreateDiscussionFo
               placeholder="What's on your mind?"
               value={formData.title}
               onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-              className="bg-black/20 border-white/10 text-white placeholder-gray-400 focus:border-purple-400"
+              className="input-flickmate"
               maxLength={200}
             />
           </div>
@@ -140,10 +140,10 @@ export function CreateDiscussionForm({ onDiscussionCreated }: CreateDiscussionFo
               placeholder="Share your thoughts, ask questions, or start a debate..."
               value={formData.content}
               onChange={(e) => setFormData({ ...formData, content: e.target.value })}
-              className="bg-black/20 border-white/10 text-white placeholder-gray-400 focus:border-purple-400 min-h-[120px]"
+              className="bg-flickmate-secondary/10 border-flickmate-secondary/20 text-white placeholder-flickmate-secondary/70 focus:border-flickmate-red min-h-[120px]"
               maxLength={2000}
             />
-            <div className="text-xs text-gray-400 text-right">
+            <div className="text-xs text-flickmate-secondary text-right">
               {formData.content.length}/2000 characters
             </div>
           </div>
@@ -153,14 +153,14 @@ export function CreateDiscussionForm({ onDiscussionCreated }: CreateDiscussionFo
               type="button"
               variant="ghost"
               onClick={() => setIsOpen(false)}
-              className="text-gray-300 hover:text-white"
+              className="text-flickmate-secondary hover:text-white"
             >
               Cancel
             </Button>
             <Button
               type="submit"
               disabled={loading || !formData.title.trim() || !formData.content.trim()}
-              className="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600"
+              className="btn-flickmate-primary"
             >
               {loading ? 'Creating...' : 'Create Discussion'}
             </Button>

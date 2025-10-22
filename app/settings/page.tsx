@@ -255,13 +255,13 @@ export default function SettingsPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
+      <div className="min-h-screen bg-flickmate">
         <div className="container mx-auto px-4 py-8">
           <div className="animate-pulse">
-            <div className="h-16 bg-white/10 rounded-lg mb-8"></div>
+            <div className="h-16 bg-flickmate-tertiary rounded-lg mb-8"></div>
             <div className="grid lg:grid-cols-4 gap-8">
-              <div className="h-64 bg-white/10 rounded-lg"></div>
-              <div className="lg:col-span-3 h-96 bg-white/10 rounded-lg"></div>
+              <div className="h-64 bg-flickmate-tertiary rounded-lg"></div>
+              <div className="lg:col-span-3 h-96 bg-flickmate-tertiary rounded-lg"></div>
             </div>
           </div>
         </div>
@@ -271,11 +271,11 @@ export default function SettingsPage() {
 
   if (!settings) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 flex items-center justify-center">
+      <div className="min-h-screen bg-flickmate flex items-center justify-center">
         <div className="text-center">
-          <Settings className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-          <h1 className="text-2xl font-bold text-white mb-4">Settings not found</h1>
-          <Button onClick={() => router.back()} variant="outline" className="border-white/20 text-white hover:bg-white/10">
+          <Settings className="w-16 h-16 text-flickmate-text-muted mx-auto mb-4" />
+          <h1 className="text-2xl font-bold text-flickmate mb-4">Settings not found</h1>
+          <Button onClick={() => router.back()} variant="outline">
             <ArrowLeft className="w-4 h-4 mr-2" />
             Go Back
           </Button>
@@ -285,31 +285,30 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
+    <div className="min-h-screen bg-flickmate">
       {/* Navigation Header */}
-      <nav className="sticky top-0 z-50 backdrop-blur-md bg-black/20 border-b border-white/10">
+      <nav className="sticky top-0 z-50 backdrop-blur-md bg-flickmate-secondary/80 border-b border-flickmate">
         <div className="container mx-auto px-4 py-4 flex items-center justify-between">
           <div className="flex items-center space-x-4">
             <Button 
               onClick={() => router.back()}
               variant="ghost" 
               size="sm"
-              className="text-white hover:bg-white/10"
             >
               <ArrowLeft className="w-4 h-4 mr-2" />
               Back
             </Button>
             <Link href="/" className="flex items-center space-x-2">
-              <div className="w-8 h-8 bg-gradient-to-r from-purple-500 to-pink-500 rounded-lg flex items-center justify-center">
+              <div className="w-8 h-8 bg-flickmate-red rounded-lg flex items-center justify-center">
                 <Film className="w-5 h-5 text-white" />
               </div>
-              <span className="text-xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
+              <span className="text-xl font-bold text-flickmate">
                 FlickMate
               </span>
             </Link>
           </div>
           
-          <Button onClick={saveSettings} disabled={saving} className="bg-green-600 hover:bg-green-700">
+          <Button onClick={saveSettings} disabled={saving} className="bg-green-600 hover:bg-green-700 text-white">
             <Save className="w-4 h-4 mr-2" />
             {saving ? 'Saving...' : 'Save Changes'}
           </Button>
@@ -318,25 +317,25 @@ export default function SettingsPage() {
 
       <div className="container mx-auto px-4 py-8">
         <div className="flex items-center mb-8">
-          <Settings className="w-8 h-8 mr-3 text-purple-400" />
-          <h1 className="text-4xl font-bold text-white">Settings</h1>
+          <Settings className="w-8 h-8 mr-3 text-flickmate-red" />
+          <h1 className="text-4xl font-bold text-flickmate">Settings</h1>
         </div>
 
-        <Tabs defaultValue="profile" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-4 bg-black/40 max-w-2xl">
-            <TabsTrigger value="profile" className="text-white data-[state=active]:bg-purple-600">
+        <Tabs defaultValue="profile" className="tabs-flickmate space-y-6">
+          <TabsList className="grid w-full grid-cols-4 max-w-2xl">
+            <TabsTrigger value="profile">
               <User className="w-4 h-4 mr-2" />
               Profile
             </TabsTrigger>
-            <TabsTrigger value="preferences" className="text-white data-[state=active]:bg-purple-600">
+            <TabsTrigger value="preferences">
               <Palette className="w-4 h-4 mr-2" />
               Preferences
             </TabsTrigger>
-            <TabsTrigger value="privacy" className="text-white data-[state=active]:bg-purple-600">
+            <TabsTrigger value="privacy">
               <Shield className="w-4 h-4 mr-2" />
               Privacy
             </TabsTrigger>
-            <TabsTrigger value="notifications" className="text-white data-[state=active]:bg-purple-600">
+            <TabsTrigger value="notifications">
               <Bell className="w-4 h-4 mr-2" />
               Notifications
             </TabsTrigger>
@@ -344,22 +343,22 @@ export default function SettingsPage() {
 
           {/* Profile Settings */}
           <TabsContent value="profile" className="space-y-6">
-            <Card className="bg-black/30 border-white/20 backdrop-blur-md">
+            <Card className="settings-section-flickmate">
               <CardHeader>
-                <CardTitle className="text-white">Profile Information</CardTitle>
+                <CardTitle className="settings-title-flickmate">Profile Information</CardTitle>
               </CardHeader>
               <CardContent className="space-y-6">
                 <div className="flex items-center gap-6">
                   <div className="relative">
-                    <Avatar className="w-24 h-24 border-4 border-purple-500/50">
+                    <Avatar className="w-24 h-24 border-4 border-flickmate-red/50">
                       <AvatarImage src={settings.profile.avatar} alt={settings.profile.name} />
-                      <AvatarFallback className="bg-gradient-to-br from-purple-600 to-pink-600 text-white text-2xl">
+                      <AvatarFallback className="bg-flickmate-red text-white text-2xl">
                         {settings.profile.name.charAt(0).toUpperCase()}
                       </AvatarFallback>
                     </Avatar>
                     <Button
                       size="sm"
-                      className="absolute -bottom-1 -right-1 rounded-full w-8 h-8 p-0 bg-purple-600 hover:bg-purple-700"
+                      className="absolute -bottom-1 -right-1 rounded-full w-8 h-8 p-0"
                     >
                       <Camera className="w-4 h-4" />
                     </Button>
@@ -367,42 +366,42 @@ export default function SettingsPage() {
                   <div className="flex-1 space-y-4">
                     <div className="grid md:grid-cols-2 gap-4">
                       <div>
-                        <Label htmlFor="name" className="text-white">Full Name</Label>
+                        <Label htmlFor="name" className="form-label-flickmate">Full Name</Label>
                         <Input
                           id="name"
                           value={settings.profile.name}
                           onChange={(e) => updateProfile('name', e.target.value)}
-                          className="bg-black/20 border-white/20 text-white"
+                          className="input-flickmate"
                         />
                       </div>
                       <div>
-                        <Label htmlFor="email" className="text-white">Email</Label>
+                        <Label htmlFor="email" className="form-label-flickmate">Email</Label>
                         <Input
                           id="email"
                           type="email"
                           value={settings.profile.email}
                           onChange={(e) => updateProfile('email', e.target.value)}
-                          className="bg-black/20 border-white/20 text-white"
+                          className="input-flickmate"
                         />
                       </div>
                     </div>
                     <div>
-                      <Label htmlFor="bio" className="text-white">Bio</Label>
+                      <Label htmlFor="bio" className="form-label-flickmate">Bio</Label>
                       <Textarea
                         id="bio"
                         value={settings.profile.bio}
                         onChange={(e) => updateProfile('bio', e.target.value)}
-                        className="bg-black/20 border-white/20 text-white"
+                        className="input-flickmate"
                         rows={3}
                       />
                     </div>
                     <div>
-                      <Label htmlFor="location" className="text-white">Location</Label>
+                      <Label htmlFor="location" className="form-label-flickmate">Location</Label>
                       <Input
                         id="location"
                         value={settings.profile.location}
                         onChange={(e) => updateProfile('location', e.target.value)}
-                        className="bg-black/20 border-white/20 text-white"
+                        className="input-flickmate"
                       />
                     </div>
                   </div>

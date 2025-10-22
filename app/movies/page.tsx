@@ -5,12 +5,24 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Search, Grid, List, Star, Film } from 'lucide-react'
+import { Search, Grid, List, Star, Film, ArrowLeft, Menu, X, Bookmark, Settings, LogOut, Users, TrendingUp, PlayCircle } from 'lucide-react'
 import { useIsMobile } from '@/hooks/use-mobile'
+import { useSession, signOut } from 'next-auth/react'
+import { useRouter } from 'next/navigation'
+import { Icons } from '@/components/ui/icons'
+import Footer from '@/components/footer'
 
 interface Movie {
   tmdbId: number
@@ -61,6 +73,8 @@ const categories = [
 ]
 
 export default function MoviesPage() {
+  const { data: session, status } = useSession()
+  const router = useRouter()
   const [movies, setMovies] = useState<Movie[]>([])
   const [loading, setLoading] = useState(true)
   const [currentPage, setCurrentPage] = useState(1)
@@ -71,6 +85,7 @@ export default function MoviesPage() {
   const [isSearchMode, setIsSearchMode] = useState(false)
   const currentSearchQueryRef = useRef('')
   const isMobile = useIsMobile()
+  const [isMenuOpen, setIsMenuOpen] = useState(false)
 
   // Auto-scroll to top on page change for better mobile UX
   useEffect(() => {
@@ -194,61 +209,195 @@ export default function MoviesPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-purple-950/90 to-slate-950 text-white">
-      <div className="container mx-auto px-4 py-8 md:py-12">
-        <div className="max-w-7xl mx-auto">
-          {/* Professional Controls Section */}
-          <div className="flex flex-col gap-6 mb-8">
-            <div className="flex flex-col xs:flex-row xs:items-center justify-between gap-4">
-              <div className="flex-1">
-                <h2 className="text-2xl md:text-3xl font-bold mb-2 text-white">
-                  {isSearchMode ? 'Search Results' : categories.find(c => c.id === selectedCategory)?.name || 'Movies'}
-                </h2>
-                <p className="text-gray-400 text-sm md:text-base">
-                  {isSearchMode 
-                    ? `Showing results for "${searchQuery}"` 
-                    : 'Browse our curated collection of movies'
-                  }
-                </p>
+    <div className="min-h-screen bg-flickmate">
+      {/* Navigation Header */}
+      <nav className="sticky top-0 z-50 backdrop-blur-md bg-black/20 border-b border-white/10">
+        <div className="container mx-auto px-4 py-4 flex items-center justify-between">
+          <div className="flex items-center space-x-4">
+            <Button 
+              onClick={() => router.back()}
+              variant="ghost" 
+              size="sm"
+              className="text-white hover:bg-white/10"
+            >
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Back
+            </Button>
+            <Link href="/" className="flex items-center space-x-2">
+              <div className="w-8 h-8 bg-flickmate-red rounded-lg flex items-center justify-center flat">
+                <Film className="w-5 h-5 text-white" />
               </div>
-              
-              <div className="flex items-center gap-3">
-                <Button
-                  variant={viewMode === 'grid' ? 'default' : 'ghost'}
-                  size="sm"
-                  onClick={() => setViewMode('grid')}
-                  className={`${viewMode === 'grid' 
-                    ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white border-0' 
-                    : 'border border-white/20 text-white hover:bg-white/10'
-                  } px-4 py-2 rounded-lg transition-all duration-200`}
-                >
-                  <Grid className="w-4 h-4" />
-                  <span className="ml-2">Grid</span>
-                </Button>
-                <Button
-                  variant={viewMode === 'list' ? 'default' : 'ghost'}
-                  size="sm"
-                  onClick={() => setViewMode('list')}
-                  className={`${viewMode === 'list' 
-                    ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white border-0' 
-                    : 'border border-white/20 text-white hover:bg-white/10'
-                  } px-4 py-2 rounded-lg transition-all duration-200`}
-                >
-                  <List className="w-4 h-4" />
-                  <span className="ml-2">List</span>
-                </Button>
-              </div>
-            </div>
+              <span className="text-xl font-bold text-white">
+                FlickMate
+              </span>
+            </Link>
           </div>
 
-          {/* Professional Search and Filters */}
-          <div className="bg-gradient-to-r from-black/40 via-purple-900/20 to-black/40 backdrop-blur-lg rounded-2xl p-6 mb-8 border border-white/10 shadow-2xl">
+          <div className="flex items-center space-x-2 sm:space-x-4">
+            {/* Mobile menu button */}
+            <Button
+              variant="ghost"
+              size="icon"
+              className={`md:hidden text-flickmate btn-touch relative transition-all duration-300 hover:bg-flickmate-tertiary active:scale-95 ${
+                isMenuOpen 
+                  ? 'bg-flickmate-tertiary border border-flickmate' 
+                  : 'border border-transparent hover:border-flickmate'
+              }`}
+              onClick={() => setIsMenuOpen(!isMenuOpen)}
+            >
+              {isMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </Button>
+
+            {status === 'loading' ? (
+              <Icons.spinner className="h-6 w-6 animate-spin text-white" />
+            ) : session ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" className="relative h-9 w-9 sm:h-8 sm:w-8 rounded-full btn-touch">
+                    <Avatar className="h-8 w-8 sm:h-7 sm:w-7">
+                      <AvatarImage src={session.user?.image || ''} alt={session.user?.name || ''} />
+                      <AvatarFallback className="bg-flickmate-red text-white text-sm">
+                        {session.user?.name?.charAt(0) || 'U'}
+                      </AvatarFallback>
+                    </Avatar>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="w-72 sm:w-64 bg-flickmate backdrop-blur-xl border-flickmate-secondary/20 shadow-2xl shadow-flickmate-red/10 dropdown-mobile" align="end" forceMount>
+                  <DropdownMenuLabel className="font-normal px-4 py-3 sm:px-2 sm:py-2 bg-flickmate-red/10 border-b border-flickmate-secondary/20">
+                    <div className="flex flex-col space-y-1">
+                      <p className="text-base sm:text-sm font-medium leading-none text-white">{session.user?.name}</p>
+                      <p className="text-sm sm:text-xs leading-none text-flickmate-secondary truncate">
+                        {session.user?.email}
+                      </p>
+                    </div>
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator className="bg-flickmate-secondary/20" />
+                  <DropdownMenuItem className="text-white hover:bg-flickmate-red/10 focus:bg-flickmate-red/10 active:bg-flickmate-red/20 transition-all duration-200 border-l-2 border-transparent hover:border-flickmate-red">
+                    <Link href="/profile" className="flex items-center w-full">
+                      <Users className="w-5 h-5 sm:w-4 sm:h-4 mr-3 text-flickmate-red" />
+                      <span>Profile</span>
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem className="text-white hover:bg-flickmate-red/10 focus:bg-flickmate-red/10 active:bg-flickmate-red/20 transition-all duration-200 border-l-2 border-transparent hover:border-flickmate-red">
+                    <Link href="/watchlist" className="flex items-center w-full">
+                      <Bookmark className="w-5 h-5 sm:w-4 sm:h-4 mr-3 text-flickmate-red" />
+                      <span>My Watchlist</span>
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem className="text-white hover:bg-flickmate-red/10 focus:bg-flickmate-red/10 active:bg-flickmate-red/20 transition-all duration-200 border-l-2 border-transparent hover:border-flickmate-red">
+                    <Link href="/discover" className="flex items-center w-full">
+                      <TrendingUp className="w-5 h-5 sm:w-4 sm:h-4 mr-3 text-flickmate-red" />
+                      <span>Discover</span>
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem className="text-white hover:bg-flickmate-red/10 focus:bg-flickmate-red/10 active:bg-flickmate-red/20 transition-all duration-200 border-l-2 border-transparent hover:border-flickmate-red">
+                    <Link href="/settings" className="flex items-center w-full">
+                      <Settings className="w-5 h-5 sm:w-4 sm:h-4 mr-3 text-flickmate-red" />
+                      <span>Settings</span>
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator className="bg-flickmate" />
+                  <DropdownMenuItem 
+                    onClick={() => signOut()}
+                    className="text-red-300 hover:bg-red-600/20 cursor-pointer"
+                  >
+                    <div className="flex items-center w-full">
+                      <LogOut className="w-5 h-5 sm:w-4 sm:h-4 mr-3 text-red-400" />
+                      <span>Sign Out</span>
+                    </div>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : (
+              <Button asChild className="btn-flickmate-primary px-6 py-2 font-semibold">
+                <Link href="/auth/signup">Get Started</Link>
+              </Button>
+            )}
+          </div>
+        </div>
+      </nav>
+
+      {/* Mobile Menu */}
+      {isMenuOpen && (
+        <>
+          <div 
+            className="md:hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-40 top-[72px]"
+            onClick={() => setIsMenuOpen(false)}
+          />
+          <div className="md:hidden fixed inset-x-0 top-[72px] z-50 bg-flickmate border-t border-flickmate">
+            <div className="container mx-auto px-4 py-6">
+              <nav className="space-y-2">
+                <Link href="/movies" className="flex items-center gap-4 py-4 px-4 rounded-lg bg-flickmate-tertiary border border-flickmate" onClick={() => setIsMenuOpen(false)}>
+                  <Film className="w-5 h-5 text-flickmate-red" />
+                  <span className="text-flickmate font-medium">Movies</span>
+                </Link>
+                <Link href="/tv-shows" className="flex items-center gap-4 py-4 px-4 rounded-lg hover:bg-flickmate-tertiary" onClick={() => setIsMenuOpen(false)}>
+                  <PlayCircle className="w-5 h-5 text-flickmate-red" />
+                  <span className="text-flickmate-secondary font-medium">TV Shows</span>
+                </Link>
+                <Link href="/discover" className="flex items-center gap-4 py-4 px-4 rounded-lg hover:bg-flickmate-tertiary" onClick={() => setIsMenuOpen(false)}>
+                  <TrendingUp className="w-5 h-5 text-flickmate-red" />
+                  <span className="text-flickmate-secondary font-medium">Discover</span>
+                </Link>
+              </nav>
+            </div>
+          </div>
+        </>
+      )}
+
+      <div className="container mx-auto px-4 py-8">
+        {/* Header */}
+        <div className="mb-8">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
+            <div className="flex-1">
+              <h1 className="text-3xl sm:text-4xl font-bold text-white mb-2 flex items-center gap-3">
+                <Film className="w-8 h-8 sm:w-10 sm:h-10 text-flickmate-red" />
+                {isSearchMode ? 'Search Results' : categories.find(c => c.id === selectedCategory)?.name || 'Movies'}
+              </h1>
+              <p className="text-flickmate-secondary text-sm sm:text-base">
+                {isSearchMode 
+                  ? `Showing results for "${searchQuery}"` 
+                  : 'Discover amazing movies from around the world'
+                }
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2 self-end sm:self-auto">
+              <Button
+                variant={viewMode === 'grid' ? 'default' : 'outline'}
+                size="sm"
+                onClick={() => setViewMode('grid')}
+                className={viewMode === 'grid' 
+                  ? 'bg-flickmate-red hover:bg-flickmate-red-hover text-white border-0' 
+                  : 'border-flickmate text-flickmate-secondary hover:bg-flickmate-tertiary'
+                }
+              >
+                <Grid className="w-4 h-4" />
+              </Button>
+              <Button
+                variant={viewMode === 'list' ? 'default' : 'outline'}
+                size="sm"
+                onClick={() => setViewMode('list')}
+                className={viewMode === 'list' 
+                  ? 'bg-flickmate-red hover:bg-flickmate-red-hover text-white border-0' 
+                  : 'border-flickmate text-flickmate-secondary hover:bg-flickmate-tertiary'
+                }
+              >
+                <List className="w-4 h-4" />
+              </Button>
+            </div>
+          </div>
+        </div>
+
+        {/* Search and Filters */}
+        <Card className="card-flickmate mb-8">
+          <CardContent className="p-6">
             {isSearchMode && (
-              <div className="mb-6 p-4 bg-gradient-to-r from-purple-500/10 to-pink-500/10 border border-purple-400/30 rounded-xl">
+              <div className="mb-6 p-4 bg-flickmate-tertiary border border-flickmate rounded-xl">
                 <div className="flex flex-col xs:flex-row xs:items-center justify-between gap-3">
                   <div className="flex items-center gap-2">
-                    <Search className="w-4 h-4 text-purple-400" />
-                    <span className="text-sm text-purple-300 flex-1">
+                    <Search className="w-4 h-4 text-flickmate-red" />
+                    <span className="text-sm text-flickmate-secondary flex-1">
                       Searching for: <span className="font-semibold text-white">&ldquo;{searchQuery}&rdquo;</span>
                     </span>
                   </div>
@@ -256,7 +405,7 @@ export default function MoviesPage() {
                     variant="ghost"
                     size="sm"
                     onClick={clearSearch}
-                    className="text-purple-300 hover:text-white hover:bg-purple-500/20 px-4 py-2 rounded-lg transition-all duration-200"
+                    className="text-flickmate-secondary hover:text-white hover:bg-flickmate-tertiary px-4 py-2 rounded-lg transition-all duration-200"
                   >
                     Clear Search
                   </Button>
@@ -272,12 +421,12 @@ export default function MoviesPage() {
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-                    className="bg-white/5 border-white/20 text-white placeholder:text-gray-400 text-base btn-touch h-11 flex-1"
+                    className="input-flickmate text-base btn-touch h-11 flex-1"
                   />
                   <Button 
                     onClick={handleSearch} 
                     size="icon" 
-                    className="btn-touch h-11 w-11 flex-shrink-0"
+                    className="btn-flickmate-primary btn-touch h-11 w-11 flex-shrink-0"
                   >
                     <Search className="w-4 h-4" />
                   </Button>
@@ -286,7 +435,7 @@ export default function MoviesPage() {
                       onClick={clearSearch} 
                       variant="outline" 
                       size="icon"
-                      className="border-white/20 hover:bg-white/5 btn-touch h-11 w-11 flex-shrink-0"
+                      className="border-flickmate text-white hover:bg-flickmate-tertiary btn-touch h-11 w-11 flex-shrink-0"
                     >
                       ×
                     </Button>
@@ -306,7 +455,7 @@ export default function MoviesPage() {
                   }}
                   disabled={isSearchMode}
                 >
-                  <SelectTrigger className={`bg-white/5 border-white/20 text-white h-11 btn-touch ${isSearchMode ? 'opacity-50 cursor-not-allowed' : ''}`}>
+                  <SelectTrigger className={`select-flickmate h-11 btn-touch ${isSearchMode ? 'opacity-50 cursor-not-allowed' : ''}`}>
                     <SelectValue placeholder="Select category" />
                   </SelectTrigger>
                   <SelectContent>
@@ -319,9 +468,10 @@ export default function MoviesPage() {
                 </Select>
               </div>
             </div>
-          </div>
+          </CardContent>
+        </Card>
 
-          {/* Loading State */}
+        {/* Loading State */}
           {loading && (
             <div className={viewMode === 'grid' ? 'grid-mobile-1' : 'space-y-3 xs:space-y-4'}>
               {[...Array(isMobile ? 6 : 8)].map((_, i) => (
@@ -606,8 +756,10 @@ export default function MoviesPage() {
               </div>
             </div>
           )}
-        </div>
       </div>
+
+      {/* Footer */}
+      <Footer />
     </div>
   )
 }

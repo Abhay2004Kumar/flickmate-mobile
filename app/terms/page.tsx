@@ -141,32 +141,32 @@ const termsSections = [
 
 export default function TermsOfServicePage() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
+    <div className="min-h-screen bg-flickmate">
       <div className="container mx-auto px-4 py-8">
         {/* Header */}
         <div className="text-center mb-12">
           <div className="flex justify-center mb-6">
-            <div className="bg-gradient-to-r from-purple-600 to-blue-600 p-4 rounded-full">
+            <div className="bg-flickmate-red p-4 rounded-full">
               <FileText className="w-12 h-12 text-white" />
             </div>
           </div>
           <h1 className="text-4xl md:text-5xl font-bold text-white mb-4">
             Terms of Service
           </h1>
-          <p className="text-xl text-gray-300 mb-8 max-w-3xl mx-auto">
+          <p className="text-xl text-flickmate-secondary mb-8 max-w-3xl mx-auto">
             These terms govern your use of FlickMate. Please read them carefully before using our service.
           </p>
           
           <div className="flex flex-wrap justify-center gap-4 mb-8">
-            <Badge className="bg-blue-500/20 text-blue-400 border-blue-500/30">
+            <Badge className="bg-flickmate-red/20 text-flickmate-red border-flickmate-red/30">
               <Calendar className="w-4 h-4 mr-2" />
               Effective: December 1, 2024
             </Badge>
-            <Badge className="bg-green-500/20 text-green-400 border-green-500/30">
+            <Badge className="bg-flickmate-red/20 text-flickmate-red border-flickmate-red/30">
               <CheckCircle className="w-4 h-4 mr-2" />
               Version 2.1
             </Badge>
-            <Badge className="bg-purple-500/20 text-purple-400 border-purple-500/30">
+            <Badge className="bg-flickmate-red/20 text-flickmate-red border-flickmate-red/30">
               <Scale className="w-4 h-4 mr-2" />
               Legally Binding
             </Badge>
@@ -174,15 +174,15 @@ export default function TermsOfServicePage() {
         </div>
 
         {/* Important Notice */}
-        <Card className="max-w-4xl mx-auto mb-12 bg-gradient-to-r from-amber-600/20 to-orange-600/20 border-amber-500/30 backdrop-blur-xl">
+        <Card className="max-w-4xl mx-auto mb-12 card-flickmate backdrop-blur-xl">
           <CardHeader>
             <CardTitle className="text-white flex items-center gap-2">
-              <AlertTriangle className="w-6 h-6 text-amber-400" />
+              <AlertTriangle className="w-6 h-6 text-flickmate-red" />
               Important Notice
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-gray-300 mb-4">
+            <p className="text-flickmate-secondary mb-4">
               <strong className="text-white">By using FlickMate, you agree to these Terms of Service.</strong> 
               Please take the time to read and understand these terms, as they create a legal agreement between you and FlickMate.
             </p>
@@ -191,14 +191,14 @@ export default function TermsOfServicePage() {
                 <CheckCircle className="w-5 h-5 text-green-400 mt-1 flex-shrink-0" />
                 <div>
                   <h4 className="font-semibold text-white mb-1">Your Rights</h4>
-                  <p className="text-gray-300 text-sm">Use our service, create content, and engage with the community</p>
+                  <p className="text-flickmate-secondary text-sm">Use our service, create content, and engage with the community</p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
-                <AlertTriangle className="w-5 h-5 text-amber-400 mt-1 flex-shrink-0" />
+                <AlertTriangle className="w-5 h-5 text-flickmate-red mt-1 flex-shrink-0" />
                 <div>
                   <h4 className="font-semibold text-white mb-1">Your Responsibilities</h4>
-                  <p className="text-gray-300 text-sm">Follow community guidelines and respect other users</p>
+                  <p className="text-flickmate-secondary text-sm">Follow community guidelines and respect other users</p>
                 </div>
               </div>
             </div>
@@ -210,15 +210,15 @@ export default function TermsOfServicePage() {
           {termsSections.map((section, index) => {
             const Icon = section.icon
             return (
-              <Card key={section.id} className="bg-white/5 border-white/10 backdrop-blur-xl">
+              <Card key={section.id} className="card-flickmate">
                 <CardHeader>
                   <CardTitle className="text-white flex items-center gap-3">
-                    <div className="bg-gradient-to-r from-purple-600 to-blue-600 p-2 rounded-lg">
+                    <div className="bg-flickmate-red p-2 rounded-lg">
                       <Icon className="w-6 h-6 text-white" />
                     </div>
                     <div>
                       <span className="text-xl">{section.title}</span>
-                      <div className="text-sm text-gray-400 font-normal mt-1">
+                      <div className="text-sm text-flickmate-secondary font-normal mt-1">
                         Section {index + 1}
                       </div>
                     </div>
@@ -228,8 +228,8 @@ export default function TermsOfServicePage() {
                   <div className="space-y-4">
                     {section.content.map((paragraph, paragraphIndex) => (
                       <div key={paragraphIndex} className="flex items-start gap-3">
-                        <div className="w-2 h-2 bg-purple-500 rounded-full mt-2 flex-shrink-0"></div>
-                        <p className="text-gray-300 leading-relaxed">{paragraph}</p>
+                        <div className="w-2 h-2 bg-flickmate-red rounded-full mt-2 flex-shrink-0"></div>
+                        <p className="text-flickmate-secondary leading-relaxed">{paragraph}</p>
                       </div>
                     ))}
                   </div>
@@ -240,7 +240,7 @@ export default function TermsOfServicePage() {
         </div>
 
         {/* Contact Information */}
-        <Card className="max-w-2xl mx-auto mt-12 bg-gradient-to-r from-purple-600/20 to-blue-600/20 border-purple-500/30 backdrop-blur-xl">
+        <Card className="max-w-2xl mx-auto mt-12 card-flickmate">
           <CardHeader className="text-center">
             <CardTitle className="text-white flex items-center justify-center gap-2">
               <Mail className="w-6 h-6" />
@@ -248,19 +248,19 @@ export default function TermsOfServicePage() {
             </CardTitle>
           </CardHeader>
           <CardContent className="text-center">
-            <p className="text-gray-300 mb-6">
+            <p className="text-flickmate-secondary mb-6">
               If you have any questions about these Terms of Service or need clarification on any point, please contact our legal team.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <button className="bg-gradient-to-r from-purple-600 to-blue-600 text-white px-6 py-3 rounded-lg font-semibold hover:from-purple-700 hover:to-blue-700 transition-colors">
+              <button className="bg-flickmate-red text-white px-6 py-3 rounded-lg font-semibold hover:bg-flickmate-red-hover transition-colors">
                 Contact Legal Team
               </button>
-              <button className="border border-white/20 text-white px-6 py-3 rounded-lg font-semibold hover:bg-white/10 transition-colors">
+              <button className="border border-flickmate-secondary/20 text-white px-6 py-3 rounded-lg font-semibold hover:bg-flickmate-secondary/10 transition-colors">
                 legal@flickmate.com
               </button>
             </div>
-            <div className="mt-6 pt-6 border-t border-white/10">
-              <p className="text-gray-400 text-sm">
+            <div className="mt-6 pt-6 border-t border-flickmate-secondary/20">
+              <p className="text-flickmate-secondary text-sm">
                 <strong>FlickMate, Inc.</strong><br />
                 123 Entertainment Blvd, Los Angeles, CA 90210<br />
                 United States

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth/next'
 import { authOptions } from '@/lib/auth'
+import { prisma } from '@/lib/prisma'
 
 export async function GET() {
   try {
@@ -13,40 +14,117 @@ export async function GET() {
       )
     }
 
-    // TODO: Replace with actual database query
-    // For now, return mock activity data
-    const activityData = [
-      {
-        id: '1',
-        type: 'watched',
-        title: 'The Dark Knight',
-        poster_path: '/qJ2tW6WMUDux911r6m7haRef0WH.jpg',
-        media_type: 'movie',
-        timestamp: '2024-12-20T10:30:00Z',
-        rating: 9
-      },
-      {
-        id: '2',
-        type: 'added_to_watchlist',
-        title: 'Stranger Things',
-        poster_path: '/49WJfeN0moxb9IPfGn8AIqMGskD.jpg',
-        media_type: 'tv',
-        timestamp: '2024-12-19T15:20:00Z'
-      },
-      {
-        id: '3',
-        type: 'rated',
-        title: 'Inception',
-        poster_path: '/oYuLEt3zVCKq57qu2F8dT7NIa6f.jpg',
-        media_type: 'movie',
-        timestamp: '2024-12-18T20:45:00Z',
-        rating: 8
+    const userId = session.user.id || session.user.email
+    
+    if (!userId) {
+      return NextResponse.json(
+        { success: false, error: 'User ID not available' },
+        { status: 400 }
+      )
+    }
+
+    // Fetch recent activity from database
+    const [recentReviews, recentRatings, recentWatchHistory] = await Promise.all([
+      // Recent reviews
+      prisma.review.findMany({
+        where: { userId },
+        orderBy: { createdAt: 'desc' },
+        take: 10,
+        include: {
+          movie: { select: { id: true, title: true, posterPath: true } },
+          tvShow: { select: { id: true, name: true, posterPath: true } }
+        }
+      }),
+      
+      // Recent ratings
+      prisma.rating.findMany({
+        where: { userId },
+        orderBy: { createdAt: 'desc' },
+        take: 10,
+        include: {
+          movie: { select: { id: true, title: true, posterPath: true } },
+          tvShow: { select: { id: true, name: true, posterPath: true } }
+        }
+      }),
+      
+      // Recent watch history
+      prisma.watchHistoryEntry.findMany({
+        where: { userId },
+        orderBy: { watchedAt: 'desc' },
+        take: 10,
+        include: {
+          movie: { select: { id: true, title: true, posterPath: true } },
+          tvShow: { select: { id: true, name: true, posterPath: true } }
+        }
+      })
+    ])
+
+    // Combine and format activity data
+    const activityData: Array<{
+      id: string
+      type: string
+      title: string
+      poster_path: string | null
+      media_type: string
+      timestamp: string
+      rating?: number
+    }> = []
+
+    // Add reviews
+    recentReviews.forEach(review => {
+      const content = review.movie || review.tvShow
+      if (content) {
+        activityData.push({
+          id: `review_${review.id}`,
+          type: 'reviewed',
+          title: review.movie ? review.movie.title : review.tvShow!.name,
+          poster_path: content.posterPath,
+          media_type: review.movie ? 'movie' : 'tv',
+          timestamp: review.createdAt.toISOString(),
+          rating: review.rating || undefined
+        })
       }
-    ]
+    })
+
+    // Add ratings
+    recentRatings.forEach(rating => {
+      const content = rating.movie || rating.tvShow
+      if (content) {
+        activityData.push({
+          id: `rating_${rating.id}`,
+          type: 'rated',
+          title: rating.movie ? rating.movie.title : rating.tvShow!.name,
+          poster_path: content.posterPath,
+          media_type: rating.movie ? 'movie' : 'tv',
+          timestamp: rating.createdAt.toISOString(),
+          rating: rating.value
+        })
+      }
+    })
+
+    // Add watch history
+    recentWatchHistory.forEach(watch => {
+      const content = watch.movie || watch.tvShow
+      if (content) {
+        activityData.push({
+          id: `watched_${watch.id}`,
+          type: 'watched',
+          title: watch.movie ? watch.movie.title : watch.tvShow!.name,
+          poster_path: content.posterPath,
+          media_type: watch.movie ? 'movie' : 'tv',
+          timestamp: watch.watchedAt.toISOString()
+        })
+      }
+    })
+
+    // Sort by timestamp and take latest 15 items
+    const sortedActivity = activityData
+      .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
+      .slice(0, 15)
 
     return NextResponse.json({
       success: true,
-      data: activityData
+      data: sortedActivity
     })
   } catch (error) {
     console.error('Activity fetch error:', error)

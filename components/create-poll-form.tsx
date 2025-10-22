@@ -157,18 +157,18 @@ export function CreatePollForm({ onPollCreated, movieId, tvShowId }: CreatePollF
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
-        <Button className="bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600">
+        <Button className="btn-flickmate-primary">
           <Plus className="w-4 h-4 mr-2" />
           Create Poll
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[600px] bg-gradient-to-br from-slate-900/95 via-blue-900/90 to-slate-900/95 backdrop-blur-xl border-blue-500/20">
+      <DialogContent className="sm:max-w-[600px] bg-flickmate border-flickmate-secondary/20 backdrop-blur-xl">
         <DialogHeader>
           <DialogTitle className="text-white flex items-center">
-            <BarChart3 className="w-5 h-5 mr-2 text-blue-400" />
+            <BarChart3 className="w-5 h-5 mr-2 text-flickmate-red" />
             Create a New Poll
           </DialogTitle>
-          <DialogDescription className="text-gray-300">
+          <DialogDescription className="text-flickmate-secondary">
             Ask the community what they think
           </DialogDescription>
         </DialogHeader>
@@ -181,7 +181,7 @@ export function CreatePollForm({ onPollCreated, movieId, tvShowId }: CreatePollF
               placeholder="What would you like to ask?"
               value={formData.question}
               onChange={(e) => setFormData({ ...formData, question: e.target.value })}
-              className="bg-black/20 border-white/10 text-white placeholder-gray-400 focus:border-blue-400"
+              className="input-flickmate"
               maxLength={300}
             />
           </div>
@@ -194,7 +194,7 @@ export function CreatePollForm({ onPollCreated, movieId, tvShowId }: CreatePollF
                   placeholder={`Option ${index + 1}`}
                   value={option}
                   onChange={(e) => updateOption(index, e.target.value)}
-                  className="bg-black/20 border-white/10 text-white placeholder-gray-400 focus:border-blue-400"
+                  className="input-flickmate"
                   maxLength={100}
                 />
                 {formData.options.length > 2 && (
@@ -203,7 +203,7 @@ export function CreatePollForm({ onPollCreated, movieId, tvShowId }: CreatePollF
                     variant="ghost"
                     size="sm"
                     onClick={() => removeOption(index)}
-                    className="text-red-400 hover:text-red-300 hover:bg-red-500/10"
+                    className="text-flickmate-red hover:text-flickmate-red-hover hover:bg-flickmate-red/10"
                   >
                     <X className="w-4 h-4" />
                   </Button>
@@ -217,7 +217,7 @@ export function CreatePollForm({ onPollCreated, movieId, tvShowId }: CreatePollF
                 variant="outline"
                 size="sm"
                 onClick={addOption}
-                className="border-blue-400/30 text-blue-400 hover:bg-blue-400/10"
+                className="border-flickmate-red/30 text-flickmate-red hover:bg-flickmate-red/10"
               >
                 <Plus className="w-4 h-4 mr-2" />
                 Add Option
@@ -233,7 +233,7 @@ export function CreatePollForm({ onPollCreated, movieId, tvShowId }: CreatePollF
                 onCheckedChange={(checked) => 
                   setFormData({ ...formData, multipleChoice: checked as boolean })
                 }
-                className="border-blue-400 data-[state=checked]:bg-blue-500"
+                className="border-flickmate-red data-[state=checked]:bg-flickmate-red"
               />
               <Label htmlFor="multipleChoice" className="text-white text-sm">
                 Allow multiple selections
@@ -247,7 +247,7 @@ export function CreatePollForm({ onPollCreated, movieId, tvShowId }: CreatePollF
                 type="datetime-local"
                 value={formData.endsAt}
                 onChange={(e) => setFormData({ ...formData, endsAt: e.target.value })}
-                className="bg-black/20 border-white/10 text-white focus:border-blue-400"
+                className="input-flickmate"
                 min={new Date().toISOString().slice(0, 16)}
               />
             </div>
@@ -258,7 +258,7 @@ export function CreatePollForm({ onPollCreated, movieId, tvShowId }: CreatePollF
               type="button"
               variant="ghost"
               onClick={() => setIsOpen(false)}
-              className="text-gray-300 hover:text-white"
+              className="text-flickmate-secondary hover:text-white"
             >
               Cancel
             </Button>
@@ -269,7 +269,7 @@ export function CreatePollForm({ onPollCreated, movieId, tvShowId }: CreatePollF
                 !formData.question.trim() || 
                 formData.options.filter(o => o.trim()).length < 2
               }
-              className="bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600"
+              className="btn-flickmate-primary"
             >
               {loading ? 'Creating...' : 'Create Poll'}
             </Button>

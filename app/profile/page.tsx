@@ -20,7 +20,6 @@ import {
   Film, 
   Tv, 
   Calendar, 
-  Clock, 
   Heart, 
   Bookmark,
   Trophy,
@@ -43,7 +42,6 @@ interface UserProfile {
   stats: {
     moviesWatched: number
     showsWatched: number
-    totalHours: number
     favoriteGenres: string[]
     watchlistCount: number
     reviewsCount: number
@@ -104,7 +102,6 @@ export default function ProfilePage() {
           stats: {
             moviesWatched: 0,
             showsWatched: 0,
-            totalHours: 0,
             favoriteGenres: [],
             watchlistCount: 0,
             reviewsCount: 0
@@ -131,39 +128,18 @@ export default function ProfilePage() {
 
   const fetchRecentActivity = useCallback(async () => {
     try {
-      // TODO: Replace with actual API call
-      const mockActivity: RecentActivity[] = [
-        {
-          id: '1',
-          type: 'watched',
-          title: 'The Dark Knight',
-          poster_path: '/qJ2tW6WMUDux911r6m7haRef0WH.jpg',
-          media_type: 'movie',
-          timestamp: '2024-12-20T10:30:00Z',
-          rating: 9
-        },
-        {
-          id: '2',
-          type: 'added_to_watchlist',
-          title: 'Stranger Things',
-          poster_path: '/49WJfeN0moxb9IPfGn8AIqMGskD.jpg',
-          media_type: 'tv',
-          timestamp: '2024-12-19T15:20:00Z'
-        },
-        {
-          id: '3',
-          type: 'rated',
-          title: 'Inception',
-          poster_path: '/oYuLEt3zVCKq57qu2F8dT7NIa6f.jpg',
-          media_type: 'movie',
-          timestamp: '2024-12-18T20:45:00Z',
-          rating: 8
-        }
-      ]
+      const response = await fetch('/api/user/activity')
+      const data = await response.json()
       
-      setRecentActivity(mockActivity)
+      if (data.success) {
+        setRecentActivity(data.data)
+      } else {
+        console.error('Failed to fetch recent activity:', data.error)
+        setRecentActivity([])
+      }
     } catch (error) {
       console.error('Failed to fetch recent activity:', error)
+      setRecentActivity([])
     }
   }, [])
 
@@ -240,18 +216,18 @@ export default function ProfilePage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
+      <div className="min-h-screen bg-flickmate">
         <div className="container mx-auto px-4 py-8">
           <div className="animate-pulse">
-            <div className="h-64 bg-white/10 rounded-lg mb-8"></div>
+            <div className="h-64 bg-flickmate-tertiary rounded-lg mb-8"></div>
             <div className="grid lg:grid-cols-3 gap-8">
               <div className="lg:col-span-2 space-y-6">
-                <div className="h-48 bg-white/10 rounded-lg"></div>
-                <div className="h-64 bg-white/10 rounded-lg"></div>
+                <div className="h-48 bg-flickmate-tertiary rounded-lg"></div>
+                <div className="h-64 bg-flickmate-tertiary rounded-lg"></div>
               </div>
               <div className="space-y-6">
-                <div className="h-32 bg-white/10 rounded-lg"></div>
-                <div className="h-48 bg-white/10 rounded-lg"></div>
+                <div className="h-32 bg-flickmate-tertiary rounded-lg"></div>
+                <div className="h-48 bg-flickmate-tertiary rounded-lg"></div>
               </div>
             </div>
           </div>
@@ -262,11 +238,11 @@ export default function ProfilePage() {
 
   if (!profile) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 flex items-center justify-center">
+      <div className="min-h-screen bg-flickmate flex items-center justify-center">
         <div className="text-center">
-          <User className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-          <h1 className="text-2xl font-bold text-white mb-4">Profile not found</h1>
-          <Button onClick={() => router.back()} variant="outline" className="border-white/20 text-white hover:bg-white/10">
+          <User className="w-16 h-16 text-flickmate-text-muted mx-auto mb-4" />
+          <h1 className="text-2xl font-bold text-flickmate mb-4">Profile not found</h1>
+          <Button onClick={() => router.back()} variant="outline">
             <ArrowLeft className="w-4 h-4 mr-2" />
             Go Back
           </Button>
@@ -276,25 +252,24 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
+    <div className="min-h-screen bg-flickmate">
       {/* Navigation Header */}
-      <nav className="sticky top-0 z-50 backdrop-blur-md bg-black/20 border-b border-white/10">
+      <nav className="sticky top-0 z-50 backdrop-blur-md bg-flickmate-secondary/80 border-b border-flickmate">
         <div className="container-mobile mx-auto py-3 sm:py-4 flex items-center justify-between">
           <div className="flex items-center space-x-2 sm:space-x-4">
             <Button 
               onClick={() => router.back()}
               variant="ghost" 
               size="sm"
-              className="text-white hover:bg-white/10 btn-touch"
             >
               <ArrowLeft className="w-4 h-4 mr-1 sm:mr-2" />
               <span className="hidden sm:inline">Back</span>
             </Button>
             <Link href="/" className="flex items-center space-x-2">
-              <div className="w-6 h-6 sm:w-8 sm:h-8 bg-gradient-to-r from-purple-500 to-pink-500 rounded-lg flex items-center justify-center">
+              <div className="w-6 h-6 sm:w-8 sm:h-8 bg-flickmate-red rounded-lg flex items-center justify-center">
                 <Film className="w-3 h-3 sm:w-5 sm:h-5 text-white" />
               </div>
-              <span className="text-lg sm:text-xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
+              <span className="text-lg sm:text-xl font-bold text-flickmate">
                 FlickMate
               </span>
             </Link>
@@ -302,7 +277,7 @@ export default function ProfilePage() {
           
           <div className="flex items-center">
             <Link href="/settings">
-              <Button variant="ghost" size="sm" className="text-white hover:bg-white/10 btn-touch">
+              <Button variant="ghost" size="sm">
                 <Settings className="w-4 h-4 sm:mr-2" />
                 <span className="hidden sm:inline">Settings</span>
               </Button>
@@ -313,19 +288,19 @@ export default function ProfilePage() {
 
       <div className="container-mobile mx-auto py-4 sm:py-6 md:py-8">
         {/* Profile Header */}
-        <Card className="bg-black/30 border-white/20 backdrop-blur-md shadow-xl mb-6 sm:mb-8">
+        <Card className="profile-header-flickmate shadow-xl mb-6 sm:mb-8">
           <CardContent className="p-4 sm:p-6 md:p-8">
             <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4 sm:gap-6">
               <div className="relative">
-                <Avatar className="w-24 h-24 sm:w-28 sm:h-28 md:w-32 md:h-32 border-4 border-purple-500/50">
+                <Avatar className="w-24 h-24 sm:w-28 sm:h-28 md:w-32 md:h-32 border-4 border-flickmate-red/50">
                   <AvatarImage src={profile.image} alt={profile.name} />
-                  <AvatarFallback className="bg-gradient-to-br from-purple-600 to-pink-600 text-white text-2xl sm:text-3xl md:text-4xl">
+                  <AvatarFallback className="bg-flickmate-red text-white text-2xl sm:text-3xl md:text-4xl">
                     {profile.name.charAt(0).toUpperCase()}
                   </AvatarFallback>
                 </Avatar>
                 <Button
                   size="sm"
-                  className="absolute -bottom-1 -right-1 sm:-bottom-2 sm:-right-2 rounded-full w-7 h-7 sm:w-8 sm:h-8 p-0 bg-purple-600 hover:bg-purple-700 btn-touch"
+                  className="absolute -bottom-1 -right-1 sm:-bottom-2 sm:-right-2 rounded-full w-7 h-7 sm:w-8 sm:h-8 p-0"
                 >
                   <Camera className="w-3 h-3 sm:w-4 sm:h-4" />
                 </Button>
@@ -335,39 +310,39 @@ export default function ProfilePage() {
                 {editing ? (
                   <div className="space-y-4">
                     <div>
-                      <Label htmlFor="name" className="text-white">Name</Label>
+                      <Label htmlFor="name" className="form-label-flickmate">Name</Label>
                       <Input
                         id="name"
                         value={editForm.name}
                         onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
-                        className="bg-black/20 border-white/20 text-white"
+                        className="input-flickmate"
                       />
                     </div>
                     <div>
-                      <Label htmlFor="bio" className="text-white">Bio</Label>
+                      <Label htmlFor="bio" className="form-label-flickmate">Bio</Label>
                       <Textarea
                         id="bio"
                         value={editForm.bio}
                         onChange={(e) => setEditForm({ ...editForm, bio: e.target.value })}
-                        className="bg-black/20 border-white/20 text-white"
+                        className="input-flickmate"
                         rows={3}
                       />
                     </div>
                     <div>
-                      <Label htmlFor="location" className="text-white">Location</Label>
+                      <Label htmlFor="location" className="form-label-flickmate">Location</Label>
                       <Input
                         id="location"
                         value={editForm.location}
                         onChange={(e) => setEditForm({ ...editForm, location: e.target.value })}
-                        className="bg-black/20 border-white/20 text-white"
+                        className="input-flickmate"
                       />
                     </div>
                     <div className="flex gap-2">
-                      <Button onClick={handleSaveProfile} size="sm" className="bg-green-600 hover:bg-green-700">
+                      <Button onClick={handleSaveProfile} size="sm" className="bg-green-600 hover:bg-green-700 text-white">
                         <Save className="w-4 h-4 mr-2" />
                         Save
                       </Button>
-                      <Button onClick={() => setEditing(false)} variant="outline" size="sm" className="border-white/20 text-white hover:bg-white/10">
+                      <Button onClick={() => setEditing(false)} variant="outline" size="sm">
                         <X className="w-4 h-4 mr-2" />
                         Cancel
                       </Button>
@@ -377,20 +352,20 @@ export default function ProfilePage() {
                   <>
                     <div className="flex items-center justify-between">
                       <div>
-                        <h1 className="text-3xl font-bold text-white">{profile.name}</h1>
-                        <p className="text-gray-400">{profile.email}</p>
+                        <h1 className="text-3xl font-bold text-flickmate">{profile.name}</h1>
+                        <p className="text-flickmate-text-muted">{profile.email}</p>
                       </div>
-                      <Button onClick={() => setEditing(true)} variant="outline" size="sm" className="border-white/20 text-white hover:bg-white/10">
+                      <Button onClick={() => setEditing(true)} variant="outline" size="sm">
                         <Edit className="w-4 h-4 mr-2" />
                         Edit Profile
                       </Button>
                     </div>
                     
                     {profile.bio && (
-                      <p className="text-gray-300">{profile.bio}</p>
+                      <p className="text-flickmate-text-secondary">{profile.bio}</p>
                     )}
                     
-                    <div className="flex flex-wrap gap-4 text-sm text-gray-400">
+                    <div className="flex flex-wrap gap-4 text-sm text-flickmate-text-muted">
                       {profile.location && (
                         <span className="flex items-center">
                           <User className="w-4 h-4 mr-1" />
@@ -413,81 +388,81 @@ export default function ProfilePage() {
           {/* Main Content */}
           <div className="lg:col-span-2 space-y-8">
             {/* Stats Cards */}
-            <div className="grid md:grid-cols-3 gap-4">
-              <Card className="bg-black/30 border-white/20 backdrop-blur-md">
+            <div className="grid md:grid-cols-2 gap-4">
+              <Card className="profile-stat-flickmate">
                 <CardContent className="p-6 text-center">
-                  <Film className="w-8 h-8 text-purple-400 mx-auto mb-2" />
-                  <div className="text-2xl font-bold text-white">{profile.stats.moviesWatched}</div>
-                  <div className="text-sm text-gray-400">Movies Watched</div>
+                  <Film className="w-8 h-8 text-flickmate-red mx-auto mb-2" />
+                  <div className="profile-stat-number">{profile.stats.moviesWatched}</div>
+                  <div className="profile-stat-label">Movies Watched</div>
                 </CardContent>
               </Card>
               
-              <Card className="bg-black/30 border-white/20 backdrop-blur-md">
+              <Card className="profile-stat-flickmate">
                 <CardContent className="p-6 text-center">
-                  <Tv className="w-8 h-8 text-pink-400 mx-auto mb-2" />
-                  <div className="text-2xl font-bold text-white">{profile.stats.showsWatched}</div>
-                  <div className="text-sm text-gray-400">Shows Watched</div>
-                </CardContent>
-              </Card>
-              
-              <Card className="bg-black/30 border-white/20 backdrop-blur-md">
-                <CardContent className="p-6 text-center">
-                  <Clock className="w-8 h-8 text-green-400 mx-auto mb-2" />
-                  <div className="text-2xl font-bold text-white">{profile.stats.totalHours}h</div>
-                  <div className="text-sm text-gray-400">Hours Watched</div>
+                  <Tv className="w-8 h-8 text-flickmate-red mx-auto mb-2" />
+                  <div className="profile-stat-number">{profile.stats.showsWatched}</div>
+                  <div className="profile-stat-label">Shows Watched</div>
                 </CardContent>
               </Card>
             </div>
 
             {/* Recent Activity */}
-            <Card className="bg-black/30 border-white/20 backdrop-blur-md">
+            <Card className="card-flickmate">
               <CardHeader>
-                <CardTitle className="text-white flex items-center">
+                <CardTitle className="text-flickmate flex items-center">
                   <BarChart3 className="w-5 h-5 mr-2" />
                   Recent Activity
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                {recentActivity.map((activity) => (
-                  <div key={activity.id} className="flex items-center gap-4 p-4 bg-black/20 rounded-lg">
-                    <div className="w-12 h-12 flex-shrink-0">
-                      {activity.poster_path ? (
-                        <Image
-                          src={getImageUrl(activity.poster_path) || '/placeholder-poster.jpg'}
-                          alt={activity.title}
-                          className="w-full h-full object-cover rounded"
-                          width={48}
-                          height={48}
-                        />
-                      ) : (
-                        <div className="w-full h-full bg-gray-600 rounded flex items-center justify-center">
-                          {activity.media_type === 'movie' ? <Film className="w-6 h-6" /> : <Tv className="w-6 h-6" />}
-                        </div>
-                      )}
-                    </div>
-                    
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2 text-white font-medium">
-                        {getActivityIcon(activity.type)}
-                        <span className="capitalize">{activity.type.replace('_', ' ')}</span>
-                        <span className="text-gray-400">•</span>
-                        <span>{activity.title}</span>
-                        {activity.rating && (
-                          <>
-                            <span className="text-gray-400">•</span>
-                            <div className="flex items-center text-yellow-400">
-                              <Star className="w-4 h-4 fill-current mr-1" />
-                              {activity.rating}/10
-                            </div>
-                          </>
+                {recentActivity.length > 0 ? (
+                  recentActivity.map((activity) => (
+                    <div key={activity.id} className="flex items-center gap-4 p-4 bg-flickmate-tertiary rounded-lg">
+                      <div className="w-12 h-12 flex-shrink-0">
+                        {activity.poster_path ? (
+                          <Image
+                            src={getImageUrl(activity.poster_path) || '/placeholder-poster.jpg'}
+                            alt={activity.title}
+                            className="w-full h-full object-cover rounded"
+                            width={48}
+                            height={48}
+                          />
+                        ) : (
+                          <div className="w-full h-full bg-flickmate-border rounded flex items-center justify-center text-flickmate-text-muted">
+                            {activity.media_type === 'movie' ? <Film className="w-6 h-6" /> : <Tv className="w-6 h-6" />}
+                          </div>
                         )}
                       </div>
-                      <div className="text-sm text-gray-400">
-                        {new Date(activity.timestamp).toLocaleDateString()}
+                      
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2 text-flickmate font-medium">
+                          {getActivityIcon(activity.type)}
+                          <span className="capitalize">{activity.type.replace('_', ' ')}</span>
+                          <span className="text-flickmate-text-muted">•</span>
+                          <span>{activity.title}</span>
+                          {activity.rating && (
+                            <>
+                              <span className="text-flickmate-text-muted">•</span>
+                              <div className="flex items-center text-yellow-400">
+                                <Star className="w-4 h-4 fill-current mr-1" />
+                                {activity.rating}/10
+                              </div>
+                            </>
+                          )}
+                        </div>
+                        <div className="text-sm text-flickmate-text-muted">
+                          {new Date(activity.timestamp).toLocaleDateString()}
+                        </div>
                       </div>
                     </div>
+                  ))
+                ) : (
+                  <div className="text-center py-8">
+                    <BarChart3 className="w-12 h-12 text-flickmate-text-muted mx-auto mb-4" />
+                    <p className="text-flickmate-text-muted">No recent activity yet</p>
+                    <p className="text-sm text-flickmate-text-secondary">Start watching movies and TV shows to see your activity here!</p>
                   </div>
-                ))}
+                )}
               </CardContent>
             </Card>
           </div>
@@ -495,29 +470,29 @@ export default function ProfilePage() {
           {/* Sidebar */}
           <div className="space-y-6">
             {/* Quick Stats */}
-            <Card className="bg-black/30 border-white/20 backdrop-blur-md">
+            <Card className="card-flickmate">
               <CardHeader>
-                <CardTitle className="text-white flex items-center">
+                <CardTitle className="text-flickmate flex items-center">
                   <Trophy className="w-5 h-5 mr-2" />
                   Quick Stats
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="flex justify-between items-center">
-                  <span className="text-gray-400">Watchlist</span>
-                  <span className="text-white font-semibold">{profile.stats.watchlistCount} items</span>
+                  <span className="text-flickmate-text-muted">Watchlist</span>
+                  <span className="text-flickmate font-semibold">{profile.stats.watchlistCount} items</span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-gray-400">Reviews</span>
-                  <span className="text-white font-semibold">{profile.stats.reviewsCount} written</span>
+                  <span className="text-flickmate-text-muted">Reviews</span>
+                  <span className="text-flickmate font-semibold">{profile.stats.reviewsCount} written</span>
                 </div>
               </CardContent>
             </Card>
 
             {/* Favorite Genres */}
-            <Card className="bg-black/30 border-white/20 backdrop-blur-md">
+            <Card className="card-flickmate">
               <CardHeader>
-                <CardTitle className="text-white flex items-center">
+                <CardTitle className="text-flickmate flex items-center">
                   <Heart className="w-5 h-5 mr-2" />
                   Favorite Genres
                 </CardTitle>
@@ -525,7 +500,7 @@ export default function ProfilePage() {
               <CardContent>
                 <div className="flex flex-wrap gap-2">
                   {profile.stats.favoriteGenres.map((genre) => (
-                    <Badge key={genre} className="bg-purple-600/20 text-purple-300 hover:bg-purple-600/30">
+                    <Badge key={genre} variant="secondary">
                       {genre}
                     </Badge>
                   ))}
@@ -536,14 +511,14 @@ export default function ProfilePage() {
             {/* Quick Actions */}
             <div className="space-y-3">
               <Link href="/watchlist">
-                <Button className="w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white">
+                <Button className="w-full">
                   <Bookmark className="w-4 h-4 mr-2" />
                   View Watchlist
                 </Button>
               </Link>
               
               <Link href="/discover">
-                <Button variant="outline" className="w-full border-white/20 text-white hover:bg-white/10">
+                <Button variant="outline" className="w-full">
                   <Film className="w-4 h-4 mr-2" />
                   Discover Movies
                 </Button>

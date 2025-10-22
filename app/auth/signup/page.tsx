@@ -39,11 +39,11 @@ function SignUpContent() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800 p-4">
-      <Card className="w-full max-w-md">
+    <div className="min-h-screen flex items-center justify-center bg-flickmate p-4">
+      <Card className="auth-card-flickmate w-full max-w-md mx-auto">
         <CardHeader className="space-y-1">
-          <CardTitle className="text-2xl font-bold text-center">Join FlickMate</CardTitle>
-          <CardDescription className="text-center">
+          <CardTitle className="text-2xl font-bold text-center text-white">Join FlickMate</CardTitle>
+          <CardDescription className="text-center text-flickmate-secondary">
             Sign up with your preferred social account to get started
           </CardDescription>
         </CardHeader>
@@ -59,7 +59,7 @@ function SignUpContent() {
               variant="outline"
               onClick={() => handleSocialSignIn('google')}
               disabled={isLoading}
-              className="w-full h-12"
+              className="w-full h-12 border-flickmate text-white hover:bg-flickmate-tertiary"
             >
               {isLoading ? (
                 <Icons.spinner className="mr-2 h-4 w-4 animate-spin" />
@@ -70,7 +70,7 @@ function SignUpContent() {
             </Button>
           </div>
 
-          <div className="text-center text-sm text-muted-foreground mt-6">
+          <div className="text-center text-sm text-flickmate-secondary mt-6">
             <p>By signing up, you agree to our Terms of Service and Privacy Policy</p>
           </div>
 
@@ -91,11 +91,11 @@ function SignUpContent() {
 export default function SignUpPage() {
   return (
     <Suspense fallback={
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800 p-4">
-        <Card className="w-full max-w-md">
+      <div className="min-h-screen flex items-center justify-center bg-flickmate p-4">
+        <Card className="auth-card-flickmate w-full max-w-md mx-auto">
           <CardHeader className="space-y-1">
-            <CardTitle className="text-2xl font-bold text-center">Join FlickMate</CardTitle>
-            <CardDescription className="text-center">
+            <CardTitle className="text-2xl font-bold text-center text-white">Join FlickMate</CardTitle>
+            <CardDescription className="text-center text-flickmate-secondary">
               Loading...
             </CardDescription>
           </CardHeader>

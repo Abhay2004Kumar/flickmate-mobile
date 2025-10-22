@@ -172,7 +172,7 @@ export function PollCard({ poll, onVote, onDelete }: PollCardProps) {
   const canVote = session?.user?.id && !hasVoted && !isExpired
 
   return (
-    <Card className="bg-gradient-to-br from-slate-900/50 via-blue-900/20 to-slate-900/50 backdrop-blur-xl border-blue-500/20 hover:border-blue-400/40 transition-all duration-200">
+    <Card className="card-flickmate">
       <CardContent className="p-6">
         {/* Poll Header */}
         <div className="flex items-center space-x-3 mb-4">
@@ -189,12 +189,12 @@ export function PollCard({ poll, onVote, onDelete }: PollCardProps) {
                   {poll.user.username || poll.user.name || 'Anonymous'}
                 </span>
                 {poll.multipleChoice && (
-                  <Badge variant="outline" className="border-blue-400/30 text-blue-300">
+                  <Badge variant="outline" className="border-flickmate-red/30 text-flickmate-red">
                     Multiple Choice
                   </Badge>
                 )}
                 {isExpired && (
-                  <Badge variant="outline" className="border-red-400/30 text-red-300">
+                  <Badge variant="outline" className="border-flickmate-red/30 text-flickmate-red">
                     Ended
                   </Badge>
                 )}
@@ -202,36 +202,36 @@ export function PollCard({ poll, onVote, onDelete }: PollCardProps) {
               {session?.user?.id === poll.userId && (
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="sm" className="h-8 w-8 p-0 text-gray-400 hover:text-white">
+                    <Button variant="ghost" size="sm" className="h-8 w-8 p-0 text-flickmate-secondary hover:text-white">
                       <MoreVertical className="h-4 w-4" />
                     </Button>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="bg-slate-900/95 backdrop-blur-xl border-slate-700/50">
+                  <DropdownMenuContent align="end" className="bg-flickmate border-flickmate-secondary/20">
                     <AlertDialog>
                       <AlertDialogTrigger asChild>
                         <DropdownMenuItem 
                           onSelect={(e) => e.preventDefault()}
-                          className="text-red-300 hover:text-red-200 hover:bg-red-900/20 cursor-pointer"
+                          className="text-flickmate-red hover:text-flickmate-red-hover hover:bg-flickmate-red/10 cursor-pointer"
                         >
                           <Trash2 className="mr-2 h-4 w-4" />
                           Delete Poll
                         </DropdownMenuItem>
                       </AlertDialogTrigger>
-                      <AlertDialogContent className="bg-slate-900/95 backdrop-blur-xl border-slate-700/50">
+                      <AlertDialogContent className="bg-flickmate border-flickmate-secondary/20">
                         <AlertDialogHeader>
                           <AlertDialogTitle className="text-white">Are you sure?</AlertDialogTitle>
-                          <AlertDialogDescription className="text-gray-300">
+                          <AlertDialogDescription className="text-flickmate-secondary">
                             This action cannot be undone. This will permanently delete your poll
                             and all associated votes.
                           </AlertDialogDescription>
                         </AlertDialogHeader>
                         <AlertDialogFooter>
-                          <AlertDialogCancel className="bg-slate-800 border-slate-600 text-gray-300 hover:bg-slate-700">
+                          <AlertDialogCancel className="bg-flickmate-secondary border-flickmate-secondary/30 text-flickmate-secondary hover:bg-flickmate-secondary/20">
                             Cancel
                           </AlertDialogCancel>
                           <AlertDialogAction 
                             onClick={() => onDelete?.(poll.id)}
-                            className="bg-red-600 hover:bg-red-700 text-white"
+                            className="bg-flickmate-red hover:bg-flickmate-red-hover text-white"
                           >
                             Delete
                           </AlertDialogAction>
@@ -242,7 +242,7 @@ export function PollCard({ poll, onVote, onDelete }: PollCardProps) {
                 </DropdownMenu>
               )}
             </div>
-            <div className="text-sm text-gray-400">
+            <div className="text-sm text-flickmate-secondary">
               {formatTimeAgo(poll.createdAt)}
               {poll.endsAt && !isExpired && (
                 <span className="ml-2">
@@ -264,11 +264,11 @@ export function PollCard({ poll, onVote, onDelete }: PollCardProps) {
             <div className="space-y-2">
               {poll.options.map((option, index) => (
                 <div key={index} className="relative">
-                  <div className={`bg-black/20 border rounded-lg p-3 transition-all duration-200 ${
+                  <div className={`bg-flickmate-secondary/10 border rounded-lg p-3 transition-all duration-200 ${
                     canVote 
-                      ? 'border-white/10 hover:bg-white/5 cursor-pointer' 
-                      : 'border-white/10'
-                  } ${selectedOptions.includes(index) ? 'bg-blue-500/20 border-blue-400/40' : ''}`}>
+                      ? 'border-flickmate-secondary/20 hover:bg-flickmate-secondary/5 cursor-pointer' 
+                      : 'border-flickmate-secondary/20'
+                  } ${selectedOptions.includes(index) ? 'bg-flickmate-red/20 border-flickmate-red/40' : ''}`}>
                     <div className="flex items-center justify-between">
                       <div className="flex items-center space-x-3 flex-1">
                         {canVote && (
@@ -276,7 +276,7 @@ export function PollCard({ poll, onVote, onDelete }: PollCardProps) {
                             id={`option-${index}`}
                             checked={selectedOptions.includes(index)}
                             onCheckedChange={(checked) => handleOptionSelect(index, checked as boolean)}
-                            className="border-blue-400 data-[state=checked]:bg-blue-500"
+                            className="border-flickmate-red data-[state=checked]:bg-flickmate-red"
                           />
                         )}
                         <Label 
@@ -286,10 +286,10 @@ export function PollCard({ poll, onVote, onDelete }: PollCardProps) {
                           {option}
                         </Label>
                         {hasVoted && selectedOptions.includes(index) && (
-                          <Check className="w-4 h-4 text-blue-400" />
+                          <Check className="w-4 h-4 text-flickmate-red" />
                         )}
                       </div>
-                      <div className="text-sm text-gray-400 ml-4">
+                      <div className="text-sm text-flickmate-secondary ml-4">
                         {voteResults[index] || 0} votes
                       </div>
                     </div>
@@ -301,7 +301,7 @@ export function PollCard({ poll, onVote, onDelete }: PollCardProps) {
                           value={(voteResults[index] || 0) / totalVotes * 100} 
                           className="h-2 bg-black/20"
                         />
-                        <div className="text-xs text-gray-400 mt-1">
+                        <div className="text-xs text-flickmate-secondary mt-1">
                           {Math.round((voteResults[index] || 0) / totalVotes * 100)}%
                         </div>
                       </div>
@@ -318,11 +318,11 @@ export function PollCard({ poll, onVote, onDelete }: PollCardProps) {
             >
               {poll.options.map((option, index) => (
                 <div key={index} className="relative">
-                  <div className={`bg-black/20 border rounded-lg p-3 transition-all duration-200 ${
+                  <div className={`bg-flickmate-secondary/10 border rounded-lg p-3 transition-all duration-200 ${
                     canVote 
-                      ? 'border-white/10 hover:bg-white/5' 
-                      : 'border-white/10'
-                  } ${selectedOptions.includes(index) ? 'bg-blue-500/20 border-blue-400/40' : ''}`}>
+                      ? 'border-flickmate-secondary/20 hover:bg-flickmate-secondary/5' 
+                      : 'border-flickmate-secondary/20'
+                  } ${selectedOptions.includes(index) ? 'bg-flickmate-red/20 border-flickmate-red/40' : ''}`}>
                     <div className="flex items-center justify-between">
                       <div className="flex items-center space-x-3 flex-1">
                         {canVote && (
@@ -335,10 +335,10 @@ export function PollCard({ poll, onVote, onDelete }: PollCardProps) {
                           {option}
                         </Label>
                         {hasVoted && selectedOptions.includes(index) && (
-                          <Check className="w-4 h-4 text-blue-400" />
+                          <Check className="w-4 h-4 text-flickmate-red" />
                         )}
                       </div>
-                      <div className="text-sm text-gray-400 ml-4">
+                      <div className="text-sm text-flickmate-secondary ml-4">
                         {voteResults[index] || 0} votes
                       </div>
                     </div>
@@ -350,7 +350,7 @@ export function PollCard({ poll, onVote, onDelete }: PollCardProps) {
                           value={(voteResults[index] || 0) / totalVotes * 100} 
                           className="h-2 bg-black/20"
                         />
-                        <div className="text-xs text-gray-400 mt-1">
+                        <div className="text-xs text-flickmate-secondary mt-1">
                           {Math.round((voteResults[index] || 0) / totalVotes * 100)}%
                         </div>
                       </div>
@@ -368,7 +368,7 @@ export function PollCard({ poll, onVote, onDelete }: PollCardProps) {
             <Button
               onClick={handleVote}
               disabled={voting || selectedOptions.length === 0}
-              className="w-full bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600"
+              className="w-full btn-flickmate-primary"
             >
               {voting ? 'Voting...' : 'Submit Vote'}
             </Button>
@@ -376,7 +376,7 @@ export function PollCard({ poll, onVote, onDelete }: PollCardProps) {
         )}
 
         {/* Poll Footer */}
-        <div className="flex items-center justify-between text-sm text-gray-400 border-t border-white/10 pt-4">
+                <div className="flex items-center justify-between text-sm text-flickmate-secondary border-t border-flickmate-secondary/20 pt-4">
           <div className="flex items-center space-x-4">
             <div className="flex items-center space-x-1">
               <Users className="w-4 h-4" />
@@ -391,7 +391,7 @@ export function PollCard({ poll, onVote, onDelete }: PollCardProps) {
               </div>
             )}
           </div>
-          <Button variant="ghost" size="sm" className="text-gray-400 hover:text-white">
+          <Button variant="ghost" size="sm" className="text-flickmate-secondary hover:text-white">
             <Share2 className="w-4 h-4" />
           </Button>
         </div>

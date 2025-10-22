@@ -24,7 +24,7 @@ export async function GET() {
     }
     
     // Fetch user from database with related data
-    const [user, watchlistCount, favoritesCount, reviewsCount] = await Promise.all([
+    const [user, watchlistCount, favoritesCount, reviewsCount, watchedEntry] = await Promise.all([
       prisma.user.findUnique({
         where: { id: userId },
         include: {
@@ -39,6 +39,9 @@ export async function GET() {
       }),
       prisma.review.count({
         where: { userId: userId }
+      }),
+      prisma.watchedEntry.findUnique({
+        where: { userId: userId }
       })
     ])
 
@@ -49,20 +52,18 @@ export async function GET() {
       )
     }
 
-    // Get more detailed counts for movies vs TV shows
-    const [movieWatchlistCount, tvWatchlistCount, movieFavoritesCount, tvFavoritesCount] = await Promise.all([
-      prisma.watchlistEntry.count({
-        where: { userId: userId, movieIds: { isEmpty: false } }
-      }),
-      prisma.watchlistEntry.count({
-        where: { userId: userId, tvShowIds: { isEmpty: false } }
-      }),
-      prisma.favoriteEntry.count({
-        where: { userId: userId, movieIds: { isEmpty: false } }
-      }),
-      prisma.favoriteEntry.count({
-        where: { userId: userId, tvShowIds: { isEmpty: false } }
-      })
+    // Get watched counts from the watched entry or watch history
+    const [movieWatchedCount, tvWatchedCount] = await Promise.all([
+      watchedEntry ? 
+        Promise.resolve(watchedEntry.movieIds.length) :
+        prisma.watchHistoryEntry.count({
+          where: { userId: userId, movieId: { not: null } }
+        }),
+      watchedEntry ? 
+        Promise.resolve(watchedEntry.tvShowIds.length) :
+        prisma.watchHistoryEntry.count({
+          where: { userId: userId, tvShowId: { not: null } }
+        })
     ])
 
     const profileData = {
@@ -74,13 +75,10 @@ export async function GET() {
       location: '', // Add location field to User model if needed
       joinedAt: user.createdAt.toISOString(),
       stats: {
-        moviesWatched: movieFavoritesCount, // Using favorites as watched approximation
-        showsWatched: tvFavoritesCount,
-        totalHours: (movieFavoritesCount * 120) + (tvFavoritesCount * 45 * 10), // Estimated
+        moviesWatched: movieWatchedCount,
+        showsWatched: tvWatchedCount,
         favoriteGenres: user.preferences?.favoriteGenres || ['Action', 'Thriller', 'Comedy'],
         watchlistCount: watchlistCount,
-        movieWatchlistCount: movieWatchlistCount,
-        tvWatchlistCount: tvWatchlistCount,
         reviewsCount: reviewsCount,
         favoritesCount: favoritesCount
       },
@@ -127,7 +125,7 @@ export async function PUT(request: NextRequest) {
     }
 
     // Update user profile in database
-    const [updatedUser, watchlistCount, favoritesCount, reviewsCount] = await Promise.all([
+    const [updatedUser, watchlistCount, favoritesCount, reviewsCount, watchedEntry] = await Promise.all([
       prisma.user.update({
         where: { id: userId },
         data: {
@@ -147,17 +145,24 @@ export async function PUT(request: NextRequest) {
       }),
       prisma.review.count({
         where: { userId: userId }
+      }),
+      prisma.watchedEntry.findUnique({
+        where: { userId: userId }
       })
     ])
 
-    // Get more detailed counts for movies vs TV shows
-    const [movieFavoritesCount, tvFavoritesCount] = await Promise.all([
-      prisma.favoriteEntry.count({
-        where: { userId: userId, movieIds: { isEmpty: false } }
-      }),
-      prisma.favoriteEntry.count({
-        where: { userId: userId, tvShowIds: { isEmpty: false } }
-      })
+    // Get watched counts from the watched entry or watch history
+    const [movieWatchedCount, tvWatchedCount] = await Promise.all([
+      watchedEntry ? 
+        Promise.resolve(watchedEntry.movieIds.length) :
+        prisma.watchHistoryEntry.count({
+          where: { userId: userId, movieId: { not: null } }
+        }),
+      watchedEntry ? 
+        Promise.resolve(watchedEntry.tvShowIds.length) :
+        prisma.watchHistoryEntry.count({
+          where: { userId: userId, tvShowId: { not: null } }
+        })
     ])
 
     const profileData = {
@@ -169,9 +174,8 @@ export async function PUT(request: NextRequest) {
       location: location || '', // Would come from database if field existed
       joinedAt: updatedUser.createdAt.toISOString(),
       stats: {
-        moviesWatched: movieFavoritesCount,
-        showsWatched: tvFavoritesCount,
-        totalHours: (movieFavoritesCount * 120) + (tvFavoritesCount * 45 * 10),
+        moviesWatched: movieWatchedCount,
+        showsWatched: tvWatchedCount,
         favoriteGenres: updatedUser.preferences?.favoriteGenres || [],
         watchlistCount: watchlistCount,
         reviewsCount: reviewsCount,

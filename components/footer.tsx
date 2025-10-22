@@ -44,18 +44,18 @@ const socialLinks = [
 
 export default function Footer() {
   return (
-    <footer className="bg-gradient-to-t from-slate-900 via-slate-800 to-transparent border-t border-white/10">
+    <footer className="footer-flickmate">
       <div className="container mx-auto px-4 py-12">
         <div className="grid md:grid-cols-3 gap-8">
           {/* Brand Section */}
           <div className="md:col-span-1">
             <Link href="/" className="flex items-center gap-2 mb-4">
-              <div className="bg-gradient-to-r from-purple-600 to-blue-600 p-2 rounded-lg">
+              <div className="bg-flickmate-red p-2 rounded-lg">
                 <Film className="w-6 h-6 text-white" />
               </div>
-              <span className="text-2xl font-bold text-white">FlickMate</span>
+              <span className="text-2xl font-bold text-flickmate">FlickMate</span>
             </Link>
-            <p className="text-gray-400 mb-6 max-w-sm">
+            <p className="text-flickmate-text-muted mb-6 max-w-sm">
               Your ultimate destination for discovering amazing movies and TV shows. 
               Join our community of film enthusiasts and never miss a great story.
             </p>
@@ -66,7 +66,7 @@ export default function Footer() {
                   <a
                     key={social.name}
                     href={social.href}
-                    className="w-10 h-10 bg-white/10 rounded-lg flex items-center justify-center text-gray-400 hover:text-white hover:bg-purple-600/50 transition-colors"
+                    className="w-10 h-10 bg-flickmate-tertiary rounded-lg flex items-center justify-center text-flickmate-text-muted hover:text-flickmate hover:bg-flickmate-red transition-colors"
                     aria-label={social.name}
                   >
                     <Icon className="w-5 h-5" />
@@ -79,7 +79,7 @@ export default function Footer() {
           {/* Footer Links */}
           {footerSections.map((section) => (
             <div key={section.title}>
-              <h3 className="text-white font-semibold mb-4">{section.title}</h3>
+              <h3 className="text-flickmate font-semibold mb-4">{section.title}</h3>
               <ul className="space-y-3">
                 {section.links.map((link) => {
                   const Icon = 'icon' in link ? link.icon : null
@@ -87,9 +87,9 @@ export default function Footer() {
                     <li key={link.name}>
                       <Link
                         href={link.href}
-                        className="text-gray-400 hover:text-white transition-colors flex items-center gap-2 group"
+                        className="footer-link-flickmate transition-colors flex items-center gap-2 group"
                       >
-                        {Icon && <Icon className="w-4 h-4 group-hover:text-purple-400" />}
+                        {Icon && <Icon className="w-4 h-4 group-hover:text-flickmate-red" />}
                         {link.name}
                       </Link>
                     </li>
@@ -101,23 +101,23 @@ export default function Footer() {
         </div>
 
         {/* Bottom Section */}
-        <div className="border-t border-white/10 mt-12 pt-8">
+        <div className="border-t border-flickmate mt-12 pt-8">
           <div className="flex flex-col md:flex-row justify-between items-center gap-4">
-            <div className="flex items-center gap-6 text-gray-400 text-sm">
+            <div className="flex items-center gap-6 text-flickmate-text-muted text-sm">
               <p>&copy; 2025 FlickMate. All rights reserved.</p>
               <div className="flex items-center gap-2">
-                <Heart className="w-4 h-4 text-red-500" />
+                <Heart className="w-4 h-4 text-flickmate-red" />
                 <span>Made for movie lovers</span>
               </div>
             </div>
-            <div className="flex items-center gap-6 text-gray-400 text-sm">
-              <Link href="/privacy" className="hover:text-white transition-colors">
+            <div className="flex items-center gap-6 text-flickmate-text-muted text-sm">
+              <Link href="/privacy" className="footer-link-flickmate">
                 Privacy
               </Link>
-              <Link href="/terms" className="hover:text-white transition-colors">
+              <Link href="/terms" className="footer-link-flickmate">
                 Terms
               </Link>
-              <Link href="/contact" className="hover:text-white transition-colors">
+              <Link href="/contact" className="footer-link-flickmate">
                 Contact
               </Link>
             </div>

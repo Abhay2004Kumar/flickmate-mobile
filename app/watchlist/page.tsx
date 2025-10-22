@@ -253,7 +253,7 @@ export default function WatchlistPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
+      <div className="min-h-screen bg-flickmate">
         <div className="container mx-auto px-4 py-8">
           <div className="animate-pulse">
             <div className="h-16 bg-white/10 rounded-lg mb-8"></div>
@@ -269,7 +269,7 @@ export default function WatchlistPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
+    <div className="min-h-screen bg-flickmate">
       {/* Navigation Header */}
       <nav className="sticky top-0 z-50 backdrop-blur-md bg-black/20 border-b border-white/10">
         <div className="container mx-auto px-4 py-4 flex items-center justify-between">
@@ -284,10 +284,10 @@ export default function WatchlistPage() {
               Back
             </Button>
             <Link href="/" className="flex items-center space-x-2">
-              <div className="w-8 h-8 bg-gradient-to-r from-purple-500 to-pink-500 rounded-lg flex items-center justify-center">
+              <div className="w-8 h-8 bg-flickmate-red rounded-lg flex items-center justify-center flat">
                 <Film className="w-5 h-5 text-white" />
               </div>
-              <span className="text-xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
+              <span className="text-xl font-bold text-white">
                 FlickMate
               </span>
             </Link>
@@ -300,10 +300,10 @@ export default function WatchlistPage() {
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-8">
           <div>
             <h1 className="text-4xl font-bold text-white mb-2 flex items-center">
-              <Bookmark className="w-8 h-8 mr-3 text-purple-400" />
+              <Bookmark className="w-8 h-8 mr-3 text-flickmate-red" />
               My Watchlist
             </h1>
-            <p className="text-gray-400">
+            <p className="text-flickmate-secondary">
               {filteredWatchlist.length} {filteredWatchlist.length === 1 ? 'item' : 'items'}
               {watchlist.length !== filteredWatchlist.length && ` of ${watchlist.length} total`}
             </p>
@@ -314,7 +314,7 @@ export default function WatchlistPage() {
               variant={viewMode === 'grid' ? 'default' : 'outline'}
               size="sm"
               onClick={() => setViewMode('grid')}
-              className={viewMode === 'grid' ? 'bg-purple-600 hover:bg-purple-700' : 'border-white/20 text-white hover:bg-white/10'}
+              className={viewMode === 'grid' ? 'bg-flickmate-red hover:bg-flickmate-red-hover text-white border-0' : 'border-flickmate text-flickmate-secondary hover:bg-flickmate-tertiary'}
             >
               <Grid className="w-4 h-4" />
             </Button>
@@ -322,7 +322,7 @@ export default function WatchlistPage() {
               variant={viewMode === 'list' ? 'default' : 'outline'}
               size="sm"
               onClick={() => setViewMode('list')}
-              className={viewMode === 'list' ? 'bg-purple-600 hover:bg-purple-700' : 'border-white/20 text-white hover:bg-white/10'}
+              className={viewMode === 'list' ? 'bg-flickmate-red hover:bg-flickmate-red-hover text-white border-0' : 'border-flickmate text-flickmate-secondary hover:bg-flickmate-tertiary'}
             >
               <List className="w-4 h-4" />
             </Button>

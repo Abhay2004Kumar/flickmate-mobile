@@ -58,27 +58,27 @@ export function QuizCard({ quiz }: QuizCardProps) {
 
   const getQuizType = () => {
     if (quiz.title.toLowerCase().includes('actor')) {
-      return { type: 'Actor', icon: '🎭', color: 'from-pink-500/20 to-purple-500/20 border-pink-500/30' }
+      return { type: 'Actor', icon: '🎭' }
     }
-    return { type: 'Movie', icon: '🎬', color: 'from-blue-500/20 to-cyan-500/20 border-blue-500/30' }
+    return { type: 'Movie', icon: '🎬' }
   }
 
   const quizType = getQuizType()
 
   return (
-    <Card className={`bg-gradient-to-br ${quizType.color} backdrop-blur-xl transition-all duration-200 hover:scale-[1.02]`}>
+    <Card className="card-flickmate transition-all duration-200 hover:scale-[1.02]">
       <CardHeader className="pb-3">
         <div className="flex items-start justify-between">
           <div className="flex items-center space-x-3 flex-1">
-            <div className="p-2 bg-white/10 rounded-lg">
-              <Brain className="w-5 h-5 text-white" />
+            <div className="p-2 bg-flickmate-red/20 rounded-lg">
+              <Brain className="w-5 h-5 text-flickmate-red" />
             </div>
             <div className="flex-1 min-w-0">
               <CardTitle className="text-white text-lg font-semibold line-clamp-2">
                 {quiz.title}
               </CardTitle>
               {quiz.description && (
-                <p className="text-gray-300 text-sm mt-1 line-clamp-2">
+                <p className="text-flickmate-secondary text-sm mt-1 line-clamp-2">
                   {quiz.description}
                 </p>
               )}
@@ -86,7 +86,7 @@ export function QuizCard({ quiz }: QuizCardProps) {
           </div>
           <Badge 
             variant="secondary" 
-            className="bg-white/20 text-white border-0 shrink-0"
+            className="bg-flickmate-red/20 text-flickmate-red border-0 shrink-0"
           >
             {quizType.icon} {quizType.type}
           </Badge>
@@ -95,7 +95,7 @@ export function QuizCard({ quiz }: QuizCardProps) {
 
       <CardContent className="space-y-4">
         {/* Quiz Stats */}
-        <div className="flex items-center justify-between text-sm text-gray-300">
+        <div className="flex items-center justify-between text-sm text-flickmate-secondary">
           <div className="flex items-center space-x-4">
             <div className="flex items-center space-x-1">
               <Users className="w-4 h-4" />
@@ -110,14 +110,14 @@ export function QuizCard({ quiz }: QuizCardProps) {
 
         {/* Creator Info */}
         {quiz.user && (
-          <div className="flex items-center space-x-2 py-2 px-3 bg-white/5 rounded-lg">
+          <div className="flex items-center space-x-2 py-2 px-3 bg-flickmate-secondary/10 rounded-lg">
             <Avatar className="w-6 h-6">
               <AvatarImage src={quiz.user.image || undefined} />
-              <AvatarFallback className="text-xs bg-gradient-to-br from-blue-500 to-purple-500 text-white">
+              <AvatarFallback className="text-xs bg-flickmate-red text-white">
                 {quiz.user.name?.[0] || quiz.user.username?.[0] || 'U'}
               </AvatarFallback>
             </Avatar>
-            <span className="text-sm text-gray-300">
+            <span className="text-sm text-flickmate-secondary">
               Created by {quiz.user.name || quiz.user.username || 'Unknown User'}
             </span>
           </div>
@@ -125,7 +125,7 @@ export function QuizCard({ quiz }: QuizCardProps) {
 
         {/* Action Button */}
         <div className="flex items-center justify-between pt-2">
-          <div className="flex items-center space-x-2 text-sm text-gray-400">
+          <div className="flex items-center space-x-2 text-sm text-flickmate-secondary">
             <Target className="w-4 h-4" />
             <span>10 questions</span>
           </div>
@@ -135,7 +135,7 @@ export function QuizCard({ quiz }: QuizCardProps) {
               <Button
                 onClick={handleStartQuiz}
                 disabled={isStarting}
-                className="bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white border-0 shadow-lg"
+                className="btn-flickmate-primary"
               >
                 <Play className="w-4 h-4 mr-2" />
                 {isStarting ? 'Starting...' : 'Take Quiz'}
@@ -144,7 +144,7 @@ export function QuizCard({ quiz }: QuizCardProps) {
           ) : (
             <Link href="/auth/signup?callbackUrl=/community">
               <Button
-                className="bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 text-white border-0 shadow-lg"
+                className="btn-flickmate-primary"
               >
                 <LogIn className="w-4 h-4 mr-2" />
                 Sign in to Take Quiz
@@ -155,8 +155,8 @@ export function QuizCard({ quiz }: QuizCardProps) {
 
         {/* Personal Best (if user has attempted) */}
         {session?.user && quiz._count && quiz._count.attempts > 0 && (
-          <div className="border-t border-white/10 pt-3 mt-3">
-            <div className="flex items-center space-x-2 text-sm text-amber-300">
+          <div className="border-t border-flickmate-secondary/20 pt-3 mt-3">
+            <div className="flex items-center space-x-2 text-sm text-flickmate-red">
               <Trophy className="w-4 h-4" />
               <span>View your best score and try again!</span>
             </div>
