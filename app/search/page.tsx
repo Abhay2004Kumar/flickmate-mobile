@@ -497,7 +497,7 @@ function SearchPageContent() {
                 <Button
                   onClick={loadMore}
                   disabled={loading}
-                  className="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 btn-touch w-full sm:w-auto px-8 py-3"
+                  className="bg-gradient-to-r bg-red-500 btn-touch w-full sm:w-auto px-8 py-3"
                 >
                   {loading ? 'Loading...' : 'Load More Results'}
                 </Button>

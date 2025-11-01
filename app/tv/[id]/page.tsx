@@ -637,7 +637,7 @@ export default function TVShowDetailPage() {
                     {trailerUrl && (
                       <Button 
                         onClick={() => setShowTrailerModal(true)}
-                        className="w-full bg-red-600 hover:bg-red-700 text-white font-semibold h-10 md:h-11 text-sm md:text-base"
+                        className="w-full bg-red-600 hover:bg-red-700 text-white font-semibold h-10 md:h-11 text-sm md:text-base cursor-pointer"
                       >
                         <Play className="w-4 h-4 mr-2" />
                         <span className="hidden sm:inline">Watch </span>Trailer
@@ -668,7 +668,7 @@ export default function TVShowDetailPage() {
 
                         <Button
                           onClick={() => signIn('google', { callbackUrl: window.location.href })}
-                          className="w-full bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white font-semibold h-10 md:h-11 text-sm md:text-base transform transition-all duration-200 hover:scale-105"
+                          className="w-full bg-gradient-to-r bg-red-600 text-white font-semibold h-10 md:h-11 text-sm md:text-base transform transition-all duration-200 hover:scale-105 cursor-pointer"
                         >
                           Sign in to get started
                         </Button>

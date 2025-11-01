@@ -1062,7 +1062,7 @@ export default function CommunityPage() {
                   </p>
                   <Button 
                     onClick={() => signIn('google', { callbackUrl: '/community' })}
-                    className="bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600"
+                    className="bg-gradient-to-r bg-red-600 cursor-pointer"
                   >
                     Sign In
                   </Button>

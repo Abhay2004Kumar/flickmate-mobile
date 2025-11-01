@@ -604,13 +604,16 @@ export default function MovieDetailPage() {
               <Image
                 src={getBackdropUrl(movie.backdrop_path) || '/placeholder-backdrop.jpg'}
                 alt={movie.title}
-                className="w-full h-full object-cover object-center"
+                className="w-full h-full object-cover object-center scale-105"
                 fill
                 priority
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-flickmate via-flickmate/90 to-flickmate/60"></div>
-              <div className="absolute inset-0 bg-gradient-to-r from-flickmate/98 via-flickmate/80 to-flickmate/60"></div>
-              <div className="absolute inset-0 bg-gradient-to-br from-flickmate-secondary/30 to-transparent"></div>
+              {/* Professional dark overlay - subtle but ensures readability */}
+              <div className="absolute inset-0 bg-black/40"></div>
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
+              <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/20 to-black/40"></div>
+              {/* Subtle color overlay for brand consistency */}
+              <div className="absolute inset-0 bg-flickmate-red/5"></div>
             </div>
           ) : (
             <div className="absolute inset-0 bg-flickmate"></div>
@@ -726,7 +729,7 @@ export default function MovieDetailPage() {
                     <div className="flex flex-col sm:flex-row flex-wrap justify-center lg:justify-start gap-2 sm:gap-3 md:gap-4 w-full max-w-2xl mx-auto lg:mx-0 px-2 sm:px-0">
                       <Button 
                         onClick={handleWatchTrailer}
-                        className="group relative overflow-hidden bg-flickmate-red hover:bg-flickmate-red-hover text-white px-6 md:px-8 py-3 md:py-4 text-base md:text-lg font-semibold shadow-xl transform transition-all duration-300 hover:scale-105 flex-1 sm:flex-none flat"
+                        className="group relative overflow-hidden bg-flickmate-red hover:bg-flickmate-red-hover text-white px-6 md:px-8 py-3 md:py-4 text-base md:text-lg font-semibold shadow-xl transform transition-all duration-300 hover:scale-105 flex-1 sm:flex-none flat cursor-pointer"
                         size="lg"
                       >
                         <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/10 to-white/0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000"></div>
@@ -797,7 +800,7 @@ export default function MovieDetailPage() {
                             className="group relative overflow-hidden bg-flickmate-red hover:bg-flickmate-red-hover text-white px-6 md:px-8 py-3 md:py-4 text-sm md:text-base font-semibold shadow-xl transform transition-all duration-300 hover:scale-105 flex-1 sm:flex-none flat"
                             size="lg"
                           >
-                            <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/10 to-white/0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000"></div>
+                            <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/10 to-white/0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000 cursor-pointer"></div>
                             <span className="relative z-10">Sign in to get started</span>
                           </Button>
                         </div>
