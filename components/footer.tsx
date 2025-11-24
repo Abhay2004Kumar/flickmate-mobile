@@ -11,8 +11,10 @@ import {
   Twitter,
   Github,
   Instagram,
-  Youtube
+  Youtube,
+  CreditCard
 } from 'lucide-react'
+import { DonationButton } from './payment'
 
 const footerSections = [
   {
@@ -46,7 +48,7 @@ export default function Footer() {
   return (
     <footer className="footer-flickmate">
       <div className="container mx-auto px-4 py-12">
-        <div className="grid md:grid-cols-3 gap-8">
+        <div className="grid md:grid-cols-4 gap-8">
           {/* Brand Section */}
           <div className="md:col-span-1">
             <Link href="/" className="flex items-center gap-2 mb-4">
@@ -98,6 +100,23 @@ export default function Footer() {
               </ul>
             </div>
           ))}
+
+          {/* Support Us Section */}
+          <div>
+            <h3 className="text-flickmate font-semibold mb-4">Support FlickMate</h3>
+            <div className="space-y-4">
+              <p className="text-flickmate-text-muted text-sm">
+                Help us keep FlickMate free and amazing for everyone. Your support means the world to us!
+              </p>
+              <div className="space-y-3">
+                <DonationButton />
+              </div>
+              <div className="flex items-center gap-2 text-xs text-flickmate-text-muted">
+                <CreditCard className="w-4 h-4" />
+                <span>Secure payments via Stripe</span>
+              </div>
+            </div>
+          </div>
         </div>
 
         {/* Bottom Section */}
