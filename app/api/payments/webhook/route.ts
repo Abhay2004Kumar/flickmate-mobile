@@ -43,6 +43,7 @@ export async function POST(req: NextRequest) {
 interface PaymentIntent {
   id: string
   amount: number
+  receipt_email?: string | null
   metadata?: Record<string, string>
 }
 
@@ -50,13 +51,24 @@ async function handlePaymentSuccess(paymentIntent: PaymentIntent) {
   console.log(`Payment succeeded: ${paymentIntent.id}`)
   
   try {
-    // For now, just log the successful donation
-    console.log(`Donation received: ₹${paymentIntent.amount / 100}`)
-    console.log(`Payment Intent ID: ${paymentIntent.id}`)
-    console.log(`Metadata:`, paymentIntent.metadata)
+    const donorEmail = paymentIntent.metadata?.donorEmail || paymentIntent.receipt_email
+    const donorName = paymentIntent.metadata?.donorName || 'Anonymous'
+    const donationAmount = paymentIntent.amount / 100
     
-    // TODO: Add transaction logging when database schema is updated
-    // You can add email notifications, analytics, etc. here
+    // Log the successful donation with donor details
+    console.log('🎉 New Donation Received!')
+    console.log(`Amount: ₹${donationAmount}`)
+    console.log(`Donor: ${donorName} (${donorEmail})`)
+    console.log(`Payment Intent ID: ${paymentIntent.id}`)
+    console.log(`Timestamp: ${new Date().toISOString()}`)
+    
+    // You can add additional functionality here:
+    // - Send thank you email to donor
+    // - Log to analytics service
+    // - Update donation counter
+    // - Send notification to team
+    
+    console.log('✅ Donation processed successfully')
     
   } catch (error) {
     console.error('Error handling payment success:', error)
