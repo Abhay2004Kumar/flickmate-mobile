@@ -14,11 +14,11 @@ export async function GET() {
     
     // Check direct imports
     const { getEmailQueue } = await import('@/lib/queue')
-    const { getBullEmailWorker } = await import('@/lib/bull-email-worker')
+    const { getEmailWorker } = await import('@/lib/email-worker')
     const { getSimpleEmailQueue } = await import('@/lib/simple-email-queue')
     
     const queue = getEmailQueue()
-    const worker = getBullEmailWorker()
+    const worker = getEmailWorker()
     const simpleQueue = getSimpleEmailQueue() // This will auto-start if needed
     
     console.log('🔍 Direct check - Queue:', queue ? 'exists' : 'null')
