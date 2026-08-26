@@ -3,11 +3,11 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useSession } from 'next-auth/react'
-import { Home, Search, Bookmark, User } from 'lucide-react'
+import { Home, Users, Bookmark, User } from 'lucide-react'
 
 const BASE_TABS = [
   { href: '/', label: 'Home', icon: Home, exact: true },
-  { href: '/search', label: 'Search', icon: Search, exact: false },
+  { href: '/community', label: 'Community', icon: Users, exact: false },
   { href: '/watchlist', label: 'Watchlist', icon: Bookmark, exact: false },
 ]
 
