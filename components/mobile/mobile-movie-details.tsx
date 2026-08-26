@@ -22,6 +22,7 @@ import { MobileTrailerDialog } from '@/components/mobile/mobile-trailer-dialog'
 import { MobileShareSheet } from '@/components/mobile/mobile-share-sheet'
 import { RouteSkeleton } from '@/components/route-skeleton'
 import { getImageUrl } from '@/lib/tmdb'
+import { Reviews } from '@/components/reviews'
 
 interface MovieDetails {
   id: number
@@ -299,6 +300,11 @@ export function MobileMovieDetails() {
             )}
           </div>
         )}
+
+        {/* Reviews & Ratings */}
+        <div className="mb-8">
+          <Reviews movieId={String(movie.id)} contentType="movie" contentTitle={movie.title} />
+        </div>
       </div>
 
       <MobileTrailerDialog

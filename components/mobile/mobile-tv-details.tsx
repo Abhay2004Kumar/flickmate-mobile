@@ -22,6 +22,7 @@ import { MobileTrailerDialog } from '@/components/mobile/mobile-trailer-dialog'
 import { MobileShareSheet } from '@/components/mobile/mobile-share-sheet'
 import { RouteSkeleton } from '@/components/route-skeleton'
 import { getImageUrl } from '@/lib/tmdb'
+import { Reviews } from '@/components/reviews'
 
 interface TvDetails {
   id: number
@@ -282,6 +283,11 @@ export function MobileTvDetails() {
             )}
           </div>
         )}
+
+        {/* Reviews & Ratings */}
+        <div className="mb-8">
+          <Reviews tvShowId={String(show.id)} contentType="tv" contentTitle={show.name} />
+        </div>
       </div>
 
       <MobileTrailerDialog
