@@ -29,6 +29,7 @@ import {
 import Link from 'next/link'
 import Image from 'next/image'
 import MovieMatchmaker from '@/components/movie-matchmaker'
+import { StaggerGroup, StaggerItem } from '@/components/ui/fade-in'
 
 interface AIRecommendation {
   title: string
@@ -614,9 +615,8 @@ export default function DiscoveryPage() {
               className="btn-flickmate-secondary px-3 xs:px-4 py-2 xs:py-2.5 text-xs xs:text-sm font-medium transition-all flex-shrink-0"
               disabled={loading}
             >
-              <RefreshCw className={`w-3 h-3 xs:w-4 xs:h-4 mr-1.5 xs:mr-2 ${loading ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`w-3 h-3 xs:w-4 xs:h-4 sm:mr-2 ${loading ? 'animate-spin' : ''}`} />
               <span className="hidden sm:inline">Refresh</span>
-              <span className="sm:hidden">↻</span>
             </Button>
           </div>
 
@@ -634,10 +634,11 @@ export default function DiscoveryPage() {
               ))}
             </div>
           ) : (
-            <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-3 xs:gap-4 sm:gap-5 md:gap-6">
+            <StaggerGroup className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-3 xs:gap-4 sm:gap-5 md:gap-6">
               {recommendations.map((rec, index) => (
-                <Card key={index} className="card-flickmate hover:bg-flickmate-tertiary hover:border-flickmate-text-muted transition-all duration-300 overflow-hidden group rounded-lg hover:scale-105">
-                  <Link 
+                <StaggerItem key={index}>
+                <Card className="card-flickmate hover:bg-flickmate-tertiary hover:border-flickmate-text-muted transition-all duration-300 overflow-hidden group rounded-lg hover:scale-105">
+                  <Link
                     href={rec.tmdbData ? 
                       (rec.tmdbData.media_type === 'tv' ? `/tv/${rec.tmdbData.id}` : `/movies/${rec.tmdbData.id}`) :
                       '#'
@@ -673,7 +674,7 @@ export default function DiscoveryPage() {
                           {rec.genre}
                         </Badge>
                         {rec.tmdbData?.vote_average && (
-                          <div className="flex items-center text-yellow-400 flex-shrink-0">
+                          <div className="flex items-center text-flickmate-gold flex-shrink-0">
                             <Star className="w-3 h-3 xs:w-4 xs:h-4 fill-current mr-1" />
                             <span className="text-xs xs:text-sm">{rec.tmdbData.vote_average.toFixed(1)}</span>
                           </div>
@@ -685,8 +686,9 @@ export default function DiscoveryPage() {
                     </CardContent>
                   </Link>
                 </Card>
+                </StaggerItem>
               ))}
-            </div>
+            </StaggerGroup>
           )}
 
           {!loading && recommendations.length === 0 && (

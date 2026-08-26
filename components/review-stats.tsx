@@ -43,10 +43,10 @@ export function ReviewStats({
                       {averageRating.toFixed(1)}
                     </span>
                     <div className="flex flex-col items-start">
-                      <span className="text-xs text-flickmate-text-muted uppercase tracking-wider">
+                      <span className="text-xs text-flickmate-muted uppercase tracking-wider">
                         out of 10
                       </span>
-                      <div className="text-xs text-flickmate-text-muted">
+                      <div className="text-xs text-flickmate-muted">
                         {averageRating >= 8 ? '⭐ Excellent' : 
                          averageRating >= 6 ? '👍 Good' : 
                          averageRating >= 4 ? '👌 Fair' : '👎 Poor'}
@@ -57,22 +57,22 @@ export function ReviewStats({
                 <div className="mb-3">
                   <StarRating rating={averageRating} readonly size="sm" />
                 </div>
-                <p className="text-flickmate-text-secondary text-xs sm:text-sm font-medium">
+                <p className="text-flickmate-secondary text-xs sm:text-sm font-medium">
                   Based on {totalRatings.toLocaleString()} rating{totalRatings !== 1 ? 's' : ''}
                 </p>
               </>
             ) : (
               <div className="text-center lg:text-left py-4">
-                <Star className="w-6 h-6 sm:w-8 sm:h-8 text-flickmate-text-muted mx-auto lg:mx-0 mb-2" />
-                <p className="text-flickmate-text-secondary text-sm">No ratings yet</p>
+                <Star className="w-6 h-6 sm:w-8 sm:h-8 text-flickmate-muted mx-auto lg:mx-0 mb-2" />
+                <p className="text-flickmate-secondary text-sm">No ratings yet</p>
               </div>
             )}
 
             {totalReviews > 0 && (
               <div className="mt-3 sm:mt-4 pt-3 sm:pt-4 border-t border-flickmate">
                 <div className="flex items-center justify-center lg:justify-start gap-2">
-                  <MessageSquare className="w-3 h-3 sm:w-4 sm:h-4 text-flickmate-text-muted" />
-                  <span className="text-flickmate-text-secondary font-medium text-sm sm:text-base">
+                  <MessageSquare className="w-3 h-3 sm:w-4 sm:h-4 text-flickmate-muted" />
+                  <span className="text-flickmate-secondary font-medium text-sm sm:text-base">
                     {totalReviews} Review{totalReviews !== 1 ? 's' : ''}
                   </span>
                 </div>
@@ -118,7 +118,7 @@ export function ReviewStats({
                             style={{ width: `${percentage}%` }}
                           />
                         </div>
-                        <div className="absolute -top-6 left-0 text-xs text-flickmate-text-muted opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                        <div className="absolute -top-6 left-0 text-xs text-flickmate-muted opacity-0 group-hover:opacity-100 transition-opacity duration-200">
                           {percentage.toFixed(1)}%
                         </div>
                       </div>
@@ -126,7 +126,7 @@ export function ReviewStats({
                         <span className="text-flickmate font-medium text-xs sm:text-sm">
                           {count}
                         </span>
-                        <span className="text-flickmate-text-muted text-xs">
+                        <span className="text-flickmate-muted text-xs">
                           {count === 1 ? 'vote' : 'votes'}
                         </span>
                       </div>

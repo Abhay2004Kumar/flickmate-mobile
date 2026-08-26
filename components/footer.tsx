@@ -57,7 +57,7 @@ export default function Footer() {
               </div>
               <span className="text-2xl font-bold text-flickmate">FlickMate</span>
             </Link>
-            <p className="text-flickmate-text-muted mb-6 max-w-sm">
+            <p className="text-flickmate-muted mb-6 max-w-sm">
               Your ultimate destination for discovering amazing movies and TV shows. 
               Join our community of film enthusiasts and never miss a great story.
             </p>
@@ -68,7 +68,7 @@ export default function Footer() {
                   <a
                     key={social.name}
                     href={social.href}
-                    className="w-10 h-10 bg-flickmate-tertiary rounded-lg flex items-center justify-center text-flickmate-text-muted hover:text-flickmate hover:bg-flickmate-red transition-colors"
+                    className="w-10 h-10 bg-flickmate-tertiary rounded-lg flex items-center justify-center text-flickmate-muted hover:text-flickmate hover:bg-flickmate-red transition-colors"
                     aria-label={social.name}
                   >
                     <Icon className="w-5 h-5" />
@@ -105,13 +105,13 @@ export default function Footer() {
           <div>
             <h3 className="text-flickmate font-semibold mb-4">Support FlickMate</h3>
             <div className="space-y-4">
-              <p className="text-flickmate-text-muted text-sm">
+              <p className="text-flickmate-muted text-sm">
                 Help us keep FlickMate free and amazing for everyone. Your support means the world to us!
               </p>
               <div className="space-y-3">
                 <DonationButton />
               </div>
-              <div className="flex items-center gap-2 text-xs text-flickmate-text-muted">
+              <div className="flex items-center gap-2 text-xs text-flickmate-muted">
                 <CreditCard className="w-4 h-4" />
                 <span>Secure payments via Stripe</span>
               </div>
@@ -122,14 +122,14 @@ export default function Footer() {
         {/* Bottom Section */}
         <div className="border-t border-flickmate mt-12 pt-8">
           <div className="flex flex-col md:flex-row justify-between items-center gap-4">
-            <div className="flex items-center gap-6 text-flickmate-text-muted text-sm">
+            <div className="flex items-center gap-6 text-flickmate-muted text-sm">
               <p>&copy; 2025 FlickMate. All rights reserved.</p>
               <div className="flex items-center gap-2">
                 <Heart className="w-4 h-4 text-flickmate-red" />
                 <span>Made for movie lovers</span>
               </div>
             </div>
-            <div className="flex items-center gap-6 text-flickmate-text-muted text-sm">
+            <div className="flex items-center gap-6 text-flickmate-muted text-sm">
               <Link href="/privacy" className="footer-link-flickmate">
                 Privacy
               </Link>

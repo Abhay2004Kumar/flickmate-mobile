@@ -2,9 +2,9 @@ import { notFound } from 'next/navigation'
 import { QuizInterface } from '@/components/quiz-interface'
 
 interface QuizPageProps {
-  params: {
+  params: Promise<{
     id: string
-  }
+  }>
 }
 
 async function getQuiz(id: string) {
@@ -26,7 +26,8 @@ async function getQuiz(id: string) {
 }
 
 export default async function QuizPage({ params }: QuizPageProps) {
-  const quiz = await getQuiz(params.id)
+  const { id } = await params
+  const quiz = await getQuiz(id)
 
   if (!quiz) {
     notFound()
@@ -40,7 +41,8 @@ export default async function QuizPage({ params }: QuizPageProps) {
 }
 
 export async function generateMetadata({ params }: QuizPageProps) {
-  const quiz = await getQuiz(params.id)
+  const { id } = await params
+  const quiz = await getQuiz(id)
   
   if (!quiz) {
     return {

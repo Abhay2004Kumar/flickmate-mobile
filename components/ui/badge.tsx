@@ -12,7 +12,7 @@ const badgeVariants = cva(
         default:
           "border-transparent bg-flickmate-red text-white hover:bg-flickmate-red-hover",
         secondary:
-          "border-flickmate bg-transparent text-flickmate-text-secondary hover:bg-flickmate-tertiary",
+          "border-flickmate bg-transparent text-flickmate-secondary hover:bg-flickmate-tertiary",
         destructive:
           "border-transparent bg-flickmate-red text-white hover:bg-flickmate-red-hover",
         outline:

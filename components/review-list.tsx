@@ -327,9 +327,9 @@ export function ReviewList({ reviews, onEditReview, onDeleteReview, loading }: R
     return (
       <Card className="bg-flickmate-secondary border-flickmate backdrop-blur-xl shadow-2xl flat">
         <CardContent className="p-6 md:p-8 text-center">
-          <MessageSquare className="w-12 h-12 text-flickmate-text-muted mx-auto mb-4" />
+          <MessageSquare className="w-12 h-12 text-flickmate-muted mx-auto mb-4" />
           <h3 className="text-lg font-semibold text-flickmate mb-2">No Reviews Yet</h3>
-          <p className="text-flickmate-text-secondary">
+          <p className="text-flickmate-secondary">
             Be the first to share your thoughts about this movie!
           </p>
         </CardContent>
@@ -372,11 +372,11 @@ export function ReviewList({ reviews, onEditReview, onDeleteReview, loading }: R
                       )}
                     </div>
                     
-                    <div className="flex items-center gap-1 sm:gap-1.5 text-xs text-flickmate-text-muted">
+                    <div className="flex items-center gap-1 sm:gap-1.5 text-xs text-flickmate-muted">
                       <Calendar className="w-2.5 h-2.5 sm:w-3 sm:h-3 flex-shrink-0" />
                       <span className="truncate text-xs">{formatDistanceToNow(new Date(review.createdAt), { addSuffix: true })}</span>
                       {review.createdAt !== review.updatedAt && (
-                        <Badge variant="outline" className="text-xs border-flickmate text-flickmate-text-muted hidden md:inline-block flex-shrink-0">
+                        <Badge variant="outline" className="text-xs border-flickmate text-flickmate-muted hidden md:inline-block flex-shrink-0">
                           Edited
                         </Badge>
                       )}
@@ -390,7 +390,7 @@ export function ReviewList({ reviews, onEditReview, onDeleteReview, loading }: R
                       <Button 
                         variant="ghost" 
                         size="sm"
-                        className="text-flickmate-text-muted hover:text-flickmate h-6 w-6 sm:h-8 sm:w-8 p-0 btn-touch flex-shrink-0"
+                        className="text-flickmate-muted hover:text-flickmate h-6 w-6 sm:h-8 sm:w-8 p-0 btn-touch flex-shrink-0"
                       >
                         <MoreVertical className="w-3 h-3 sm:w-4 sm:h-4" />
                       </Button>
@@ -468,7 +468,7 @@ export function ReviewList({ reviews, onEditReview, onDeleteReview, loading }: R
                         variant="ghost"
                         size="sm"
                         onClick={() => toggleSpoiler(review.id)}
-                        className="text-flickmate-text-muted hover:text-flickmate h-6 sm:h-8 px-1 sm:px-2 text-xs flex-shrink-0"
+                        className="text-flickmate-muted hover:text-flickmate h-6 sm:h-8 px-1 sm:px-2 text-xs flex-shrink-0"
                       >
                         <EyeOff className="w-2.5 h-2.5 sm:w-3 sm:h-3 mr-0.5 sm:mr-1" />
                         Hide
@@ -476,7 +476,7 @@ export function ReviewList({ reviews, onEditReview, onDeleteReview, loading }: R
                     </div>
                   )}
                   
-                  <p className="text-flickmate-text-secondary leading-relaxed whitespace-pre-wrap text-xs sm:text-sm md:text-base break-words">
+                  <p className="text-flickmate-secondary leading-relaxed whitespace-pre-wrap text-xs sm:text-sm md:text-base break-words">
                     {review.content}
                   </p>
                 </div>
@@ -491,7 +491,7 @@ export function ReviewList({ reviews, onEditReview, onDeleteReview, loading }: R
                     className={`flex items-center gap-1.5 sm:gap-2 transition-colors text-sm ${
                       likeStatuses[review.id]?.isLiked 
                         ? 'text-red-400 hover:text-red-300' 
-                        : 'text-flickmate-text-muted hover:text-flickmate-red'
+                        : 'text-flickmate-muted hover:text-flickmate-red'
                     } ${!session?.user || session.user.id === review.user.id ? 'opacity-50 cursor-not-allowed' : ''}`}
                   >
                     <Heart 
@@ -501,13 +501,13 @@ export function ReviewList({ reviews, onEditReview, onDeleteReview, loading }: R
                       {likeStatuses[review.id]?.likesCount ?? review.likesCount}
                     </span>
                     {!session?.user && (
-                      <span className="text-xs text-flickmate-text-muted">Sign in to like</span>
+                      <span className="text-xs text-flickmate-muted">Sign in to like</span>
                     )}
                   </button>
                   
                   <button 
                     onClick={() => toggleComments(review.id)}
-                    className="flex items-center gap-1.5 sm:gap-2 text-flickmate-text-muted hover:text-flickmate-red transition-colors text-sm"
+                    className="flex items-center gap-1.5 sm:gap-2 text-flickmate-muted hover:text-flickmate-red transition-colors text-sm"
                   >
                     <MessageSquare className="w-4 h-4" />
                     <span className="text-sm">
@@ -543,7 +543,7 @@ export function ReviewList({ reviews, onEditReview, onDeleteReview, loading }: R
                                   ...prev, 
                                   [review.id]: e.target.value 
                                 }))}
-                                className="bg-flickmate-tertiary/50 border-flickmate text-flickmate-text-secondary placeholder-flickmate-text-muted resize-none pr-10 sm:pr-12 text-sm"
+                                className="bg-flickmate-tertiary/50 border-flickmate text-flickmate-secondary placeholder-flickmate-text-muted resize-none pr-10 sm:pr-12 text-sm"
                                 rows={2}
                                 maxLength={1000}
                               />
@@ -553,7 +553,7 @@ export function ReviewList({ reviews, onEditReview, onDeleteReview, loading }: R
                             </div>
                             {/* Quick Reactions */}
                             <div className="flex items-center gap-0.5 sm:gap-1 mt-2 mb-2 overflow-x-auto">
-                              <span className="text-xs text-flickmate-text-muted mr-1 sm:mr-2 flex-shrink-0">Quick:</span>
+                              <span className="text-xs text-flickmate-muted mr-1 sm:mr-2 flex-shrink-0">Quick:</span>
                               {['🎬', '⭐', '🔥', '😍', '😱', '😭', '😂'].map((emoji) => (
                                 <button
                                   key={emoji}
@@ -569,7 +569,7 @@ export function ReviewList({ reviews, onEditReview, onDeleteReview, loading }: R
                             
                             <div className="flex justify-between items-center gap-2">
                               <div className="flex items-center gap-3">
-                                <span className="text-xs text-flickmate-text-muted">
+                                <span className="text-xs text-flickmate-muted">
                                   {(newComment[review.id] || '').length}/1000
                                 </span>
                               </div>
@@ -593,12 +593,12 @@ export function ReviewList({ reviews, onEditReview, onDeleteReview, loading }: R
 
                       {!session?.user && (
                         <div className="text-center py-4">
-                          <p className="text-flickmate-text-secondary text-sm mb-2">Sign in to comment on this review</p>
+                          <p className="text-flickmate-secondary text-sm mb-2">Sign in to comment on this review</p>
                           <Button 
                             onClick={() => signIn('google', { callbackUrl: window.location.href })}
                             size="sm" 
                             variant="outline" 
-                            className="border-flickmate text-flickmate-text-secondary hover:bg-flickmate-border hover:text-flickmate flat"
+                            className="border-flickmate text-flickmate-secondary hover:bg-flickmate-border hover:text-flickmate flat"
                           >
                             Sign In
                           </Button>
@@ -634,14 +634,14 @@ export function ReviewList({ reviews, onEditReview, onDeleteReview, loading }: R
                                 </Avatar>
                                 <div className="flex-1 min-w-0">
                                   <div className="flex items-center gap-1.5 sm:gap-2 mb-1">
-                                    <span className="font-medium text-flickmate-text-secondary text-xs sm:text-sm truncate">
+                                    <span className="font-medium text-flickmate-secondary text-xs sm:text-sm truncate">
                                       {commentAuthorName}
                                     </span>
-                                    <span className="text-xs text-flickmate-text-muted flex-shrink-0">
+                                    <span className="text-xs text-flickmate-muted flex-shrink-0">
                                       {formatDistanceToNow(new Date(comment.createdAt), { addSuffix: true })}
                                     </span>
                                   </div>
-                                  <p className="text-flickmate-text-secondary text-xs sm:text-sm leading-relaxed whitespace-pre-wrap break-words">
+                                  <p className="text-flickmate-secondary text-xs sm:text-sm leading-relaxed whitespace-pre-wrap break-words">
                                     {comment.content}
                                   </p>
                                 </div>
@@ -650,7 +650,7 @@ export function ReviewList({ reviews, onEditReview, onDeleteReview, loading }: R
                           })}
                         </div>
                       ) : showComments[review.id] && (
-                        <p className="text-flickmate-text-secondary text-sm text-center py-4">
+                        <p className="text-flickmate-secondary text-sm text-center py-4">
                           No comments yet. Be the first to comment!
                         </p>
                       )}

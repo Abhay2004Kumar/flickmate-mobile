@@ -174,7 +174,7 @@ export default function PrivacyPolicyPage() {
           <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-flickmate mb-4 md:mb-6">
             Privacy Policy
           </h1>
-          <p className="text-lg md:text-xl text-flickmate-text-secondary mb-8 md:mb-12 max-w-3xl mx-auto leading-relaxed">
+          <p className="text-lg md:text-xl text-flickmate-secondary mb-8 md:mb-12 max-w-3xl mx-auto leading-relaxed">
             Your privacy is important to us. This policy explains how we collect, use, and protect your information when you use FlickMate.
           </p>
           
@@ -209,7 +209,7 @@ export default function PrivacyPolicyPage() {
                   <Eye className="w-8 h-8 md:w-10 md:h-10 text-blue-400" />
                 </div>
                 <h3 className="font-semibold text-flickmate mb-3 text-lg md:text-xl">What We Collect</h3>
-                <p className="text-flickmate-text-secondary text-sm md:text-base leading-relaxed">
+                <p className="text-flickmate-secondary text-sm md:text-base leading-relaxed">
                   Account info, usage data, and preferences to provide personalized recommendations
                 </p>
               </div>
@@ -218,7 +218,7 @@ export default function PrivacyPolicyPage() {
                   <Lock className="w-8 h-8 md:w-10 md:h-10 text-green-400" />
                 </div>
                 <h3 className="font-semibold text-flickmate mb-3 text-lg md:text-xl">How We Protect</h3>
-                <p className="text-flickmate-text-secondary text-sm md:text-base leading-relaxed">
+                <p className="text-flickmate-secondary text-sm md:text-base leading-relaxed">
                   Industry-standard encryption, secure servers, and strict access controls
                 </p>
               </div>
@@ -227,7 +227,7 @@ export default function PrivacyPolicyPage() {
                   <UserCheck className="w-8 h-8 md:w-10 md:h-10 text-flickmate-red" />
                 </div>
                 <h3 className="font-semibold text-flickmate mb-3 text-lg md:text-xl">Your Control</h3>
-                <p className="text-flickmate-text-secondary text-sm md:text-base leading-relaxed">
+                <p className="text-flickmate-secondary text-sm md:text-base leading-relaxed">
                   Full control over your data with privacy settings and deletion options
                 </p>
               </div>
@@ -264,7 +264,7 @@ export default function PrivacyPolicyPage() {
                         <h4 className="font-semibold text-flickmate mb-3 md:mb-4 text-lg md:text-xl group-hover/item:text-flickmate-red transition-colors duration-300">
                           {item.subtitle}
                         </h4>
-                        <p className="text-flickmate-text-secondary leading-relaxed text-base md:text-lg">
+                        <p className="text-flickmate-secondary leading-relaxed text-base md:text-lg">
                           {item.text}
                         </p>
                       </div>
@@ -285,18 +285,18 @@ export default function PrivacyPolicyPage() {
             </CardTitle>
           </CardHeader>
           <CardContent className="text-center">
-            <p className="text-flickmate-text-secondary mb-8 md:mb-10 text-base md:text-lg leading-relaxed max-w-2xl mx-auto">
+            <p className="text-flickmate-secondary mb-8 md:mb-10 text-base md:text-lg leading-relaxed max-w-2xl mx-auto">
               If you have any questions about this Privacy Policy or how we handle your data, please don&apos;t hesitate to contact us.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 md:gap-6 justify-center max-w-2xl mx-auto">
               <button className="bg-flickmate-red hover:bg-flickmate-red-hover text-white px-6 md:px-8 py-3 md:py-4 rounded-xl font-semibold transition-all duration-300 hover:scale-105 shadow-lg text-base md:text-lg">
                 Contact Privacy Team
               </button>
-              <button className="border-2 border-flickmate hover:border-flickmate-red text-flickmate-text-secondary hover:text-flickmate bg-flickmate-tertiary hover:bg-flickmate-border px-6 md:px-8 py-3 md:py-4 rounded-xl font-semibold transition-all duration-300 hover:scale-105 text-base md:text-lg">
+              <button className="border-2 border-flickmate hover:border-flickmate-red text-flickmate-secondary hover:text-flickmate bg-flickmate-tertiary hover:bg-flickmate-border px-6 md:px-8 py-3 md:py-4 rounded-xl font-semibold transition-all duration-300 hover:scale-105 text-base md:text-lg">
                 privacy@flickmate.com
               </button>
             </div>
-            <p className="text-flickmate-text-muted text-sm md:text-base mt-6 md:mt-8">
+            <p className="text-flickmate-muted text-sm md:text-base mt-6 md:mt-8">
               We typically respond to privacy inquiries within 48 hours
             </p>
           </CardContent>

@@ -37,7 +37,7 @@ function SelectTrigger({
       data-slot="select-trigger"
       data-size={size}
       className={cn(
-        "border-flickmate data-[placeholder]:text-flickmate-text-muted [&_svg:not([class*='text-'])]:text-flickmate-text-muted focus-visible:border-flickmate-red focus-visible:ring-flickmate-red/20 aria-invalid:ring-flickmate-red/20 aria-invalid:border-flickmate-red bg-flickmate-tertiary hover:bg-flickmate-border flex w-fit items-center justify-between gap-2 rounded-md border px-3 py-2 text-sm whitespace-nowrap transition-all outline-none focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50 data-[size=default]:h-9 data-[size=sm]:h-8 *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-2 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 text-flickmate flat",
+        "border-flickmate data-[placeholder]:text-flickmate-muted [&_svg:not([class*='text-'])]:text-flickmate-muted focus-visible:border-flickmate-red focus-visible:ring-flickmate-red/20 aria-invalid:ring-flickmate-red/20 aria-invalid:border-flickmate-red bg-flickmate-tertiary hover:bg-flickmate-border flex w-fit items-center justify-between gap-2 rounded-md border px-3 py-2 text-sm whitespace-nowrap transition-all outline-none focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50 data-[size=default]:h-9 data-[size=sm]:h-8 *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-2 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 text-flickmate flat",
         // Enhanced mobile touch targets
         "min-h-[44px] sm:min-h-0 text-base sm:text-sm py-3 sm:py-2",
         className
@@ -111,7 +111,7 @@ function SelectItem({
     <SelectPrimitive.Item
       data-slot="select-item"
       className={cn(
-        "text-flickmate hover:bg-flickmate-tertiary focus:bg-flickmate-tertiary [&_svg:not([class*='text-'])]:text-flickmate-text-muted relative flex w-full cursor-default items-center gap-2 rounded-md py-2.5 pr-8 pl-3 text-base outline-hidden select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2 border-l-2 border-transparent hover:border-flickmate-red",
+        "text-flickmate hover:bg-flickmate-tertiary focus:bg-flickmate-tertiary [&_svg:not([class*='text-'])]:text-flickmate-muted relative flex w-full cursor-default items-center gap-2 rounded-md py-2.5 pr-8 pl-3 text-base outline-hidden select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2 border-l-2 border-transparent hover:border-flickmate-red",
         // Enhanced mobile touch targets and typography
         "sm:py-1.5 sm:pl-2 sm:text-sm min-h-[44px] sm:min-h-0 font-medium sm:font-normal",
         // Enhanced mobile active states

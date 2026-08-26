@@ -19,18 +19,16 @@ import {
   Shield, 
   Bell, 
   Palette, 
-  Trash2, 
-  LogOut, 
-  Save, 
-  ArrowLeft, 
-  Film, 
+  Trash2,
+  LogOut,
+  Save,
+  ArrowLeft,
   Camera,
   AlertTriangle,
   Moon,
   Sun,
   Smartphone
 } from 'lucide-react'
-import Link from 'next/link'
 
 interface UserSettings {
   profile: {
@@ -273,7 +271,7 @@ export default function SettingsPage() {
     return (
       <div className="min-h-screen bg-flickmate flex items-center justify-center">
         <div className="text-center">
-          <Settings className="w-16 h-16 text-flickmate-text-muted mx-auto mb-4" />
+          <Settings className="w-16 h-16 text-flickmate-muted mx-auto mb-4" />
           <h1 className="text-2xl font-bold text-flickmate mb-4">Settings not found</h1>
           <Button onClick={() => router.back()} variant="outline">
             <ArrowLeft className="w-4 h-4 mr-2" />
@@ -285,40 +283,16 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-flickmate">
-      {/* Navigation Header */}
-      <nav className="sticky top-0 z-50 backdrop-blur-md bg-flickmate-secondary/80 border-b border-flickmate">
-        <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-          <div className="flex items-center space-x-4">
-            <Button 
-              onClick={() => router.back()}
-              variant="ghost" 
-              size="sm"
-            >
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Back
-            </Button>
-            <Link href="/" className="flex items-center space-x-2">
-              <div className="w-8 h-8 bg-flickmate-red rounded-lg flex items-center justify-center">
-                <Film className="w-5 h-5 text-white" />
-              </div>
-              <span className="text-xl font-bold text-flickmate">
-                FlickMate
-              </span>
-            </Link>
+    <div className="container mx-auto px-4 py-8">
+        <div className="flex items-center justify-between mb-8">
+          <div className="flex items-center">
+            <Settings className="w-8 h-8 mr-3 text-flickmate-red" />
+            <h1 className="text-4xl font-bold text-flickmate">Settings</h1>
           </div>
-          
           <Button onClick={saveSettings} disabled={saving} className="bg-green-600 hover:bg-green-700 text-white">
             <Save className="w-4 h-4 mr-2" />
             {saving ? 'Saving...' : 'Save Changes'}
           </Button>
-        </div>
-      </nav>
-
-      <div className="container mx-auto px-4 py-8">
-        <div className="flex items-center mb-8">
-          <Settings className="w-8 h-8 mr-3 text-flickmate-red" />
-          <h1 className="text-4xl font-bold text-flickmate">Settings</h1>
         </div>
 
         <Tabs defaultValue="profile" className="tabs-flickmate space-y-6">
@@ -723,6 +697,5 @@ export default function SettingsPage() {
           </TabsContent>
         </Tabs>
       </div>
-    </div>
   )
 }

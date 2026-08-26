@@ -26,7 +26,7 @@ function TabsList({
     <TabsPrimitive.List
       data-slot="tabs-list"
       className={cn(
-        "bg-flickmate-tertiary text-flickmate-text-muted inline-flex h-9 w-fit items-center justify-center rounded-lg p-[3px] flat",
+        "bg-flickmate-tertiary text-flickmate-muted inline-flex h-9 w-fit items-center justify-center rounded-lg p-[3px] flat",
         className
       )}
       {...props}
@@ -42,7 +42,7 @@ function TabsTrigger({
     <TabsPrimitive.Trigger
       data-slot="tabs-trigger"
       className={cn(
-        "data-[state=active]:bg-flickmate-red data-[state=active]:text-white focus-visible:border-flickmate-red focus-visible:ring-flickmate-red/20 text-flickmate-text-muted inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-md border border-transparent px-2 py-1 text-sm font-medium whitespace-nowrap transition-all focus-visible:ring-[3px] focus-visible:outline-1 disabled:pointer-events-none disabled:opacity-50 hover:text-flickmate [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 flat",
+        "data-[state=active]:bg-flickmate-red data-[state=active]:text-white focus-visible:border-flickmate-red focus-visible:ring-flickmate-red/20 text-flickmate-muted inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-md border border-transparent px-2 py-1 text-sm font-medium whitespace-nowrap transition-all focus-visible:ring-[3px] focus-visible:outline-1 disabled:pointer-events-none disabled:opacity-50 hover:text-flickmate [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 flat",
         className
       )}
       {...props}

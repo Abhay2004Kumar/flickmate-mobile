@@ -172,7 +172,7 @@ export function Reviews({ movieId, tvShowId, contentType }: ReviewsProps) {
             <Button
               onClick={() => signIn('google', { callbackUrl: window.location.href })}
               variant="outline"
-              className="border-flickmate text-flickmate-text-secondary hover:bg-flickmate-border hover:text-flickmate flat text-xs sm:text-sm md:text-base px-2 sm:px-3 md:px-4 py-1.5 sm:py-2 md:py-2.5 h-8 sm:h-9 md:h-10 whitespace-nowrap"
+              className="border-flickmate text-flickmate-secondary hover:bg-flickmate-border hover:text-flickmate flat text-xs sm:text-sm md:text-base px-2 sm:px-3 md:px-4 py-1.5 sm:py-2 md:py-2.5 h-8 sm:h-9 md:h-10 whitespace-nowrap"
             >
               <LogIn className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
               <span className="hidden md:inline">Sign in to Review</span>
@@ -214,11 +214,11 @@ export function Reviews({ movieId, tvShowId, contentType }: ReviewsProps) {
       {!session?.user && status !== 'loading' && !loading && (
         <Card className="bg-flickmate-secondary border-flickmate backdrop-blur-xl shadow-2xl flat">
           <CardContent className="p-6 md:p-8 text-center">
-            <LogIn className="w-12 h-12 text-flickmate-text-muted mx-auto mb-4" />
+            <LogIn className="w-12 h-12 text-flickmate-muted mx-auto mb-4" />
             <h3 className="text-lg font-semibold text-flickmate mb-2">
               Join the Conversation
             </h3>
-            <p className="text-flickmate-text-secondary mb-4">
+            <p className="text-flickmate-secondary mb-4">
               Sign in to share your thoughts and read what others are saying about this movie.
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
@@ -229,7 +229,7 @@ export function Reviews({ movieId, tvShowId, contentType }: ReviewsProps) {
                 Sign In to Write Review
               </Button>
               <Link href={`/auth/signup?callbackUrl=${encodeURIComponent(window.location.href)}`}>
-                <Button variant="outline" className="border-flickmate text-flickmate-text-secondary hover:bg-flickmate-border hover:text-flickmate w-full sm:w-auto flat">
+                <Button variant="outline" className="border-flickmate text-flickmate-secondary hover:bg-flickmate-border hover:text-flickmate w-full sm:w-auto flat">
                   Create Account
                 </Button>
               </Link>
@@ -254,7 +254,7 @@ export function Reviews({ movieId, tvShowId, contentType }: ReviewsProps) {
               <Button
                 onClick={loadMoreReviews}
                 variant="outline"
-                className="border-flickmate text-flickmate-text-secondary hover:bg-flickmate-border hover:text-flickmate flat"
+                className="border-flickmate text-flickmate-secondary hover:bg-flickmate-border hover:text-flickmate flat"
               >
                 Load More Reviews ({reviewData.pagination.total - reviewData.reviews.length} remaining)
               </Button>

@@ -154,7 +154,7 @@ export function ReviewForm({ movieId, tvShowId, contentType, existingReview, onS
               maxLength={2000}
               required
             />
-            <p className="text-xs text-flickmate-text-muted mt-1">
+            <p className="text-xs text-flickmate-muted mt-1">
               {formData.content.length}/2000 characters
             </p>
           </div>
@@ -201,7 +201,7 @@ export function ReviewForm({ movieId, tvShowId, contentType, existingReview, onS
                 type="button"
                 variant="outline"
                 onClick={onCancel}
-                className="flex-1 border-flickmate text-flickmate-text-secondary hover:bg-flickmate-border hover:text-flickmate flat text-sm sm:text-base py-2.5 sm:py-3"
+                className="flex-1 border-flickmate text-flickmate-secondary hover:bg-flickmate-border hover:text-flickmate flat text-sm sm:text-base py-2.5 sm:py-3"
               >
                 Cancel
               </Button>

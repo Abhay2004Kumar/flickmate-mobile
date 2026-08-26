@@ -116,12 +116,12 @@ export function StarRating({
             <span className="text-lg sm:text-xl font-bold bg-gradient-to-r from-amber-400 to-amber-600 bg-clip-text text-transparent">
               {rating > 0 ? rating : '—'}
             </span>
-            <span className="text-sm text-flickmate-text-muted font-medium">
+            <span className="text-sm text-flickmate-muted font-medium">
               / 10
             </span>
           </div>
           {rating > 0 && (
-            <div className="text-xs text-flickmate-text-muted">
+            <div className="text-xs text-flickmate-muted">
               ({rating >= 8 ? 'Excellent' : rating >= 6 ? 'Good' : rating >= 4 ? 'Fair' : 'Poor'})
             </div>
           )}

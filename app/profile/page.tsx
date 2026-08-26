@@ -24,7 +24,6 @@ import {
   Bookmark,
   Trophy,
   BarChart3,
-  Settings,
   ArrowLeft,
   Save,
   X
@@ -240,7 +239,7 @@ export default function ProfilePage() {
     return (
       <div className="min-h-screen bg-flickmate flex items-center justify-center">
         <div className="text-center">
-          <User className="w-16 h-16 text-flickmate-text-muted mx-auto mb-4" />
+          <User className="w-16 h-16 text-flickmate-muted mx-auto mb-4" />
           <h1 className="text-2xl font-bold text-flickmate mb-4">Profile not found</h1>
           <Button onClick={() => router.back()} variant="outline">
             <ArrowLeft className="w-4 h-4 mr-2" />
@@ -252,41 +251,7 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="min-h-screen bg-flickmate">
-      {/* Navigation Header */}
-      <nav className="sticky top-0 z-50 backdrop-blur-md bg-flickmate-secondary/80 border-b border-flickmate">
-        <div className="container-mobile mx-auto py-3 sm:py-4 flex items-center justify-between">
-          <div className="flex items-center space-x-2 sm:space-x-4">
-            <Button 
-              onClick={() => router.back()}
-              variant="ghost" 
-              size="sm"
-            >
-              <ArrowLeft className="w-4 h-4 mr-1 sm:mr-2" />
-              <span className="hidden sm:inline">Back</span>
-            </Button>
-            <Link href="/" className="flex items-center space-x-2">
-              <div className="w-6 h-6 sm:w-8 sm:h-8 bg-flickmate-red rounded-lg flex items-center justify-center">
-                <Film className="w-3 h-3 sm:w-5 sm:h-5 text-white" />
-              </div>
-              <span className="text-lg sm:text-xl font-bold text-flickmate">
-                FlickMate
-              </span>
-            </Link>
-          </div>
-          
-          <div className="flex items-center">
-            <Link href="/settings">
-              <Button variant="ghost" size="sm">
-                <Settings className="w-4 h-4 sm:mr-2" />
-                <span className="hidden sm:inline">Settings</span>
-              </Button>
-            </Link>
-          </div>
-        </div>
-      </nav>
-
-      <div className="container-mobile mx-auto py-4 sm:py-6 md:py-8">
+    <div className="container-mobile mx-auto py-4 sm:py-6 md:py-8">
         {/* Profile Header */}
         <Card className="profile-header-flickmate shadow-xl mb-6 sm:mb-8">
           <CardContent className="p-4 sm:p-6 md:p-8">
@@ -350,22 +315,22 @@ export default function ProfilePage() {
                   </div>
                 ) : (
                   <>
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <h1 className="text-3xl font-bold text-flickmate">{profile.name}</h1>
-                        <p className="text-flickmate-text-muted">{profile.email}</p>
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-center sm:text-left">
+                      <div className="min-w-0">
+                        <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-flickmate break-words">{profile.name}</h1>
+                        <p className="text-flickmate-muted text-sm sm:text-base break-words">{profile.email}</p>
                       </div>
-                      <Button onClick={() => setEditing(true)} variant="outline" size="sm">
+                      <Button onClick={() => setEditing(true)} variant="outline" size="sm" className="mx-auto sm:mx-0 shrink-0">
                         <Edit className="w-4 h-4 mr-2" />
                         Edit Profile
                       </Button>
                     </div>
                     
                     {profile.bio && (
-                      <p className="text-flickmate-text-secondary">{profile.bio}</p>
+                      <p className="text-flickmate-secondary">{profile.bio}</p>
                     )}
                     
-                    <div className="flex flex-wrap gap-4 text-sm text-flickmate-text-muted">
+                    <div className="flex flex-wrap gap-4 text-sm text-flickmate-muted">
                       {profile.location && (
                         <span className="flex items-center">
                           <User className="w-4 h-4 mr-1" />
@@ -384,9 +349,9 @@ export default function ProfilePage() {
           </CardContent>
         </Card>
 
-        <div className="grid lg:grid-cols-3 gap-8">
+        <div className="grid lg:grid-cols-3 gap-8 min-w-0">
           {/* Main Content */}
-          <div className="lg:col-span-2 space-y-8">
+          <div className="lg:col-span-2 space-y-8 min-w-0">
             {/* Stats Cards */}
             <div className="grid md:grid-cols-2 gap-4">
               <Card className="profile-stat-flickmate">
@@ -428,29 +393,26 @@ export default function ProfilePage() {
                             height={48}
                           />
                         ) : (
-                          <div className="w-full h-full bg-flickmate-border rounded flex items-center justify-center text-flickmate-text-muted">
+                          <div className="w-full h-full bg-flickmate-border rounded flex items-center justify-center text-flickmate-muted">
                             {activity.media_type === 'movie' ? <Film className="w-6 h-6" /> : <Tv className="w-6 h-6" />}
                           </div>
                         )}
                       </div>
-                      
-                      <div className="flex-1">
-                        <div className="flex items-center gap-2 text-flickmate font-medium">
+
+                      <div className="flex-1 min-w-0">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-flickmate font-medium">
                           {getActivityIcon(activity.type)}
                           <span className="capitalize">{activity.type.replace('_', ' ')}</span>
-                          <span className="text-flickmate-text-muted">•</span>
-                          <span>{activity.title}</span>
+                          <span className="text-flickmate-muted">•</span>
+                          <span className="break-words">{activity.title}</span>
                           {activity.rating && (
-                            <>
-                              <span className="text-flickmate-text-muted">•</span>
-                              <div className="flex items-center text-yellow-400">
-                                <Star className="w-4 h-4 fill-current mr-1" />
-                                {activity.rating}/10
-                              </div>
-                            </>
+                            <div className="flex items-center text-yellow-400 shrink-0">
+                              <Star className="w-4 h-4 fill-current mr-1" />
+                              {activity.rating}/10
+                            </div>
                           )}
                         </div>
-                        <div className="text-sm text-flickmate-text-muted">
+                        <div className="text-sm text-flickmate-muted">
                           {new Date(activity.timestamp).toLocaleDateString()}
                         </div>
                       </div>
@@ -458,9 +420,9 @@ export default function ProfilePage() {
                   ))
                 ) : (
                   <div className="text-center py-8">
-                    <BarChart3 className="w-12 h-12 text-flickmate-text-muted mx-auto mb-4" />
-                    <p className="text-flickmate-text-muted">No recent activity yet</p>
-                    <p className="text-sm text-flickmate-text-secondary">Start watching movies and TV shows to see your activity here!</p>
+                    <BarChart3 className="w-12 h-12 text-flickmate-muted mx-auto mb-4" />
+                    <p className="text-flickmate-muted">No recent activity yet</p>
+                    <p className="text-sm text-flickmate-secondary">Start watching movies and TV shows to see your activity here!</p>
                   </div>
                 )}
               </CardContent>
@@ -479,11 +441,11 @@ export default function ProfilePage() {
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="flex justify-between items-center">
-                  <span className="text-flickmate-text-muted">Watchlist</span>
+                  <span className="text-flickmate-muted">Watchlist</span>
                   <span className="text-flickmate font-semibold">{profile.stats.watchlistCount} items</span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-flickmate-text-muted">Reviews</span>
+                  <span className="text-flickmate-muted">Reviews</span>
                   <span className="text-flickmate font-semibold">{profile.stats.reviewsCount} written</span>
                 </div>
               </CardContent>
@@ -527,6 +489,6 @@ export default function ProfilePage() {
           </div>
         </div>
       </div>
-    </div>
   )
 }
+

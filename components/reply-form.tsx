@@ -53,9 +53,9 @@ export function ReplyForm({
     return (
       <div className="flex items-center justify-center p-6 card-flickmate">
         <div className="text-center">
-          <MessageSquare className="w-8 h-8 mx-auto mb-2 text-flickmate-text-muted" />
+          <MessageSquare className="w-8 h-8 mx-auto mb-2 text-flickmate-muted" />
           <p className="text-flickmate mb-2">Join the conversation</p>
-          <p className="text-sm text-flickmate-text-muted">Sign in to reply to this discussion</p>
+          <p className="text-sm text-flickmate-muted">Sign in to reply to this discussion</p>
         </div>
       </div>
     )
@@ -122,7 +122,7 @@ export function ReplyForm({
           />
           
           <div className="flex items-center justify-between">
-            <div className="text-xs text-flickmate-text-muted">
+            <div className="text-xs text-flickmate-muted">
               {parentId ? 'Replying to a comment' : 'Adding a reply to the discussion'}
             </div>
             
@@ -133,7 +133,7 @@ export function ReplyForm({
                   variant="ghost"
                   size="sm"
                   onClick={onCancel}
-                  className="text-flickmate-text-muted hover:text-flickmate"
+                  className="text-flickmate-muted hover:text-flickmate"
                   disabled={isSubmitting}
                 >
                   Cancel

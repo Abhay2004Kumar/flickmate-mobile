@@ -9,8 +9,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Input } from '@/components/ui/input'
-import { 
+import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -29,19 +28,16 @@ import {
   AlertDialogTrigger
 } from '@/components/ui/alert-dialog'
 import { 
-  MessageSquare, 
-  BarChart3, 
-  Trophy, 
-  Award, 
-  Users, 
-  Search,
+  MessageSquare,
+  BarChart3,
+  Trophy,
+  Award,
   MessageCircle,
   Clock,
   Crown,
   Medal,
   Target,
   CheckCircle,
-  ArrowLeft,
   MoreVertical,
   Edit,
   Trash2,
@@ -177,7 +173,6 @@ export default function CommunityPage() {
   })
   const [loading, setLoading] = useState(true)
   const [statsLoading, setStatsLoading] = useState(true)
-  const [searchQuery, setSearchQuery] = useState('')
   // Track which data has been loaded to avoid unnecessary re-fetching
   const [loadedTabs, setLoadedTabs] = useState<Set<string>>(new Set())
 
@@ -448,79 +443,7 @@ export default function CommunityPage() {
   }
 
   return (
-    <div className="min-h-screen bg-flickmate mobile-scroll">
-      {/* Navigation Header */}
-      <nav className="sticky top-0 z-50 backdrop-blur-md bg-black/20 border-b border-white/10">
-        <div className="container-mobile mx-auto px-4 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-2 sm:space-x-4">
-              <Button 
-                variant="ghost" 
-                size="sm" 
-                onClick={() => router.back()} 
-                className="text-gray-300 hover:text-white p-2 sm:px-3"
-              >
-                <ArrowLeft className="w-4 h-4 sm:mr-2" />
-                <span className="hidden sm:inline">Back</span>
-              </Button>
-              <h1 className="text-lg sm:text-xl font-bold text-white flex items-center">
-                <Users className="w-5 h-5 sm:w-6 sm:h-6 mr-1 sm:mr-2 text-flickmate-red" />
-                <span className="hidden xs:inline">Community</span>
-              </h1>
-            </div>
-            
-            <div className="flex items-center space-x-2">
-              {/* Mobile Search Toggle */}
-              <Button
-                variant="ghost"
-                size="sm"
-                className="sm:hidden text-gray-300 hover:text-white p-2"
-                onClick={() => {
-                  const searchInput = document.getElementById('mobile-search-input')
-                  const searchContainer = document.getElementById('mobile-search-container')
-                  if (searchContainer?.classList.contains('hidden')) {
-                    searchContainer.classList.remove('hidden')
-                    searchInput?.focus()
-                  } else {
-                    searchContainer?.classList.add('hidden')
-                  }
-                }}
-              >
-                <Search className="w-4 h-4" />
-              </Button>
-              
-              {/* Desktop Search */}
-              <div className="relative hidden sm:block">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
-                <Input
-                  type="search"
-                  placeholder="Search community..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10 w-48 lg:w-64 input-flickmate"
-                />
-              </div>
-            </div>
-          </div>
-          
-          {/* Mobile Search Bar */}
-          <div id="mobile-search-container" className="hidden sm:hidden mt-3">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
-              <Input
-                id="mobile-search-input"
-                type="search"
-                placeholder="Search community..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10 w-full input-flickmate"
-              />
-            </div>
-          </div>
-        </div>
-      </nav>
-
-      <div className="container-mobile mx-auto px-4 py-6">
+    <div className="container-mobile mx-auto px-4 py-6">
         {/* Community Stats */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 mb-8">
           <Card className="card-flickmate">
@@ -533,7 +456,7 @@ export default function CommunityPage() {
                   formatNumber(communityStats.discussions)
                 )}
               </div>
-              <div className="text-xs sm:text-sm text-gray-300">Discussions</div>
+              <div className="text-xs sm:text-sm text-flickmate-secondary">Discussions</div>
             </CardContent>
           </Card>
           
@@ -691,7 +614,7 @@ export default function CommunityPage() {
                             {session?.user?.id === discussion.userId && (
                               <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
-                                  <Button variant="ghost" size="sm" className="h-8 w-8 p-0 text-gray-400 hover:text-white">
+                                  <Button variant="ghost" size="sm" className="h-8 w-8 p-0 text-flickmate-muted hover:text-white">
                                     <MoreVertical className="h-4 w-4" />
                                   </Button>
                                 </DropdownMenuTrigger>
@@ -702,7 +625,7 @@ export default function CommunityPage() {
                                     trigger={
                                       <DropdownMenuItem 
                                         onSelect={(e) => e.preventDefault()}
-                                        className="text-gray-300 hover:text-white hover:bg-slate-800/50 cursor-pointer"
+                                        className="text-flickmate-secondary hover:text-white hover:bg-slate-800/50 cursor-pointer"
                                       >
                                         <Edit className="mr-2 h-4 w-4" />
                                         Edit Discussion
@@ -723,13 +646,13 @@ export default function CommunityPage() {
                                     <AlertDialogContent className="bg-slate-900/95 backdrop-blur-xl border-slate-700/50">
                                       <AlertDialogHeader>
                                         <AlertDialogTitle className="text-white">Are you sure?</AlertDialogTitle>
-                                        <AlertDialogDescription className="text-gray-300">
+                                        <AlertDialogDescription className="text-flickmate-secondary">
                                           This action cannot be undone. This will permanently delete your discussion
                                           and all associated replies.
                                         </AlertDialogDescription>
                                       </AlertDialogHeader>
                                       <AlertDialogFooter>
-                                        <AlertDialogCancel className="bg-slate-800 border-slate-600 text-gray-300 hover:bg-slate-700">
+                                        <AlertDialogCancel className="bg-slate-800 border-slate-600 text-flickmate-secondary hover:bg-slate-700">
                                           Cancel
                                         </AlertDialogCancel>
                                         <AlertDialogAction 
@@ -768,11 +691,11 @@ export default function CommunityPage() {
                                     {(discussion.user.name || discussion.user.username || 'U')[0].toUpperCase()}
                                   </AvatarFallback>
                                 </Avatar>
-                                <span className="text-xs sm:text-sm text-gray-300">
+                                <span className="text-xs sm:text-sm text-flickmate-secondary">
                                   {discussion.user.username || discussion.user.name}
                                 </span>
                               </div>
-                              <div className="flex items-center space-x-1 text-gray-400 text-xs sm:text-sm">
+                              <div className="flex items-center space-x-1 text-flickmate-muted text-xs sm:text-sm">
                                 <Clock className="w-3 h-3" />
                                 <span>{formatTimeAgo(discussion.createdAt)}</span>
                               </div>
@@ -781,7 +704,7 @@ export default function CommunityPage() {
                               <Button 
                                 variant="ghost" 
                                 size="sm" 
-                                className="text-gray-400 hover:text-pink-400 transition-colors min-h-[36px] px-2 xs:px-3"
+                                className="text-flickmate-muted hover:text-pink-400 transition-colors min-h-[36px] px-2 xs:px-3"
                                 onClick={(e) => {
                                   e.stopPropagation()
                                   // TODO: Implement like functionality
@@ -793,7 +716,7 @@ export default function CommunityPage() {
                               <Button 
                                 variant="ghost" 
                                 size="sm" 
-                                className="text-gray-400 hover:text-white transition-colors min-h-[36px] px-2 xs:px-3"
+                                className="text-flickmate-muted hover:text-white transition-colors min-h-[36px] px-2 xs:px-3"
                                 onClick={() => router.push(`/discussions/${discussion.id}`)}
                               >
                                 <MessageCircle className="w-3 h-3 xs:w-4 xs:h-4 mr-1" />
@@ -865,7 +788,7 @@ export default function CommunityPage() {
                 <CardContent className="p-8 text-center">
                   <BarChart3 className="w-16 h-16 mx-auto mb-4 text-blue-400" />
                   <h3 className="text-xl font-semibold text-white mb-3">No Polls or Quizzes Yet</h3>
-                  <p className="text-sm sm:text-base text-gray-300 mb-6">
+                  <p className="text-sm sm:text-base text-flickmate-secondary mb-6">
                     Create the first poll or AI quiz and engage the community!
                   </p>
                   <div className="flex flex-col sm:flex-row justify-center items-center gap-3 sm:gap-4">
@@ -973,7 +896,7 @@ export default function CommunityPage() {
                 <CardContent className="p-6 sm:p-8 text-center">
                   <Trophy className="w-12 h-12 sm:w-16 sm:h-16 mx-auto mb-3 sm:mb-4 text-yellow-400" />
                   <h3 className="text-lg sm:text-xl font-semibold text-white mb-2">Leaderboard Loading</h3>
-                  <p className="text-sm sm:text-base text-gray-300 mb-4">
+                  <p className="text-sm sm:text-base text-flickmate-secondary mb-4">
                     Start participating in the community to see your ranking!
                   </p>
                 </CardContent>
@@ -1016,7 +939,7 @@ export default function CommunityPage() {
                               Level {user.level}
                             </Badge>
                           </div>
-                          <div className="flex flex-col xs:flex-row xs:items-center xs:space-x-4 space-y-1 xs:space-y-0 text-xs sm:text-sm text-gray-400">
+                          <div className="flex flex-col xs:flex-row xs:items-center xs:space-x-4 space-y-1 xs:space-y-0 text-xs sm:text-sm text-flickmate-muted">
                             <span>{user.points.toLocaleString()} points</span>
                             <span>{user._count?.reviews || 0} reviews</span>
                             <span>{user.badges?.length || 0} badges</span>
@@ -1030,7 +953,7 @@ export default function CommunityPage() {
                             </div>
                           ))}
                           {user.badges && user.badges.length > 3 && (
-                            <div className="text-xs text-gray-400">
+                            <div className="text-xs text-flickmate-muted">
                               +{user.badges.length - 3}
                             </div>
                           )}
@@ -1057,7 +980,7 @@ export default function CommunityPage() {
                 <CardContent className="p-6 sm:p-8 text-center">
                   <Award className="w-12 h-12 sm:w-16 sm:h-16 mx-auto mb-3 sm:mb-4 text-green-400" />
                   <h3 className="text-lg sm:text-xl font-semibold text-white mb-2">Sign in to View Your Badges</h3>
-                  <p className="text-sm sm:text-base text-gray-300 mb-4">
+                  <p className="text-sm sm:text-base text-flickmate-secondary mb-4">
                     Track your achievements and unlock special badges by participating in the community.
                   </p>
                   <Button 
@@ -1096,8 +1019,8 @@ export default function CommunityPage() {
                         {userBadge.badge.icon}
                       </div>
                       <h3 className="font-semibold text-white mb-2 text-sm sm:text-base">{userBadge.badge.name}</h3>
-                      <p className="text-xs sm:text-sm text-gray-300 mb-2 sm:mb-3 line-clamp-2">{userBadge.badge.description}</p>
-                      <div className="flex items-center justify-center space-x-1 text-xs text-gray-400">
+                      <p className="text-xs sm:text-sm text-flickmate-secondary mb-2 sm:mb-3 line-clamp-2">{userBadge.badge.description}</p>
+                      <div className="flex items-center justify-center space-x-1 text-xs text-flickmate-muted">
                         <CheckCircle className="w-3 h-3 text-green-400" />
                         <span>Earned {formatTimeAgo(userBadge.earnedAt)}</span>
                       </div>
@@ -1120,7 +1043,7 @@ export default function CommunityPage() {
                             <CardContent className="p-8 text-center">
                               <Target className="w-16 h-16 mx-auto mb-4 text-green-400" />
                               <h3 className="text-xl font-semibold text-white mb-2">No Badges Yet</h3>
-                              <p className="text-gray-300 mb-4">
+                              <p className="text-flickmate-secondary mb-4">
                                 Start participating in discussions, polls, and reviews to earn your first badge!
                               </p>
                               <Button 
@@ -1139,6 +1062,5 @@ export default function CommunityPage() {
           </TabsContent>
         </Tabs>
       </div>
-    </div>
   )
 }

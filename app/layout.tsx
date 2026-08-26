@@ -1,6 +1,7 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Providers } from "@/components/providers";
+import { AppShell } from "@/components/app-shell";
 import { Analytics } from "@vercel/analytics/next"
 import "./globals.css";
 
@@ -17,7 +18,13 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "FlickMate - Discover Amazing Movies & TV Shows",
   description: "Your ultimate destination for movie and TV show discovery, reviews, and recommendations",
-  viewport: "width=device-width, initial-scale=1, maximum-scale=1",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({
@@ -31,7 +38,7 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased dark`}
       >
         <Providers>
-          {children}
+          <AppShell>{children}</AppShell>
         </Providers>
         <Analytics />
       </body>

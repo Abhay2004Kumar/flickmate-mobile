@@ -1,369 +1,203 @@
 'use client'
 
-import React, { useState, useEffect, useCallback } from 'react'
-import Link from 'next/link'
-import Image from 'next/image'
-
-import { Card, CardContent } from '@/components/ui/card'
+import { useState } from 'react'
 import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
-
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Search, Grid, List, Star, Tv } from 'lucide-react'
+import { Grid, List, Search, Tv } from 'lucide-react'
+import { PageShell } from '@/components/layout/page-shell'
+import { MediaCard } from '@/components/media/media-card'
+import { MediaCardSkeleton } from '@/components/media/media-card-skeleton'
+import { MediaListRow } from '@/components/media/media-list-row'
+import { GenreFilter } from '@/components/media/genre-filter'
+import { EmptyState } from '@/components/media/empty-state'
+import { StaggerGroup, StaggerItem } from '@/components/ui/fade-in'
+import { useTv, type TvCategory } from '@/hooks/use-tv'
+import { useSearch } from '@/hooks/use-search'
+import { TV_GENRES, genreMapToList } from '@/lib/genres'
 
-interface TVShow {
-  tmdbId: number
-  name: string
-  originalName: string
-  overview: string
-  firstAirDate: string | null
-  posterPath: string
-  backdropPath: string
-  genreIds: number[]
-  languages: string[]
-  countries: string[]
-  averageRating: number
-  totalRatings: number
-  popularity: number
-  posterUrl: string
-  backdropUrl: string
-  adult: boolean
-}
-
-interface SearchResultItem {
-  media_type: 'tv' | 'movie'
-  id: number
-  name?: string
-  title?: string
-  overview: string
-  first_air_date?: string
-  release_date?: string
-  poster_path: string
-  backdrop_path: string
-  vote_average: number
-}
-
-// interface TVShowsResponse {
-//   tvShows: TVShow[]
-//   page: number
-//   totalPages: number
-//   totalResults: number
-// }
-
-const categories = [
+const categories: { id: TvCategory; name: string }[] = [
   { id: 'popular', name: 'Popular' },
   { id: 'airing_today', name: 'Airing Today' },
   { id: 'on_the_air', name: 'On The Air' },
-  { id: 'top_rated', name: 'Top Rated' }
+  { id: 'top_rated', name: 'Top Rated' },
 ]
 
+const GENRE_LIST = genreMapToList(TV_GENRES)
+
 export default function TVShowsPage() {
-  const [tvShows, setTvShows] = useState<TVShow[]>([])
-  const [loading, setLoading] = useState(true)
-  const [currentPage, setCurrentPage] = useState(1)
-  const [totalPages, setTotalPages] = useState(1)
-  const [selectedCategory, setSelectedCategory] = useState('popular')
-  const [searchQuery, setSearchQuery] = useState('')
+  const [category, setCategory] = useState<TvCategory>('popular')
+  const [page, setPage] = useState(1)
+  const [searchInput, setSearchInput] = useState('')
+  const [activeQuery, setActiveQuery] = useState('')
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid')
+  const [selectedGenre, setSelectedGenre] = useState<number | null>(null)
 
-  const fetchTVShows = useCallback(async () => {
-    try {
-      setLoading(true)
-      const response = await fetch(`/api/tv?category=${selectedCategory}&page=${currentPage}`)
-      const data = await response.json()
+  const isSearchMode = activeQuery.trim().length > 0
 
-      if (data.success) {
-        setTvShows(data.data.tvShows)
-        setTotalPages(data.data.totalPages)
-      } else {
-        console.error('Failed to fetch TV shows:', data.error)
+  const tvQuery = useTv(category, page)
+  const searchQuery = useSearch({ q: activeQuery, type: 'tv', page })
+
+  const { items, totalPages, isLoading } = isSearchMode
+    ? {
+        items: searchQuery.data?.items ?? [],
+        totalPages: searchQuery.data?.totalPages ?? 1,
+        isLoading: searchQuery.isLoading,
       }
-    } catch (error) {
-      console.error('Error fetching TV shows:', error)
-    } finally {
-      setLoading(false)
-    }
-  }, [selectedCategory, currentPage])
-
-  useEffect(() => {
-    fetchTVShows()
-  }, [fetchTVShows])
-
-  const handleSearch = async () => {
-    if (!searchQuery.trim()) {
-      fetchTVShows()
-      return
-    }
-
-    try {
-      setLoading(true)
-      const response = await fetch(`/api/search?query=${encodeURIComponent(searchQuery)}&type=tv`)
-      const data = await response.json()
-
-      if (data.success) {
-        setTvShows(data.data.filter((item: SearchResultItem) => item.media_type === 'tv'))
-        setCurrentPage(1)
-        setTotalPages(1)
+    : {
+        items: tvQuery.data?.items ?? [],
+        totalPages: tvQuery.data?.totalPages ?? 1,
+        isLoading: tvQuery.isLoading,
       }
-    } catch (error) {
-      console.error('Search error:', error)
-    } finally {
-      setLoading(false)
-    }
+
+  const visibleItems = selectedGenre ? items.filter((item) => item.genreIds.includes(selectedGenre)) : items
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault()
+    setActiveQuery(searchInput)
+    setPage(1)
   }
 
-  const filteredTVShows = tvShows.filter(show =>
-    show.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    show.overview.toLowerCase().includes(searchQuery.toLowerCase())
-  )
-
-  const formatDate = (dateString: string | null) => {
-    if (!dateString) return 'TBA'
-    return new Date(dateString).getFullYear().toString()
-  }
-
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-flickmate flex items-center justify-center">
-        <div className="text-center px-4">
-          <div className="relative max-w-md mx-auto">
-            <div className="absolute inset-0 bg-flickmate-red/20 rounded-3xl blur-3xl"></div>
-            <div className="relative bg-flickmate-secondary border border-flickmate backdrop-blur-xl rounded-3xl p-8 shadow-2xl flat">
-              {/* Enhanced Loading spinner */}
-              <div className="relative w-20 h-20 mx-auto mb-8">
-                <div className="absolute inset-0 border-4 border-flickmate-red/20 rounded-full"></div>
-                <div className="absolute inset-0 border-4 border-transparent border-t-flickmate-red border-r-flickmate-red rounded-full animate-spin"></div>
-                <div className="absolute inset-2 border-2 border-transparent border-t-flickmate-text-muted rounded-full animate-spin" style={{ animationDirection: 'reverse', animationDuration: '1.5s' }}></div>
-              </div>
-              
-              {/* Loading message */}
-              <div className="space-y-4">
-                <h2 className="text-2xl sm:text-3xl font-bold text-flickmate">
-                  Loading TV Shows
-                </h2>
-                <p className="text-flickmate-text-secondary text-base sm:text-lg leading-relaxed">
-                  Discovering the best TV series and shows just for you. Get ready for your next binge-watch!
-                </p>
-                
-                {/* Enhanced Progress dots */}
-                <div className="flex justify-center space-x-3 mt-8">
-                  <div className="w-3 h-3 bg-flickmate-red rounded-full animate-pulse shadow-lg" style={{ animationDelay: '0ms' }}></div>
-                  <div className="w-3 h-3 bg-flickmate-red rounded-full animate-pulse shadow-lg" style={{ animationDelay: '200ms' }}></div>
-                  <div className="w-3 h-3 bg-flickmate-red rounded-full animate-pulse shadow-lg" style={{ animationDelay: '400ms' }}></div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    )
+  const clearSearch = () => {
+    setSearchInput('')
+    setActiveQuery('')
+    setPage(1)
   }
 
   return (
-    <div className="min-h-screen bg-flickmate text-white">
-      <div className="container mx-auto px-4 py-8">
-        {/* Header */}
-        <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-8 gap-4">
+    <div className="bg-flickmate min-h-screen">
+      <PageShell>
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
           <div>
-            <h1 className="text-4xl font-bold mb-2">TV Shows</h1>
-            <p className="text-gray-400">Discover your next binge-worthy series</p>
+            <h1 className="text-section-title text-flickmate flex items-center gap-3 mb-1">
+              <Tv className="w-7 h-7 text-flickmate-red" />
+              {isSearchMode ? 'Search Results' : categories.find((c) => c.id === category)?.name}
+            </h1>
+            <p className="text-flickmate-secondary text-sm">
+              {isSearchMode ? `Showing results for "${activeQuery}"` : 'Discover your next binge-worthy series'}
+            </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-4">
-            {/* Search */}
-            <div className="flex items-center gap-2">
-              <Input
-                placeholder="Search TV shows..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
-                className="input-flickmate text-base btn-touch h-11 flex-1"
-              />
-              <Button onClick={handleSearch} size="icon" className="btn-flickmate-primary btn-touch h-11 w-11 flex-shrink-0">
-                <Search className="w-4 h-4" />
-              </Button>
-            </div>
-
-            {/* Category Filter */}
-            <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-              <SelectTrigger className="select-flickmate h-11 btn-touch w-40">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {categories.map((category) => (
-                  <SelectItem key={category.id} value={category.id}>
-                    {category.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-
-            {/* View Mode Toggle */}
-            <div className="flex items-center gap-2">
-              <Button
-                variant={viewMode === 'grid' ? 'default' : 'outline'}
-                size="sm"
-                onClick={() => setViewMode('grid')}
-                className={viewMode === 'grid' 
-                  ? 'bg-flickmate-red hover:bg-flickmate-red-hover text-white border-0' 
-                  : 'border-flickmate text-flickmate-secondary hover:bg-flickmate-tertiary'
-                }
-              >
-                <Grid className="w-4 h-4" />
-              </Button>
-              <Button
-                variant={viewMode === 'list' ? 'default' : 'outline'}
-                size="sm"
-                onClick={() => setViewMode('list')}
-                className={viewMode === 'list' 
-                  ? 'bg-flickmate-red hover:bg-flickmate-red-hover text-white border-0' 
-                  : 'border-flickmate text-flickmate-secondary hover:bg-flickmate-tertiary'
-                }
-              >
-                <List className="w-4 h-4" />
-              </Button>
-            </div>
+          <div className="flex items-center gap-2">
+            <Button
+              variant={viewMode === 'grid' ? 'default' : 'outline'}
+              size="sm"
+              onClick={() => setViewMode('grid')}
+              className={viewMode === 'grid' ? 'bg-flickmate-red hover:bg-flickmate-red-hover text-white border-0' : 'border-flickmate text-flickmate-secondary'}
+            >
+              <Grid className="w-4 h-4" />
+            </Button>
+            <Button
+              variant={viewMode === 'list' ? 'default' : 'outline'}
+              size="sm"
+              onClick={() => setViewMode('list')}
+              className={viewMode === 'list' ? 'bg-flickmate-red hover:bg-flickmate-red-hover text-white border-0' : 'border-flickmate text-flickmate-secondary'}
+            >
+              <List className="w-4 h-4" />
+            </Button>
           </div>
         </div>
 
-        {/* TV Shows Grid/List */}
-        {viewMode === 'grid' ? (
-          <div className="grid-mobile-1 mb-8">
-            {filteredTVShows.map((tvShow) => (
-              <Card key={tvShow.tmdbId} className="bg-black/20 border-white/10 backdrop-blur-sm hover:bg-black/30 transition-all duration-300 overflow-hidden group mobile-card-hover p-0">
-                <Link href={`/tv/${tvShow.tmdbId}`} className="block">
-                  <div className="aspect-[2/3] relative overflow-hidden rounded-t-lg">
-                    {tvShow.posterUrl ? (
-                      <Image
-                        src={tvShow.posterUrl}
-                        alt={tvShow.name}
-                        fill
-                        className="object-cover group-hover:scale-105 transition-transform duration-300"
-                        sizes="(max-width: 640px) 50vw, (max-width: 768px) 33vw, (max-width: 1024px) 25vw, (max-width: 1280px) 20vw, 16vw"
-                      />
-                    ) : (
-                      <div className="w-full h-full bg-gradient-to-br from-purple-500/20 to-pink-500/20 flex items-center justify-center">
-                        <Tv className="w-12 h-12 xs:w-16 xs:h-16 text-white/50" />
-                      </div>
-                    )}
-                    
-                    {/* Rating Badge */}
-                    <div className="absolute top-2 right-2">
-                      <Badge variant="secondary" className="bg-black/70 text-white border-none">
-                        <Star className="w-3 h-3 mr-1 fill-yellow-400 text-yellow-400" />
-                        {tvShow.averageRating.toFixed(1)}
-                      </Badge>
-                    </div>
-                  </div>
-                </Link>
-                
-                <CardContent className="p-2 xs:p-3 sm:p-4">
-                  <Link href={`/tv/${tvShow.tmdbId}`}>
-                    <h3 className="font-semibold text-white mb-1 xs:mb-2 line-clamp-2 hover:text-purple-300 transition-colors text-xs xs:text-sm sm:text-base leading-tight">
-                      {tvShow.name}
-                    </h3>
-                  </Link>
-                  
-                  <div className="flex items-center gap-1 xs:gap-2">
-                    <div className="flex items-center gap-0.5 xs:gap-1">
-                      <Star className="w-3 h-3 xs:w-4 xs:h-4 text-yellow-400 fill-yellow-400" />
-                      <span className="text-xs xs:text-sm text-gray-300">
-                        {tvShow.averageRating.toFixed(1)}
-                      </span>
-                    </div>
-                    <span className="text-xs xs:text-sm text-gray-400">
-                      {formatDate(tvShow.firstAirDate)}
-                    </span>
-                  </div>
-                </CardContent>
-              </Card>
+        <div className="flex flex-col md:flex-row gap-3 mb-6">
+          <form onSubmit={handleSearch} className="flex gap-2 flex-1">
+            <Input
+              placeholder="Search TV shows..."
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+              className="input-flickmate h-11"
+            />
+            <Button type="submit" size="icon" className="btn-flickmate-primary h-11 w-11 shrink-0">
+              <Search className="w-4 h-4" />
+            </Button>
+            {isSearchMode && (
+              <Button type="button" variant="outline" onClick={clearSearch} className="border-flickmate text-flickmate-secondary h-11 shrink-0">
+                Clear
+              </Button>
+            )}
+          </form>
+
+          <Select
+            value={category}
+            onValueChange={(value) => {
+              setCategory(value as TvCategory)
+              setPage(1)
+              clearSearch()
+            }}
+            disabled={isSearchMode}
+          >
+            <SelectTrigger className={`h-11 md:w-56 ${isSearchMode ? 'opacity-50' : ''}`}>
+              <SelectValue placeholder="Category" />
+            </SelectTrigger>
+            <SelectContent>
+              {categories.map((c) => (
+                <SelectItem key={c.id} value={c.id}>
+                  {c.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
+        <div className="mb-6">
+          <GenreFilter genres={GENRE_LIST} selected={selectedGenre} onSelect={setSelectedGenre} />
+        </div>
+
+        {isLoading ? (
+          <div className={viewMode === 'grid' ? 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-6' : 'space-y-3'}>
+            {Array.from({ length: 10 }).map((_, i) => (
+              <MediaCardSkeleton key={i} />
             ))}
           </div>
+        ) : visibleItems.length > 0 ? (
+          viewMode === 'grid' ? (
+            <StaggerGroup className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-6">
+              {visibleItems.map((item, i) => (
+                <StaggerItem key={`${item.mediaType}-${item.id}`}>
+                  <MediaCard media={item} priority={i < 5} />
+                </StaggerItem>
+              ))}
+            </StaggerGroup>
+          ) : (
+            <div className="space-y-3">
+              {visibleItems.map((item) => (
+                <MediaListRow key={`${item.mediaType}-${item.id}`} media={item} />
+              ))}
+            </div>
+          )
         ) : (
-          <div className="space-y-3 xs:space-y-4 mb-8">
-            {filteredTVShows.map((tvShow) => (
-              <Card key={tvShow.tmdbId} className="bg-black/20 border-white/10 backdrop-blur-sm hover:bg-black/30 transition-all duration-300 overflow-hidden group mobile-card-hover">
-                <div className="flex gap-3 xs:gap-4 sm:gap-5 p-3 xs:p-4 sm:p-5">
-                  <Link href={`/tv/${tvShow.tmdbId}`} className="flex-shrink-0">
-                    <div className="w-16 h-24 xs:w-18 xs:h-27 sm:w-20 sm:h-30 overflow-hidden rounded-lg relative shadow-lg">
-                      {tvShow.posterUrl ? (
-                        <Image
-                          src={tvShow.posterUrl}
-                          alt={tvShow.name}
-                          fill
-                          className="object-cover hover:scale-105 transition-transform duration-300"
-                          sizes="80px"
-                        />
-                      ) : (
-                        <div className="w-full h-full bg-gradient-to-br from-purple-500/20 to-pink-500/20 flex items-center justify-center">
-                          <Tv className="w-6 h-6 xs:w-7 xs:h-7 sm:w-8 sm:h-8 text-white/50" />
-                        </div>
-                      )}
-                    </div>
-                  </Link>
-                  
-                  <div className="flex-1 min-w-0 py-1">
-                    <Link href={`/tv/${tvShow.tmdbId}`}>
-                      <h3 className="font-semibold text-white mb-1 xs:mb-2 hover:text-purple-300 transition-colors text-sm xs:text-base sm:text-lg line-clamp-2 leading-tight">
-                        {tvShow.name}
-                      </h3>
-                    </Link>
-                    
-                    <div className="flex items-center gap-3 xs:gap-4">
-                      <div className="flex items-center gap-1">
-                        <Star className="w-3 h-3 xs:w-4 xs:h-4 text-yellow-400 fill-yellow-400" />
-                        <span className="text-xs xs:text-sm text-gray-300 font-medium">
-                          {tvShow.averageRating.toFixed(1)}
-                        </span>
-                      </div>
-                      <span className="text-xs xs:text-sm text-gray-400">
-                        {formatDate(tvShow.firstAirDate)}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </Card>
-            ))}
-          </div>
+          <EmptyState
+            icon={Tv}
+            title="No TV shows found"
+            description={isSearchMode ? 'Try adjusting your search terms.' : 'No TV shows available at the moment.'}
+            actionLabel={isSearchMode ? 'Browse Categories' : undefined}
+            onAction={isSearchMode ? clearSearch : undefined}
+          />
         )}
 
-        {/* Pagination */}
-        {totalPages > 1 && (
-          <div className="flex justify-center items-center gap-4">
+        {!isLoading && visibleItems.length > 0 && totalPages > 1 && (
+          <div className="flex justify-center items-center gap-3 mt-10">
             <Button
               variant="outline"
-              onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
-              disabled={currentPage === 1}
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              disabled={page === 1}
+              className="border-flickmate text-flickmate-secondary"
             >
               Previous
             </Button>
-            
-            <span className="text-sm text-gray-400">
-              Page {currentPage} of {totalPages}
+            <span className="text-sm text-flickmate-muted px-2">
+              Page {page} of {totalPages}
             </span>
-            
             <Button
               variant="outline"
-              onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
-              disabled={currentPage === totalPages}
+              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+              disabled={page === totalPages}
+              className="border-flickmate text-flickmate-secondary"
             >
               Next
             </Button>
           </div>
         )}
-
-        {/* Empty State */}
-        {!loading && filteredTVShows.length === 0 && (
-          <div className="text-center py-12">
-            <Tv className="w-16 h-16 text-gray-600 mx-auto mb-4" />
-            <h3 className="text-xl font-semibold mb-2">No TV shows found</h3>
-            <p className="text-gray-400">
-              {searchQuery ? 'Try adjusting your search terms.' : 'No TV shows available at the moment.'}
-            </p>
-          </div>
-        )}
-      </div>
+      </PageShell>
     </div>
   )
 }

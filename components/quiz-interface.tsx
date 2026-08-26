@@ -199,20 +199,20 @@ export function QuizInterface({ quiz }: QuizInterfaceProps) {
             <div className="flex justify-center space-x-6 text-lg">
               <div className="text-center">
                 <div className="text-2xl font-bold text-flickmate">{attempt.score}/{attempt.maxScore}</div>
-                <div className="text-flickmate-text-secondary">Score</div>
+                <div className="text-flickmate-secondary">Score</div>
               </div>
               <div className="text-center">
                 <div className="text-2xl font-bold text-green-400">{attempt.percentage}%</div>
-                <div className="text-flickmate-text-secondary">Accuracy</div>
+                <div className="text-flickmate-secondary">Accuracy</div>
               </div>
               <div className="text-center">
                 <div className="text-2xl font-bold text-flickmate-red">+{attempt.pointsEarned}</div>
-                <div className="text-flickmate-text-secondary">Points</div>
+                <div className="text-flickmate-secondary">Points</div>
               </div>
               {attempt.timeSpent && (
                 <div className="text-center">
                   <div className="text-2xl font-bold text-flickmate-red">{formatTime(attempt.timeSpent)}</div>
-                  <div className="text-flickmate-text-secondary">Time</div>
+                  <div className="text-flickmate-secondary">Time</div>
                 </div>
               )}
             </div>
@@ -248,7 +248,7 @@ export function QuizInterface({ quiz }: QuizInterfaceProps) {
                     </div>
                   </div>
                 </div>
-                <p className="text-flickmate-text-secondary text-lg mt-3">{result.question}</p>
+                <p className="text-flickmate-secondary text-lg mt-3">{result.question}</p>
               </CardHeader>
               <CardContent className="space-y-3">
                 <div className="space-y-2">
@@ -282,7 +282,7 @@ export function QuizInterface({ quiz }: QuizInterfaceProps) {
                 
                 {result.explanation && (
                   <div className="bg-flickmate-red/10 border border-flickmate-red/20 rounded-lg p-3 mt-3">
-                    <p className="text-flickmate-text-secondary text-sm">
+                    <p className="text-flickmate-secondary text-sm">
                       <strong>Explanation:</strong> {result.explanation}
                     </p>
                   </div>
@@ -328,12 +328,12 @@ export function QuizInterface({ quiz }: QuizInterfaceProps) {
               <div>
                 <CardTitle className="text-flickmate text-xl">{quiz.title}</CardTitle>
                 {quiz.description && (
-                  <p className="text-flickmate-text-secondary text-sm mt-1">{quiz.description}</p>
+                  <p className="text-flickmate-secondary text-sm mt-1">{quiz.description}</p>
                 )}
               </div>
             </div>
             <div className="flex items-center space-x-4 text-sm">
-              <div className="flex items-center space-x-1 text-flickmate-text-secondary">
+              <div className="flex items-center space-x-1 text-flickmate-secondary">
                 <Clock className="w-4 h-4" />
                 <span>{formatTime(timeSpent)}</span>
               </div>
@@ -344,7 +344,7 @@ export function QuizInterface({ quiz }: QuizInterfaceProps) {
           </div>
           
           <div className="space-y-2">
-            <div className="flex justify-between text-sm text-flickmate-text-secondary">
+            <div className="flex justify-between text-sm text-flickmate-secondary">
               <span>Progress: {answeredCount}/{quiz.questions.length} answered</span>
               <span>{Math.round(progress)}%</span>
             </div>
@@ -365,7 +365,7 @@ export function QuizInterface({ quiz }: QuizInterfaceProps) {
                 {currentQ.difficulty}
               </Badge>
             </div>
-            <div className="text-sm text-flickmate-text-secondary">
+            <div className="text-sm text-flickmate-secondary">
               {answers[currentQuestion] !== -1 ? '✓ Answered' : 'Not answered'}
             </div>
           </div>
@@ -381,7 +381,7 @@ export function QuizInterface({ quiz }: QuizInterfaceProps) {
               className={`w-full text-left p-4 rounded-lg border transition-all duration-200 ${
                 answers[currentQuestion] === index
                   ? 'bg-flickmate-red/30 border-flickmate-red text-flickmate ring-2 ring-flickmate-red/50'
-                  : 'bg-flickmate-dark/50 border-flickmate-border text-flickmate-text-secondary hover:bg-flickmate-dark/70 hover:border-flickmate-red/30'
+                  : 'bg-flickmate-dark/50 border-flickmate-border text-flickmate-secondary hover:bg-flickmate-dark/70 hover:border-flickmate-red/30'
               }`}
             >
               <div className="flex items-center justify-between">
