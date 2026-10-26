@@ -6,10 +6,11 @@ import { prisma } from '@/lib/prisma'
 // Extend NextAuth types
 declare module 'next-auth' {
   interface User {
+    id: string
     username?: string
     role?: string
   }
-  
+
   interface Session {
     user: {
       id: string
@@ -21,6 +22,7 @@ declare module 'next-auth' {
 
 declare module 'next-auth/jwt' {
   interface JWT {
+    id?: string
     username?: string
     role?: string
   }
@@ -32,115 +34,90 @@ export const authOptions: NextAuthOptions = {
     GoogleProvider({
       clientId: process.env.GOOGLE_CLIENT_ID!,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+      allowDangerousEmailAccountLinking: true,
     })
   ],
   session: {
     strategy: 'jwt'
   },
   callbacks: {
-    async signIn({ user, account, profile }) {
-      console.log('SignIn callback triggered:', { user, account, profile });
-      if (account?.provider === 'google') {
-        console.log('Google OAuth sign in attempt');
-        try {
-          // Check if user exists by email
-          const existingUser = await prisma.user.findUnique({
-            where: { email: user.email! },
-            include: { accounts: true }
-          });
-
-          if (!existingUser) {
-            console.log('Creating new user with email:', user.email);
-            // Generate a username from email
-            const baseUsername = user.email!.split('@')[0].toLowerCase().replace(/[^a-z0-9]/g, '');
-            let username = baseUsername;
-            let counter = 1;
-            
-            // Ensure username is unique
-            while (await prisma.user.findUnique({ where: { username } })) {
-              username = `${baseUsername}${counter}`;
-              counter++;
-            }
-
-            // Create the user with all required fields
-            await prisma.user.create({
-              data: {
-                email: user.email!,
-                name: user.name || user.email?.split('@')[0] || 'User',
-                image: user.image || null,
-                username: username,
-                emailVerified: new Date(),
-                isVerified: true,
-                role: 'USER',
-                accounts: {
-                  create: {
-                    type: account.type,
-                    provider: account.provider,
-                    providerAccountId: account.providerAccountId,
-                    refresh_token: account.refresh_token,
-                    access_token: account.access_token,
-                    expires_at: account.expires_at,
-                    token_type: account.token_type,
-                    scope: account.scope,
-                    id_token: account.id_token
-                  }
-                }
-              }
-            });
-            return true;
-          }
-          return true;
-        } catch (error) {
-          console.error('Error in signIn callback:', error);
-          return false;
-        }
-      }
+    async signIn({ user, account }) {
+      console.log('SignIn callback triggered for:', user.email, 'via', account?.provider);
       return true;
     },
-    
+
     async redirect({ url, baseUrl }) {
-      // If there's a callbackUrl in the URL, use it
       if (url.includes('callbackUrl=')) {
-        const urlObj = new URL(url, baseUrl)
-        const callbackUrl = urlObj.searchParams.get('callbackUrl')
-        if (callbackUrl) {
-          // Decode the callback URL and return it if it's on the same origin
-          const decodedCallback = decodeURIComponent(callbackUrl)
-          if (decodedCallback.startsWith('/')) {
-            return `${baseUrl}${decodedCallback}`
+        try {
+          const urlObj = new URL(url, baseUrl)
+          const callbackUrl = urlObj.searchParams.get('callbackUrl')
+          if (callbackUrl) {
+            const decodedCallback = decodeURIComponent(callbackUrl)
+            if (decodedCallback.startsWith('/')) {
+              return `${baseUrl}${decodedCallback}`
+            }
+            if (decodedCallback.startsWith(baseUrl)) {
+              return decodedCallback
+            }
           }
-          if (decodedCallback.startsWith(baseUrl)) {
-            return decodedCallback
-          }
+        } catch {
+          // ignore parsing error and continue
         }
       }
-      
-      // Allows relative callback URLs
-      if (url.startsWith("/")) return `${baseUrl}${url}`
-      // Allows callback URLs on the same origin
+
+      if (url.startsWith('/')) return `${baseUrl}${url}`
       else if (new URL(url).origin === baseUrl) return url
       return baseUrl
     },
+
     async jwt({ token, user }) {
+      // On initial sign-in, user is passed
       if (user) {
-        return {
-          ...token,
-          username: user.username,
-          role: user.role,
+        token.id = user.id
+        token.role = user.role || 'USER'
+
+        try {
+          const dbUser = await prisma.user.findUnique({
+            where: { id: user.id },
+            select: { id: true, username: true, role: true, email: true }
+          })
+
+          if (dbUser) {
+            token.id = dbUser.id
+            token.role = dbUser.role
+
+            // Ensure username is generated if missing
+            if (!dbUser.username && dbUser.email) {
+              const baseUsername = dbUser.email.split('@')[0].toLowerCase().replace(/[^a-z0-9]/g, '')
+              let username = baseUsername || 'user'
+              let counter = 1
+              while (await prisma.user.findUnique({ where: { username } })) {
+                username = `${baseUsername}${counter}`
+                counter++
+              }
+              await prisma.user.update({
+                where: { id: dbUser.id },
+                data: { username, isVerified: true }
+              })
+              token.username = username
+            } else {
+              token.username = dbUser.username || undefined
+            }
+          }
+        } catch (error) {
+          console.error('Error in jwt callback fetching dbUser:', error)
         }
       }
       return token
     },
+
     async session({ session, token }) {
-      return {
-        ...session,
-        user: {
-          ...session.user,
-          id: token.sub,
-          username: token.username,
-          role: token.role,
-        }
+      if (session.user) {
+        session.user.id = (token.id as string) || (token.sub as string)
+        session.user.username = token.username as string | undefined
+        session.user.role = token.role as string | undefined
       }
+      return session
     },
   },
   pages: {

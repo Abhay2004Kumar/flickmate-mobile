@@ -2,7 +2,6 @@
 
 import React, { useState, Suspense } from 'react'
 import { signIn } from 'next-auth/react'
-import { useRouter } from 'next/navigation'
 import { useSearchParams } from 'next/navigation'
 import { Icons } from '@/components/ui/icons'
 import { Button } from '@/components/ui/button'
@@ -10,30 +9,31 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Alert, AlertDescription } from '@/components/ui/alert'
 
 function SignUpContent() {
-  const router = useRouter()
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState('')
   const searchParams = useSearchParams()
   const callbackUrl = searchParams?.get('callbackUrl') || '/'
 
+  React.useEffect(() => {
+    const errorParam = searchParams?.get('error')
+    if (errorParam) {
+      if (errorParam === 'OAuthAccountNotLinked') {
+        setError('This email is already associated with another account.')
+      } else if (errorParam === 'OAuthCallback') {
+        setError('Error during OAuth callback. Please try again.')
+      } else {
+        setError('Authentication error: ' + errorParam)
+      }
+    }
+  }, [searchParams])
+
   const handleSocialSignIn = async (provider: string) => {
     try {
       setIsLoading(true)
       setError('')
-      
-      const result = await signIn(provider, { 
-        callbackUrl,
-        redirect: false 
-      })
-      
-      if (result?.error) {
-        setError('Failed to sign in with ' + provider)
-      } else {
-        router.push(callbackUrl)
-      }
+      await signIn(provider, { callbackUrl })
     } catch {
       setError('Something went wrong. Please try again.')
-    } finally {
       setIsLoading(false)
     }
   }
