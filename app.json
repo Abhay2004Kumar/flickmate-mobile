@@ -1,0 +1,25 @@
+{
+  "expo": {
+    "name": "FlickMate",
+    "slug": "flickmate-mobile",
+    "version": "0.1.0",
+    "userInterfaceStyle": "dark",
+    "orientation": "portrait",
+    "scheme": "flickmate",
+    "platforms": [
+      "android",
+      "ios",
+      "web"
+    ],
+    "android": {
+      "package": "app.flickmate.mobile"
+    },
+    "ios": {
+      "bundleIdentifier": "app.flickmate.mobile",
+      "supportsTablet": true
+    },
+    "web": {
+      "bundler": "metro"
+    }
+  }
+}
