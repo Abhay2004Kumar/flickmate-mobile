@@ -14,11 +14,8 @@ export function GenreFilter({ genres, selected, onSelect }: GenreFilterProps) {
       <button
         type="button"
         onClick={() => onSelect(null)}
-        className={`shrink-0 px-4 py-1.5 rounded-full text-sm font-medium border transition-colors duration-200 btn-touch ${
-          selected === null
-            ? 'bg-flickmate-red border-flickmate-red text-white'
-            : 'bg-flickmate-secondary border-flickmate text-flickmate-secondary hover:text-flickmate hover:border-flickmate-strong'
-        }`}
+        className="chip shrink-0"
+        aria-pressed={selected === null}
       >
         All
       </button>
@@ -27,11 +24,8 @@ export function GenreFilter({ genres, selected, onSelect }: GenreFilterProps) {
           key={genre.id}
           type="button"
           onClick={() => onSelect(genre.id)}
-          className={`shrink-0 px-4 py-1.5 rounded-full text-sm font-medium border transition-colors duration-200 btn-touch ${
-            selected === genre.id
-              ? 'bg-flickmate-red border-flickmate-red text-white'
-              : 'bg-flickmate-secondary border-flickmate text-flickmate-secondary hover:text-flickmate hover:border-flickmate-strong'
-          }`}
+          className="chip shrink-0"
+          aria-pressed={selected === genre.id}
         >
           {genre.name}
         </button>

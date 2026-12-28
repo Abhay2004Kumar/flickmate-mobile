@@ -12,7 +12,6 @@ import { Separator } from '@/components/ui/separator'
 import { Grid, List, Search, SlidersHorizontal, Users } from 'lucide-react'
 import Image from 'next/image'
 import SmartSearchWidget from '@/components/smart-search-widget'
-import { PageShell } from '@/components/layout/page-shell'
 import { MediaCard } from '@/components/media/media-card'
 import { MediaCardSkeleton } from '@/components/media/media-card-skeleton'
 import { MediaListRow } from '@/components/media/media-list-row'
@@ -27,8 +26,6 @@ const genres = Object.entries(MOVIE_GENRES).map(([id, name]) => ({ id: Number(id
 const sortOptions = [
   { value: 'popularity.desc', label: 'Most Popular' },
   { value: 'popularity.asc', label: 'Least Popular' },
-  { value: 'vote_average.desc', label: 'Highest Rated' },
-  { value: 'vote_average.asc', label: 'Lowest Rated' },
   { value: 'release_date.desc', label: 'Newest' },
   { value: 'release_date.asc', label: 'Oldest' },
 ]
@@ -45,7 +42,6 @@ export function DesktopSearchContent() {
   const [selectedType, setSelectedType] = useState<'all' | 'movie' | 'tv' | 'person'>('all')
   const [selectedGenre, setSelectedGenre] = useState<string>('all')
   const [yearRange, setYearRange] = useState<number[]>([1900, currentYear])
-  const [ratingRange, setRatingRange] = useState<number[]>([0, 10])
   const [sortBy, setSortBy] = useState('popularity.desc')
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid')
   const [showFilters, setShowFilters] = useState(false)
@@ -59,8 +55,6 @@ export function DesktopSearchContent() {
     genre: selectedGenre !== 'all' ? selectedGenre : undefined,
     yearMin: yearRange[0] !== 1900 ? String(yearRange[0]) : undefined,
     yearMax: yearRange[1] !== currentYear ? String(yearRange[1]) : undefined,
-    ratingMin: ratingRange[0] !== 0 ? String(ratingRange[0]) : undefined,
-    ratingMax: ratingRange[1] !== 10 ? String(ratingRange[1]) : undefined,
     sortBy,
   })
 
@@ -69,7 +63,7 @@ export function DesktopSearchContent() {
     setPage(1)
     setAccumulated([])
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchQuery, apiType, selectedGenre, yearRange[0], yearRange[1], ratingRange[0], ratingRange[1], sortBy])
+  }, [searchQuery, apiType, selectedGenre, yearRange[0], yearRange[1], sortBy])
 
   useEffect(() => {
     if (!data) return
@@ -91,7 +85,6 @@ export function DesktopSearchContent() {
     setSelectedType('all')
     setSelectedGenre('all')
     setYearRange([1900, currentYear])
-    setRatingRange([0, 10])
     setSortBy('popularity.desc')
   }
 
@@ -100,7 +93,7 @@ export function DesktopSearchContent() {
 
   return (
     <div className="bg-flickmate min-h-screen">
-      <PageShell className="py-6! sm:py-8!">
+      <div className="frame catalog-page">
         <div className="text-center mb-8 sm:mb-12">
           <div className="relative overflow-hidden rounded-3xl bg-flickmate-secondary/40 border border-flickmate p-8 sm:p-12 mb-8">
             <h1 className="text-hero text-flickmate mb-4">Discover Content</h1>
@@ -202,12 +195,6 @@ export function DesktopSearchContent() {
                     <Slider value={yearRange} onValueChange={setYearRange} min={1900} max={currentYear} step={1} />
                   </div>
 
-                  <div>
-                    <label className="text-flickmate font-medium mb-2 block text-sm">
-                      Rating: {ratingRange[0]} - {ratingRange[1]}
-                    </label>
-                    <Slider value={ratingRange} onValueChange={setRatingRange} min={0} max={10} step={0.1} />
-                  </div>
                 </div>
               )}
 
@@ -246,7 +233,7 @@ export function DesktopSearchContent() {
             </h2>
 
             {isLoading && page === 1 ? (
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-6">
+              <div className="poster-grid">
                 {Array.from({ length: 10 }).map((_, i) => (
                   <MediaCardSkeleton key={i} />
                 ))}
@@ -254,7 +241,7 @@ export function DesktopSearchContent() {
             ) : accumulated.length > 0 ? (
               <>
                 {viewMode === 'grid' ? (
-                  <StaggerGroup className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-6">
+                  <StaggerGroup className="poster-grid">
                     {accumulated.map((item, i) => (
                       <StaggerItem key={`${item.mediaType}-${item.id}-${i}`}>
                         <MediaCard media={item} priority={i < 5} />
@@ -295,7 +282,7 @@ export function DesktopSearchContent() {
                 <h3 className="text-section-title text-flickmate mb-4">People</h3>
                 <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-4">
                   {people.map((person) => (
-                    <div key={person.id} className="text-center">
+                    <a href={"/person/"+person.id} key={person.id} className="text-center">
                       <div className="w-full aspect-square rounded-full overflow-hidden bg-flickmate-tertiary relative mb-2">
                         {person.profileUrl ? (
                           <Image src={person.profileUrl} alt={person.name} fill className="object-cover" sizes="120px" />
@@ -309,7 +296,7 @@ export function DesktopSearchContent() {
                       {person.knownForDepartment && (
                         <p className="text-xs text-flickmate-muted truncate">{person.knownForDepartment}</p>
                       )}
-                    </div>
+                    </a>
                   ))}
                 </div>
               </section>
@@ -322,7 +309,7 @@ export function DesktopSearchContent() {
             description="Enter a movie title, TV show, actor name, or any keyword above to discover amazing content from our extensive database."
           />
         )}
-      </PageShell>
+      </div>
     </div>
   )
 }

@@ -7,20 +7,25 @@ import { normalizeWatchlistItem, type NormalizedMedia, type WatchlistApiItem } f
 const WATCHLIST_QUERY_KEY = ['watchlist']
 
 export interface WatchlistMedia extends NormalizedMedia {
+  state?: string
   addedAt: string
 }
 
 export function useWatchlist() {
-  const { status } = useSession()
+  const { data, status } = useSession()
 
   return useQuery({
-    queryKey: WATCHLIST_QUERY_KEY,
+    queryKey: [...WATCHLIST_QUERY_KEY, data?.user.id],
     queryFn: async (): Promise<WatchlistMedia[]> => {
       const res = await fetch('/api/watchlist')
       const json = await res.json()
       if (!json.success) throw new Error(json.error || 'Failed to load watchlist')
       const items = (json.data || []) as WatchlistApiItem[]
-      return items.map((item) => ({ ...normalizeWatchlistItem(item), addedAt: item.addedAt }))
+      return items.map((item) => ({
+        ...normalizeWatchlistItem(item),
+        addedAt: item.addedAt,
+        state: item.state,
+      }))
     },
     enabled: status === 'authenticated',
   })
@@ -45,6 +50,7 @@ export function useAddToWatchlist() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: WATCHLIST_QUERY_KEY })
+      queryClient.invalidateQueries({ queryKey: ['/api/personal'] })
     },
   })
 }
@@ -64,6 +70,7 @@ export function useRemoveFromWatchlist() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: WATCHLIST_QUERY_KEY })
+      queryClient.invalidateQueries({ queryKey: ['/api/personal'] })
     },
   })
 }

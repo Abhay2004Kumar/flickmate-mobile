@@ -1,3 +1,4 @@
+import {visible} from '@/lib/access'
 import { NextRequest, NextResponse } from 'next/server'
 import { tmdbMovies } from '@/lib/tmdb'
 import { prisma } from '@/lib/prisma'
@@ -47,7 +48,7 @@ export async function GET(
             orderBy: { createdAt: 'desc' },
             include: { user: { select: { name: true, username: true } } }
           },
-          reviews: {
+          reviews: {where:visible,
             take: 5,
             orderBy: { createdAt: 'desc' },
             include: { user: { select: { name: true, username: true } } }
@@ -99,7 +100,7 @@ export async function GET(
                 orderBy: { createdAt: 'desc' },
                 include: { user: { select: { name: true, username: true } } }
               },
-              reviews: {
+              reviews: {where:visible,
                 take: 5,
                 orderBy: { createdAt: 'desc' },
                 include: { user: { select: { name: true, username: true } } }
@@ -152,7 +153,7 @@ export async function GET(
       { 
         success: false, 
         error: 'Failed to fetch movie details',
-        message: error instanceof Error ? error.message : 'Unknown error'
+        message:'Unable to load title details'
       },
       { status: 500 }
     )

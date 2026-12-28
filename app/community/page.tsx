@@ -2,7 +2,9 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import { useSession, signIn } from 'next-auth/react'
-// import Link from 'next/link'
+import {Collections} from '@/components/library'
+import {Feed} from '@/components/social'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -388,8 +390,8 @@ export default function CommunityPage() {
           // First, check for new badges before fetching
           try {
             await fetch('/api/badges/check', { method: 'POST' })
-          } catch (badgeCheckError) {
-            console.log('Badge check failed (user may not be logged in):', badgeCheckError)
+          } catch {
+            // Existing badges remain available when the refresh fails.
           }
           
           const badgesRes = await fetch('/api/badges/user')
@@ -443,7 +445,7 @@ export default function CommunityPage() {
   }
 
   return (
-    <div className="container-mobile mx-auto px-4 py-6">
+    <div className="frame community-page"><div className="kicker">FlickMate</div><h1>Community</h1><Feed/><Collections/>
         {/* Community Stats */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 mb-8">
           <Card className="card-flickmate">
@@ -692,7 +694,7 @@ export default function CommunityPage() {
                                   </AvatarFallback>
                                 </Avatar>
                                 <span className="text-xs sm:text-sm text-flickmate-secondary">
-                                  {discussion.user.username || discussion.user.name}
+                                  <Link href={"/members/"+discussion.userId}>{discussion.user.username || discussion.user.name}</Link>
                                 </span>
                               </div>
                               <div className="flex items-center space-x-1 text-flickmate-muted text-xs sm:text-sm">
@@ -705,9 +707,10 @@ export default function CommunityPage() {
                                 variant="ghost" 
                                 size="sm" 
                                 className="text-flickmate-muted hover:text-pink-400 transition-colors min-h-[36px] px-2 xs:px-3"
-                                onClick={(e) => {
-                                  e.stopPropagation()
-                                  // TODO: Implement like functionality
+                                onClick={async(e) => {
+ e.stopPropagation()
+ if(!session)return router.push("/auth/signup?callbackUrl=/community")
+ try{const result=await fetch("/api/discussions/"+discussion.id+"/like",{method:"POST"}).then(r=>r.json());if(!result.success)throw Error();setDiscussions(rows=>rows.map(d=>d.id===discussion.id?{...d,_count:{likes:result.data.likeCount,replies:d._count?.replies||0}}:d))}catch{toast.error("Could not update like")}
                                 }}
                               >
                                 <Heart className="w-3 h-3 xs:w-4 xs:h-4 mr-1" />

@@ -42,6 +42,12 @@ model User {
   comments          Comment[]
   likes             Like[]
   
+  verdicts Verdict[]
+  collections Collection[]
+  reminders ReleaseReminder[]
+  reports ReviewReport[]
+  helpfulVotes HelpfulVote[]
+
   // Gamification
   badges            UserBadge[]
   points            Int      @default(0)
@@ -392,6 +398,10 @@ model Review {
   isCritic    Boolean   @default(false)
   isSpoiler   Boolean   @default(false)
   
+  hidden Boolean?
+  helpfulVotes HelpfulVote[]
+  reports ReviewReport[]
+
   // Video Review
   videoUrl    String?
   videoDuration Int?
@@ -490,6 +500,9 @@ model WatchHistoryEntry {
 }
 
 model WatchlistEntry {
+  watching String[]
+  dropped String[]
+  addedDates Json?
   id        String   @id @default(auto()) @map("_id") @db.ObjectId
   userId    String   @unique @db.ObjectId
   movieIds  String[] @db.ObjectId
@@ -571,6 +584,8 @@ model UserPreferences {
   dislikedGenres  String[]
   preferredLanguages String[]
   contentTypes    ContentType[]
+  region String?
+  subscriptions Int[]
   moodPreferences Json?    // Store mood-based preferences as JSON
   
   user            User     @relation(fields: [userId], references: [id])
@@ -779,4 +794,73 @@ model QuizAttempt {
   quiz        Quiz   @relation(fields: [quizId], references: [id])
   
   createdAt   DateTime @default(now())
+}
+
+
+// The compound _id values also enforce uniqueness before secondary indexes are installed.
+model Verdict {
+  id String @id @map("_id")
+  userId String @db.ObjectId
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  mediaKey String
+  choice String
+  updatedAt DateTime @updatedAt
+  @@index([mediaKey,choice])
+  @@index([userId,updatedAt])
+}
+
+model HelpfulVote {
+  id String @id @map("_id")
+  userId String @db.ObjectId
+  reviewId String @db.ObjectId
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  review Review @relation(fields:[reviewId],references:[id],onDelete:Cascade)
+  @@index([reviewId])
+}
+
+model ReviewReport {
+  id String @id @map("_id")
+  userId String @db.ObjectId
+  reviewId String @db.ObjectId
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  review Review @relation(fields:[reviewId],references:[id],onDelete:Cascade)
+  reason String
+  createdAt DateTime @default(now())
+  @@index([reviewId])
+}
+
+model Collection {
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+  userId String @db.ObjectId
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  name String
+  isPublic Boolean @default(false)
+  mediaKeys String[]
+  updatedAt DateTime @updatedAt
+  @@index([userId,updatedAt])
+  @@index([isPublic,updatedAt])
+}
+
+model ReleaseReminder {
+  id String @id @map("_id")
+  userId String @db.ObjectId
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  mediaKey String
+  title String
+  region String
+  kind String
+  due DateTime
+  @@index([userId,due])
+}
+
+// Read-only examples are never authenticatable users or votes in the live meter.
+model DemoMember {
+  id String @id @map("_id")
+  name String
+  verdicts DemoVerdict[]
+}
+
+type DemoVerdict {
+  mediaKey String
+  choice String
 }

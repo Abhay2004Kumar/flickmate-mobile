@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Film, Grid, List, Search } from 'lucide-react'
-import { PageShell } from '@/components/layout/page-shell'
+import { Retry } from '@/components/cinema'
 import { MediaCard } from '@/components/media/media-card'
 import { MediaCardSkeleton } from '@/components/media/media-card-skeleton'
 import { MediaListRow } from '@/components/media/media-list-row'
@@ -50,6 +50,7 @@ export default function MoviesPage() {
         isLoading: moviesQuery.isLoading,
       }
 
+  const activeSource = isSearchMode ? searchQuery : moviesQuery
   const visibleItems = selectedGenre ? items.filter((item) => item.genreIds.includes(selectedGenre)) : items
 
   const handleSearch = (e: React.FormEvent) => {
@@ -66,23 +67,18 @@ export default function MoviesPage() {
 
   return (
     <div className="bg-flickmate min-h-screen">
-      <PageShell>
+      <div className="frame catalog-page">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
           <div>
-            <h1 className="text-section-title text-flickmate flex items-center gap-3 mb-1">
-              <Film className="w-7 h-7 text-flickmate-red" />
-              {isSearchMode ? 'Search Results' : categories.find((c) => c.id === category)?.name}
-            </h1>
-            <p className="text-flickmate-secondary text-sm">
-              {isSearchMode ? `Showing results for "${activeQuery}"` : 'Discover amazing movies from around the world'}
-            </p>
+            <p className="kicker">Movies</p>
+            <h1>{isSearchMode ? "Results for “" + activeQuery + "”" : categories.find(c=>c.id===category)?.name}</h1>
           </div>
 
           <div className="flex items-center gap-2">
             <Button
               variant={viewMode === 'grid' ? 'default' : 'outline'}
               size="sm"
-              onClick={() => setViewMode('grid')}
+              aria-label="Grid view" onClick={() => setViewMode('grid')}
               className={viewMode === 'grid' ? 'bg-flickmate-red hover:bg-flickmate-red-hover text-white border-0' : 'border-flickmate text-flickmate-secondary'}
             >
               <Grid className="w-4 h-4" />
@@ -90,7 +86,7 @@ export default function MoviesPage() {
             <Button
               variant={viewMode === 'list' ? 'default' : 'outline'}
               size="sm"
-              onClick={() => setViewMode('list')}
+              aria-label="List view" onClick={() => setViewMode('list')}
               className={viewMode === 'list' ? 'bg-flickmate-red hover:bg-flickmate-red-hover text-white border-0' : 'border-flickmate text-flickmate-secondary'}
             >
               <List className="w-4 h-4" />
@@ -104,9 +100,9 @@ export default function MoviesPage() {
               placeholder="Search movies..."
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              className="input-flickmate h-11"
+              className="field h-11" aria-label="Search Movies"
             />
-            <Button type="submit" size="icon" className="btn-flickmate-primary h-11 w-11 shrink-0">
+            <Button aria-label="Search" type="submit" size="icon" className="act hot h-11 w-11 shrink-0">
               <Search className="w-4 h-4" />
             </Button>
             {isSearchMode && (
@@ -142,15 +138,15 @@ export default function MoviesPage() {
           <GenreFilter genres={GENRE_LIST} selected={selectedGenre} onSelect={setSelectedGenre} />
         </div>
 
-        {isLoading ? (
-          <div className={viewMode === 'grid' ? 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-6' : 'space-y-3'}>
+        {activeSource.isError ? <Retry retry={() => activeSource.refetch()} /> : isLoading ? (
+          <div className={viewMode === 'grid' ? 'poster-grid' : 'space-y-3'}>
             {Array.from({ length: 10 }).map((_, i) => (
               <MediaCardSkeleton key={i} />
             ))}
           </div>
         ) : visibleItems.length > 0 ? (
           viewMode === 'grid' ? (
-            <StaggerGroup className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-6">
+            <StaggerGroup className="poster-grid">
               {visibleItems.map((item, i) => (
                 <StaggerItem key={`${item.mediaType}-${item.id}`}>
                   <MediaCard media={item} priority={i < 5} />
@@ -174,7 +170,7 @@ export default function MoviesPage() {
           />
         )}
 
-        {!isLoading && visibleItems.length > 0 && totalPages > 1 && (
+        {!isLoading && !activeSource.isError && totalPages > 1 && (
           <div className="flex justify-center items-center gap-3 mt-10">
             <Button
               variant="outline"
@@ -197,7 +193,7 @@ export default function MoviesPage() {
             </Button>
           </div>
         )}
-      </PageShell>
+      </div>
     </div>
   )
 }

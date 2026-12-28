@@ -13,15 +13,12 @@ const registerSchema = z.object({
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
-    console.log('Registration request body:', body)
     
     const { email, username, password, name } = registerSchema.parse(body)
-    console.log('Parsed data:', { email, username, name })
 
     // Test database connection
     try {
       await prisma.$connect()
-      console.log('Database connection successful')
     } catch (dbError) {
       console.error('Database connection failed:', dbError)
       return NextResponse.json(
@@ -31,7 +28,6 @@ export async function POST(request: NextRequest) {
     }
 
     // Check if user already exists
-    console.log('Checking for existing user...')
     const existingUser = await prisma.user.findFirst({
       where: {
         OR: [
@@ -40,7 +36,6 @@ export async function POST(request: NextRequest) {
         ]
       }
     })
-    console.log('Existing user check result:', existingUser)
 
     if (existingUser) {
       return NextResponse.json(
@@ -50,12 +45,9 @@ export async function POST(request: NextRequest) {
     }
 
     // Hash password
-    console.log('Hashing password...')
     const hashedPassword = await bcrypt.hash(password, 12)
-    console.log('Password hashed successfully')
 
     // Create user
-    console.log('Creating user in database...')
     const user = await prisma.user.create({
       data: {
         email,
@@ -72,7 +64,6 @@ export async function POST(request: NextRequest) {
         createdAt: true,
       }
     })
-    console.log('User created successfully:', user)
 
     return NextResponse.json({
       message: 'User created successfully',
@@ -88,18 +79,7 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    console.error('Registration error:', error)
-    console.error('Error details:', {
-      message: error instanceof Error ? error.message : 'Unknown error',
-      stack: error instanceof Error ? error.stack : undefined
-    })
-    
-    return NextResponse.json(
-      { 
-        error: 'Internal server error',
-        details: error instanceof Error ? error.message : 'Unknown error'
-      },
-      { status: 500 }
+    return NextResponse.json({error:'Internal server error'}, { status: 500 }
     )
   }
 }

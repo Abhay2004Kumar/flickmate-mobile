@@ -7,6 +7,7 @@
     "build": "next build --turbopack",
     "start": "next start",
     "lint": "eslint",
+    "test:catalog": "node scripts/check-catalog.mjs",
     "postinstall": "prisma generate"
   },
   "dependencies": {

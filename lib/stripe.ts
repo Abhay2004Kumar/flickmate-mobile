@@ -6,14 +6,21 @@ export const getStripe = () => {
   if (!process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY) {
     throw new Error('Missing Stripe publishable key')
   }
-  
+
   return loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY)
 }
 
 // Server-side Stripe
-export const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-  apiVersion: '2025-11-17.clover',
-})
+let client: Stripe | undefined
+export function stripeServer() {
+  const key = process.env.STRIPE_SECRET_KEY?.trim()
+  if (!key) throw new Error('Missing Stripe configuration')
+  return (client ??= new Stripe(key, {
+    apiVersion: '2025-11-17.clover',
+    timeout: 12000,
+    maxNetworkRetries: 0,
+  }))
+}
 
 // Pricing configuration
 export const STRIPE_CONFIG = {

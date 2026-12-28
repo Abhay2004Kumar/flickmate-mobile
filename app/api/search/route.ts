@@ -41,7 +41,7 @@ export async function GET(request: NextRequest) {
     const ratingMax = searchParams.get('rating_max')
     const sortBy = searchParams.get('sort_by') || 'popularity.desc'
 
-    if (!query || query.trim().length === 0) {
+    if (!query || query.length>160 || !Number.isInteger(page) || page<1 || page>500 || query.trim().length === 0) {
       return NextResponse.json(
         { success: false, error: 'Query parameter is required' },
         { status: 400 }
@@ -112,6 +112,12 @@ export async function GET(request: NextRequest) {
       if (sortBy && type !== 'person') {
         filteredResults.sort((a: SearchItem, b: SearchItem) => {
           const [field, order] = sortBy.split('.')
+            if(field==='popularity' && order==='desc'){
+              const term=query.trim().toLowerCase()
+              const relevance=(item:SearchItem)=>{const title=(item.title||item.name||'').toLowerCase();return title===term?2:title.startsWith(term)?1:0}
+              const delta=relevance(b)-relevance(a)
+              if(delta)return delta
+            }
           
           let aValue, bValue
           
@@ -222,7 +228,7 @@ export async function GET(request: NextRequest) {
       { 
         success: false, 
         error: 'Search failed',
-        message: error instanceof Error ? error.message : 'Unknown error'
+        message: 'Catalog unavailable'
       },
       { status: 500 }
     )

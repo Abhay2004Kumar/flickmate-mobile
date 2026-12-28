@@ -41,32 +41,11 @@ export const authOptions: NextAuthOptions = {
     strategy: 'jwt'
   },
   callbacks: {
-    async signIn({ user, account }) {
-      console.log('SignIn callback triggered for:', user.email, 'via', account?.provider);
-      return true;
-    },
-
     async redirect({ url, baseUrl }) {
-      if (url.includes('callbackUrl=')) {
-        try {
-          const urlObj = new URL(url, baseUrl)
-          const callbackUrl = urlObj.searchParams.get('callbackUrl')
-          if (callbackUrl) {
-            const decodedCallback = decodeURIComponent(callbackUrl)
-            if (decodedCallback.startsWith('/')) {
-              return `${baseUrl}${decodedCallback}`
-            }
-            if (decodedCallback.startsWith(baseUrl)) {
-              return decodedCallback
-            }
-          }
-        } catch {
-          // ignore parsing error and continue
-        }
-      }
-
-      if (url.startsWith('/')) return `${baseUrl}${url}`
-      else if (new URL(url).origin === baseUrl) return url
+      try {
+        const target = new URL(url, baseUrl)
+        if (target.origin === new URL(baseUrl).origin) return target.href
+      } catch { /* Invalid redirect */ }
       return baseUrl
     },
 

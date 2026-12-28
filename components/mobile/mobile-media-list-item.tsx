@@ -1,8 +1,10 @@
 'use client'
 
+import {PosterVerdict} from '@/components/verdict'
+import {keyFor} from '@/lib/catalog'
 import { useRouter } from 'next/navigation'
 import Image from 'next/image'
-import { Heart, Star, Trash2 } from 'lucide-react'
+import { Heart, Trash2 } from 'lucide-react'
 import type { NormalizedMedia } from '@/lib/media'
 
 interface MobileMediaListItemProps {
@@ -36,12 +38,7 @@ export function MobileMediaListItem({ media, watched, onToggleWatched, onRemove,
         <p className="text-xs text-flickmate-muted mt-0.5">
           {media.mediaType === 'tv' ? 'TV Show' : 'Movie'} &bull; {media.year || 'TBA'}
         </p>
-        {media.voteAverage > 0 && (
-          <div className="flex items-center gap-1 text-flickmate-gold text-xs mt-1">
-            <Star className="w-3 h-3 fill-flickmate-gold" />
-            {media.voteAverage.toFixed(1)}
-          </div>
-        )}
+        <PosterVerdict mediaKey={keyFor(media)} />
       </div>
 
       {(onToggleWatched || onRemove) && (

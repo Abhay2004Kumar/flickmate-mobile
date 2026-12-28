@@ -1,5 +1,7 @@
 'use client'
 
+import {VerdictBadge} from '@/components/verdict'
+import type {Choice} from '@/lib/verdict'
 import { useState, useEffect, useCallback } from 'react'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
@@ -15,8 +17,8 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { 
   User, 
   Edit, 
-  Camera, 
-  Star, 
+  Gauge,
+  MessageSquareText,
   Film, 
   Tv, 
   Calendar, 
@@ -44,6 +46,7 @@ interface UserProfile {
     favoriteGenres: string[]
     watchlistCount: number
     reviewsCount: number
+    verdictsCount: number
   }
   preferences: {
     favoriteGenres: string[]
@@ -59,7 +62,7 @@ interface RecentActivity {
   poster_path?: string
   media_type: 'movie' | 'tv'
   timestamp: string
-  rating?: number
+  verdict?: Choice
 }
 
 export default function ProfilePage() {
@@ -89,41 +92,14 @@ export default function ProfilePage() {
         })
       } else {
         console.error('Failed to fetch profile:', data.error)
-        // Fallback to session data if API fails
-        const fallbackProfile: UserProfile = {
-          id: session?.user?.id || '1',
-          name: session?.user?.name || 'Movie Enthusiast',
-          email: session?.user?.email || 'user@example.com',
-          image: session?.user?.image || undefined,
-          bio: '',
-          location: '',
-          joinedAt: '2024-01-15',
-          stats: {
-            moviesWatched: 0,
-            showsWatched: 0,
-            favoriteGenres: [],
-            watchlistCount: 0,
-            reviewsCount: 0
-          },
-          preferences: {
-            favoriteGenres: [],
-            preferredLanguages: ['English'],
-            maturityRating: 'PG-13'
-          }
-        }
-        setProfile(fallbackProfile)
-        setEditForm({
-          name: fallbackProfile.name,
-          bio: fallbackProfile.bio || '',
-          location: fallbackProfile.location || ''
-        })
+setProfile(null)
       }
     } catch (error) {
       console.error('Failed to fetch profile:', error)
     } finally {
       setLoading(false)
     }
-  }, [session])
+  }, [])
 
   const fetchRecentActivity = useCallback(async () => {
     try {
@@ -206,7 +182,7 @@ export default function ProfilePage() {
   const getActivityIcon = (type: string) => {
     switch (type) {
       case 'watched': return <Film className="w-4 h-4" />
-      case 'rated': return <Star className="w-4 h-4" />
+      case 'rated': return <Gauge className="w-4 h-4" />
       case 'added_to_watchlist': return <Bookmark className="w-4 h-4" />
       case 'reviewed': return <Edit className="w-4 h-4" />
       default: return <Film className="w-4 h-4" />
@@ -251,9 +227,9 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="container-mobile mx-auto py-4 sm:py-6 md:py-8">
+    <div className="frame account-page">
         {/* Profile Header */}
-        <Card className="profile-header-flickmate shadow-xl mb-6 sm:mb-8">
+        <Card className="profile-header-flickmate mb-6 sm:mb-8">
           <CardContent className="p-4 sm:p-6 md:p-8">
             <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4 sm:gap-6">
               <div className="relative">
@@ -263,15 +239,10 @@ export default function ProfilePage() {
                     {profile.name.charAt(0).toUpperCase()}
                   </AvatarFallback>
                 </Avatar>
-                <Button
-                  size="sm"
-                  className="absolute -bottom-1 -right-1 sm:-bottom-2 sm:-right-2 rounded-full w-7 h-7 sm:w-8 sm:h-8 p-0"
-                >
-                  <Camera className="w-3 h-3 sm:w-4 sm:h-4" />
-                </Button>
+
               </div>
               
-              <div className="flex-1 space-y-4">
+              <div className="flex-1 min-w-0 space-y-4">
                 {editing ? (
                   <div className="space-y-4">
                     <div>
@@ -303,7 +274,7 @@ export default function ProfilePage() {
                       />
                     </div>
                     <div className="flex gap-2">
-                      <Button onClick={handleSaveProfile} size="sm" className="bg-green-600 hover:bg-green-700 text-white">
+                      <Button onClick={handleSaveProfile} size="sm" className="bg-primary hover:bg-primary/80 text-white">
                         <Save className="w-4 h-4 mr-2" />
                         Save
                       </Button>
@@ -317,7 +288,7 @@ export default function ProfilePage() {
                   <>
                     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-center sm:text-left">
                       <div className="min-w-0">
-                        <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-flickmate break-words">{profile.name}</h1>
+                        <h1 className="account-title break-words">{profile.name}</h1>
                         <p className="text-flickmate-muted text-sm sm:text-base break-words">{profile.email}</p>
                       </div>
                       <Button onClick={() => setEditing(true)} variant="outline" size="sm" className="mx-auto sm:mx-0 shrink-0">
@@ -352,24 +323,19 @@ export default function ProfilePage() {
         <div className="grid lg:grid-cols-3 gap-8 min-w-0">
           {/* Main Content */}
           <div className="lg:col-span-2 space-y-8 min-w-0">
-            {/* Stats Cards */}
-            <div className="grid md:grid-cols-2 gap-4">
-              <Card className="profile-stat-flickmate">
-                <CardContent className="p-6 text-center">
-                  <Film className="w-8 h-8 text-flickmate-red mx-auto mb-2" />
-                  <div className="profile-stat-number">{profile.stats.moviesWatched}</div>
-                  <div className="profile-stat-label">Movies Watched</div>
-                </CardContent>
-              </Card>
-              
-              <Card className="profile-stat-flickmate">
-                <CardContent className="p-6 text-center">
-                  <Tv className="w-8 h-8 text-flickmate-red mx-auto mb-2" />
-                  <div className="profile-stat-number">{profile.stats.showsWatched}</div>
-                  <div className="profile-stat-label">Shows Watched</div>
-                </CardContent>
-              </Card>
-            </div>
+            <dl className="account-stats">
+              {[
+                { label: 'Movies watched', count: profile.stats.moviesWatched, Icon: Film },
+                { label: 'Shows watched', count: profile.stats.showsWatched, Icon: Tv },
+                { label: 'Verdicts', count: profile.stats.verdictsCount, Icon: Gauge },
+                { label: 'Reviews', count: profile.stats.reviewsCount, Icon: MessageSquareText },
+              ].map(({ label, count, Icon }) => (
+                <div key={label}>
+                  <dt><Icon size={18} />{label}</dt>
+                  <dd>{count}</dd>
+                </div>
+              ))}
+            </dl>
 
             {/* Recent Activity */}
             <Card className="card-flickmate">
@@ -405,12 +371,7 @@ export default function ProfilePage() {
                           <span className="capitalize">{activity.type.replace('_', ' ')}</span>
                           <span className="text-flickmate-muted">•</span>
                           <span className="break-words">{activity.title}</span>
-                          {activity.rating && (
-                            <div className="flex items-center text-yellow-400 shrink-0">
-                              <Star className="w-4 h-4 fill-current mr-1" />
-                              {activity.rating}/10
-                            </div>
-                          )}
+                          {activity.verdict&&<VerdictBadge value={activity.verdict}/>}
                         </div>
                         <div className="text-sm text-flickmate-muted">
                           {new Date(activity.timestamp).toLocaleDateString()}
@@ -472,7 +433,7 @@ export default function ProfilePage() {
 
             {/* Quick Actions */}
             <div className="space-y-3">
-              <Link href="/watchlist">
+              <Link className="act" href={"/members/"+profile.id}>View community profile</Link><Link href="/watchlist">
                 <Button className="w-full">
                   <Bookmark className="w-4 h-4 mr-2" />
                   View Watchlist

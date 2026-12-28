@@ -1,26 +1,20 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth';
-import { prisma } from '@/lib/prisma';
+import { NextRequest, NextResponse } from 'next/server'
+import { getServerSession } from 'next-auth'
+import { authOptions } from '@/lib/auth'
+import { prisma } from '@/lib/prisma'
 
 // GET /api/reviews/[id]/comments - Get all comments for a review
-export async function GET(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const { id: reviewId } = await params;
-    
+    const { id: reviewId } = await params
+
     // Check if review exists
     const review = await prisma.review.findUnique({
-      where: { id: reviewId }
-    });
+      where: { id: reviewId },
+    })
 
-    if (!review) {
-      return NextResponse.json(
-        { error: 'Review not found' }, 
-        { status: 404 }
-      );
+    if (!review || review.hidden) {
+      return NextResponse.json({ error: 'Review not found' }, { status: 404 })
     }
 
     // Get all comments for this review with user information
@@ -32,73 +26,54 @@ export async function GET(
             id: true,
             username: true,
             name: true,
-            image: true
-          }
-        }
+            image: true,
+          },
+        },
       },
       orderBy: {
-        createdAt: 'desc'
-      }
-    });
+        createdAt: 'desc',
+      },
+    })
 
     return NextResponse.json({
       comments,
-      total: comments.length
-    });
-
+      total: comments.length,
+    })
   } catch (error) {
-    console.error('Error fetching comments:', error);
-    return NextResponse.json(
-      { error: 'Internal server error' }, 
-      { status: 500 }
-    );
+    console.error('Error fetching comments:', error)
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
   }
 }
 
 // POST /api/reviews/[id]/comments - Add a comment to a review
-export async function POST(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const session = await getServerSession(authOptions);
-    
+    const session = await getServerSession(authOptions)
+
     if (!session?.user?.id) {
-      return NextResponse.json(
-        { error: 'Authentication required' }, 
-        { status: 401 }
-      );
+      return NextResponse.json({ error: 'Authentication required' }, { status: 401 })
     }
 
-    const { id: reviewId } = await params;
-    const userId = session.user.id;
-    const body = await request.json();
-    const { content } = body;
+    const { id: reviewId } = await params
+    const userId = session.user.id
+    const body = await request.json()
+    const { content } = body
 
     if (!content || content.trim().length === 0) {
-      return NextResponse.json(
-        { error: 'Comment content is required' }, 
-        { status: 400 }
-      );
+      return NextResponse.json({ error: 'Comment content is required' }, { status: 400 })
     }
 
     if (content.length > 1000) {
-      return NextResponse.json(
-        { error: 'Comment must be less than 1000 characters' }, 
-        { status: 400 }
-      );
+      return NextResponse.json({ error: 'Comment must be less than 1000 characters' }, { status: 400 })
     }
 
     // Check if review exists
     const review = await prisma.review.findUnique({
-      where: { id: reviewId }
-    });
+      where: { id: reviewId },
+    })
 
-    if (!review) {
-      return NextResponse.json(
-        { error: 'Review not found' }, 
-        { status: 404 }
-      );
+    if (!review || review.hidden) {
+      return NextResponse.json({ error: 'Review not found' }, { status: 404 })
     }
 
     // Create the comment and update the review's comment count
@@ -107,7 +82,7 @@ export async function POST(
         data: {
           userId,
           reviewId,
-          content: content.trim()
+          content: content.trim(),
         },
         include: {
           user: {
@@ -115,32 +90,28 @@ export async function POST(
               id: true,
               username: true,
               name: true,
-              image: true
-            }
-          }
-        }
+              image: true,
+            },
+          },
+        },
       }),
       prisma.review.update({
         where: { id: reviewId },
         data: {
           commentsCount: {
-            increment: 1
-          }
-        }
-      })
-    ]);
+            increment: 1,
+          },
+        },
+      }),
+    ])
 
-    return NextResponse.json({ 
-      success: true, 
+    return NextResponse.json({
+      success: true,
       comment,
-      message: 'Comment added successfully' 
-    });
-
+      message: 'Comment added successfully',
+    })
   } catch (error) {
-    console.error('Error adding comment:', error);
-    return NextResponse.json(
-      { error: 'Internal server error' }, 
-      { status: 500 }
-    );
+    console.error('Error adding comment:', error)
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
   }
 }

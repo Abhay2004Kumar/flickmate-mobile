@@ -1,5 +1,6 @@
 'use client'
 
+import {Verdict} from '@/components/verdict'
 import { useState, useEffect, useCallback } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import Image from 'next/image'
@@ -11,7 +12,6 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Reviews } from '@/components/reviews'
 import { 
-  Star, 
   Calendar, 
   Tv, 
   Users, 
@@ -846,13 +846,7 @@ export function DesktopTvDetails() {
                     </Badge>
                   </div>
 
-                  <div className="flex items-center justify-center lg:justify-start gap-4 mb-4 md:mb-6">
-                    <div className="flex items-center gap-2">
-                      <Star className="w-5 h-5 md:w-6 md:h-6 fill-yellow-400 text-yellow-400" />
-                      <span className="text-xl md:text-2xl font-bold">{tvShow.vote_average.toFixed(1)}</span>
-                      <span className="text-gray-400 text-sm md:text-base">({tvShow.vote_count.toLocaleString()} votes)</span>
-                    </div>
-                  </div>
+
               </div>
 
                   {/* Genres */}
@@ -1032,12 +1026,7 @@ export function DesktopTvDetails() {
                       <span className="text-gray-400">Episodes</span>
                       <span className="text-white">{tvShow.number_of_episodes}</span>
                     </div>
-                    {tvShow.vote_average && (
-                      <div className="flex justify-between text-sm md:text-base">
-                        <span className="text-gray-400">Rating</span>
-                        <span className="text-white">{tvShow.vote_average.toFixed(1)}/10</span>
-                      </div>
-                    )}
+
                   </div>
                 </CardContent>
               </Card>
@@ -1068,11 +1057,8 @@ export function DesktopTvDetails() {
           </TabsContent>
 
           <TabsContent value="reviews" className="mt-6">
-            <Reviews 
-              tvShowId={tvShow.id.toString()} 
-              contentType="tv" 
-              contentTitle={tvShow.name}
-            />
+            <Verdict mediaKey={"tv:"+tvShow.id} />
+          <Reviews mediaKey={"tv:"+tvShow.id} contentTitle={tvShow.name} />
           </TabsContent>
         </Tabs>
       </div>

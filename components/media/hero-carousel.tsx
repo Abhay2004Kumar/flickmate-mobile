@@ -1,10 +1,12 @@
 'use client'
 
+import {PosterVerdict} from '@/components/verdict'
+import {keyFor} from '@/lib/catalog'
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import Image from 'next/image'
 import Link from 'next/link'
-import { Info, Loader2, PlayCircle, Star } from 'lucide-react'
+import { Info, Loader2, PlayCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Carousel, CarouselContent, CarouselItem, type CarouselApi } from '@/components/ui/carousel'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
@@ -91,13 +93,7 @@ export function HeroCarousel({ items }: { items: NormalizedMedia[] }) {
               exit={reducedMotion ? undefined : { opacity: 0, y: -8 }}
               transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
             >
-              {current.voteAverage > 0 && (
-                <div className="flex items-center gap-1.5 text-flickmate-gold text-sm font-medium mb-2">
-                  <Star className="w-4 h-4 fill-flickmate-gold" />
-                  {current.voteAverage.toFixed(1)}
-                  {current.year && <span className="text-flickmate-muted ml-2">{current.year}</span>}
-                </div>
-              )}
+              <div className="flex items-center gap-2 mb-2"><PosterVerdict mediaKey={keyFor(current)} />{current.year}</div>
               <h1 className="text-hero text-flickmate mb-3 line-clamp-2">{current.title}</h1>
               <p className="hidden sm:block text-flickmate-secondary text-sm lg:text-base line-clamp-2 mb-5">
                 {current.overview}

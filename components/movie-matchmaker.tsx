@@ -13,7 +13,6 @@ import {
   Heart,  
   Clock, 
   Users, 
-  Star,
   Film,
   Tv,
   ArrowRight,
@@ -25,7 +24,6 @@ import Image from 'next/image'
 
 interface MatchmakerPreferences {
   runtime: number[]
-  rating: number[]
   includeMovies: boolean
   includeTVShows: boolean
   withFriends: boolean
@@ -38,10 +36,8 @@ interface MatchmakerPreferences {
 interface MovieMatch {
   title: string
   year?: number
-  rating: number
   genre: string
   reason: string
-  matchScore: number
   runtime?: number
   tmdbData?: {
     id: number
@@ -60,7 +56,6 @@ interface RecommendationData {
   year?: number
   genre: string
   reason: string
-  confidence: number
   tmdbData?: {
     id: number
     title: string
@@ -87,7 +82,6 @@ const vibes = [
 export default function MovieMatchmaker() {
   const [preferences, setPreferences] = useState<MatchmakerPreferences>({
     runtime: [90, 150],
-    rating: [6.0, 10.0],
     includeMovies: true,
     includeTVShows: false,
     withFriends: false,
@@ -107,8 +101,6 @@ export default function MovieMatchmaker() {
       const searchRequest = {
         specificRequest: buildSearchQuery(),
         userPreferences: {
-          minRating: preferences.rating[0],
-          maxRating: preferences.rating[1],
           minRuntime: preferences.runtime[0],
           maxRuntime: preferences.runtime[1],
           includeMovies: preferences.includeMovies,
@@ -134,10 +126,8 @@ export default function MovieMatchmaker() {
         const movieMatches: MovieMatch[] = data.data.recommendations.map((rec: RecommendationData) => ({
           title: rec.title,
           year: rec.year,
-          rating: rec.tmdbData?.vote_average || 0,
           genre: rec.genre,
           reason: rec.reason,
-          matchScore: rec.confidence,
           runtime: rec.tmdbData?.runtime,
           tmdbData: rec.tmdbData
         }))
@@ -177,7 +167,6 @@ export default function MovieMatchmaker() {
       parts.push('recent releases')
     }
 
-    parts.push(`rated between ${preferences.rating[0]} and ${preferences.rating[1]} stars`)
     parts.push(`runtime between ${preferences.runtime[0]} and ${preferences.runtime[1]} minutes`)
 
     return parts.join(', ')
@@ -188,7 +177,6 @@ export default function MovieMatchmaker() {
     setMatches([])
     setPreferences({
       runtime: [90, 150],
-      rating: [6.0, 10.0],
       includeMovies: true,
       includeTVShows: false,
       withFriends: false,
@@ -329,25 +317,6 @@ export default function MovieMatchmaker() {
               />
             </div>
 
-            <div>
-              <div className="flex items-center justify-between mb-3 sm:mb-4">
-                <Label className="text-flickmate font-medium flex items-center gap-2 text-sm sm:text-base">
-                  <Star className="w-4 h-4" />
-                  Rating Range
-                </Label>
-                <span className="text-flickmate-secondary text-xs sm:text-sm">
-                  {preferences.rating[0]} - {preferences.rating[1]} stars
-                </span>
-              </div>
-              <Slider
-                value={preferences.rating}
-                onValueChange={(value) => setPreferences(prev => ({ ...prev, rating: value }))}
-                max={10}
-                min={1}
-                step={0.5}
-                className="w-full"
-              />
-            </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
               <div className="flex items-center justify-between p-3 sm:p-4 rounded-lg bg-flickmate-tertiary border border-flickmate flat">
@@ -477,17 +446,6 @@ export default function MovieMatchmaker() {
                         <Film className="w-12 h-12 sm:w-16 sm:h-16 text-flickmate-muted" />
                       </div>
                     )}
-                    <div className="absolute top-2 sm:top-3 right-2 sm:right-3">
-                      <Badge className="bg-flickmate-red text-white text-xs px-1.5 py-0.5 sm:px-2 sm:py-1 flat">
-                        {match.matchScore}% match
-                      </Badge>
-                    </div>
-                    <div className="absolute bottom-2 sm:bottom-3 right-2 sm:right-3">
-                      <Badge className="bg-flickmate/80 text-white text-xs px-1.5 py-0.5 sm:px-2 sm:py-1 flat">
-                        <Star className="w-2 h-2 sm:w-3 sm:h-3 fill-current mr-1" />
-                        {match.rating.toFixed(1)}
-                      </Badge>
-                    </div>
                   </div>
                   <CardContent className="p-3 sm:p-4">
                     <h3 className="font-semibold text-flickmate mb-1 sm:mb-2 text-sm sm:text-base line-clamp-2 leading-tight">

@@ -1,11 +1,12 @@
 'use client'
 
+import { PosterVerdict } from '@/components/verdict'
+import { keyFor } from '@/lib/catalog'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useSession } from 'next-auth/react'
 import { motion, useReducedMotion } from 'framer-motion'
-import { Bookmark, Loader2, Star, PlayCircle } from 'lucide-react'
-import { Badge } from '@/components/ui/badge'
+import { Bookmark, Loader2, PlayCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { HoverPreview } from '@/components/media/hover-preview'
@@ -38,7 +39,8 @@ export function MediaCard({ media, size = 'md', priority, className = '' }: Medi
   const [trailerLoading, setTrailerLoading] = useState(false)
 
   const href = media.mediaType === 'movie' ? `/movies/${media.id}` : `/tv/${media.id}`
-  const isInWatchlist = watchlist?.some((item) => item.id === media.id && item.mediaType === media.mediaType) ?? false
+  const isInWatchlist =
+    watchlist?.some((item) => item.id === media.id && item.mediaType === media.mediaType) ?? false
   const watchlistPending = addMutation.isPending || removeMutation.isPending
 
   const handleNavigate = () => router.push(href)
@@ -69,7 +71,7 @@ export function MediaCard({ media, size = 'md', priority, className = '' }: Medi
         tabIndex={0}
         onClick={handleNavigate}
         onKeyDown={(e) => {
-          if (e.key === 'Enter') handleNavigate()
+          if (e.key === 'Enter' && e.currentTarget === e.target) handleNavigate()
         }}
         whileHover={reducedMotion ? undefined : { y: -6 }}
         whileTap={reducedMotion ? undefined : { scale: 0.97 }}
@@ -86,18 +88,11 @@ export function MediaCard({ media, size = 'md', priority, className = '' }: Medi
             priority={priority}
           />
 
-          <Badge className="absolute top-2 left-2 bg-black/70 border-none text-white backdrop-blur-sm">
-            {media.mediaType === 'movie' ? 'Movie' : 'TV'}
-          </Badge>
+          <div className="vote-cover">
+            <PosterVerdict mediaKey={keyFor(media)} />
+          </div>
 
-          {media.voteAverage > 0 && (
-            <div className="absolute top-2 right-2 flex items-center gap-1 bg-black/70 backdrop-blur-sm rounded-md px-1.5 py-0.5 text-xs font-medium text-flickmate-gold">
-              <Star className="w-3 h-3 fill-flickmate-gold text-flickmate-gold" />
-              {media.voteAverage.toFixed(1)}
-            </div>
-          )}
-
-          <div className="absolute inset-x-0 bottom-0 flex items-center justify-between p-2 opacity-0 group-hover:opacity-100 md:transition-opacity md:duration-200 max-md:opacity-100">
+          <div className="absolute inset-x-0 bottom-0 flex items-center justify-between p-2 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 md:transition-opacity md:duration-200 max-md:opacity-100">
             <Button
               type="button"
               size="icon"
@@ -119,7 +114,9 @@ export function MediaCard({ media, size = 'md', priority, className = '' }: Medi
                   isInWatchlist ? 'text-flickmate-red' : ''
                 }`}
                 onClick={handleToggleWatchlist}
-                aria-label={isInWatchlist ? `Remove ${media.title} from watchlist` : `Add ${media.title} to watchlist`}
+                aria-label={
+                  isInWatchlist ? `Remove ${media.title} from watchlist` : `Add ${media.title} to watchlist`
+                }
               >
                 {watchlistPending ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
@@ -133,7 +130,9 @@ export function MediaCard({ media, size = 'md', priority, className = '' }: Medi
 
         <div>
           <p className="text-sm font-medium text-flickmate truncate">{media.title}</p>
-          <p className="text-xs text-flickmate-muted">{media.year || 'TBA'}</p>
+          <p className="text-xs text-flickmate-muted">
+            {media.year || 'TBA'} · {media.mediaType === 'movie' ? 'Movie' : 'TV Show'}
+          </p>
         </div>
       </motion.div>
 

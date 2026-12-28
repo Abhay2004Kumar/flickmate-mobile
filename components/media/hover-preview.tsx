@@ -1,7 +1,7 @@
 'use client'
 
 import Image from 'next/image'
-import { PlayCircle, Loader2 } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
 import type { MediaType } from '@/lib/media'
 import { useTrailerPreview } from '@/hooks/use-trailer-preview'
 
@@ -56,17 +56,11 @@ export function HoverPreview({ id, mediaType, posterUrl, title, sizes, priority 
         </div>
       )}
 
-      <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent" />
+      <div className="absolute inset-0 pointer-events-none bg-gradient-to-t from-black/50 via-transparent to-transparent" />
 
       {state === 'loading' && (
         <div className="absolute bottom-2 right-2 bg-black/70 rounded-full p-1.5">
           <Loader2 className="w-3.5 h-3.5 text-white animate-spin" />
-        </div>
-      )}
-
-      {!isPlaying && (
-        <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 md:transition-opacity md:duration-200 max-md:opacity-70">
-          <PlayCircle className="w-12 h-12 text-white/90 drop-shadow-lg" />
         </div>
       )}
     </div>

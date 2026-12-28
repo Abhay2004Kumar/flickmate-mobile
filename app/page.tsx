@@ -1,12 +1,19 @@
-'use client'
-
-import { useDevice } from '@/hooks/use-device'
-import { RouteSkeleton } from '@/components/route-skeleton'
-import { DesktopHome } from '@/components/desktop/desktop-home'
-import { MobileHome } from '@/components/mobile/mobile-home'
-
-export default function HomePage() {
-  const device = useDevice()
-  if (device === undefined) return <RouteSkeleton />
-  return device === 'mobile' ? <MobileHome /> : <DesktopHome />
+import { Shelf, Spotlight } from '@/components/cinema'
+import { Personal } from '@/components/personal'
+import { shelves } from '@/lib/catalog'
+export default function Home() {
+  return (
+    <>
+      <Spotlight />
+      <div className="home-rails">
+        <Shelf name="week" />
+        <Personal />
+        {Object.keys(shelves)
+          .filter((n) => !['week', 'picks'].includes(n))
+          .map((name) => (
+            <Shelf key={name} name={name} />
+          ))}
+      </div>
+    </>
+  )
 }

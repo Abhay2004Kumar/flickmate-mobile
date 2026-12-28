@@ -91,8 +91,11 @@ FlickMate is a modern, feature-rich movie discovery and community platform built
    ```
 
 4. **Set up the database**
+
+   Use a MongoDB replica set for transactional updates. For existing environments, review the [redesign checklist](docs/redesign.md) and inspect the proposed index changes in staging first.
    ```bash
-   npx prisma migrate dev --name init
+   npx prisma validate
+   npx prisma db push
    npx prisma generate
    ```
 

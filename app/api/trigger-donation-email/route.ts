@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { stripe } from '@/lib/stripe'
+import { stripeServer } from '@/lib/stripe'
 
 /**
  * Manual donation email trigger for testing
@@ -19,7 +19,7 @@ export async function POST(request: NextRequest) {
     console.log('🔧 Manual trigger: Fetching payment intent:', paymentIntentId)
     
     // Fetch the payment intent from Stripe
-    const paymentIntent = await stripe.paymentIntents.retrieve(paymentIntentId)
+    const paymentIntent = await stripeServer().paymentIntents.retrieve(paymentIntentId)
     
     console.log('📋 Retrieved Payment Intent:')
     console.log('   - Status:', paymentIntent.status)

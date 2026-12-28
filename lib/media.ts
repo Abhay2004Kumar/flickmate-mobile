@@ -169,6 +169,7 @@ export function normalizeSearchItem(item: SearchApiItem): NormalizedMedia | null
 
 // Shape returned by GET /api/watchlist (data[])
 export interface WatchlistApiItem {
+  state?:string
   id: number
   title: string
   name?: string

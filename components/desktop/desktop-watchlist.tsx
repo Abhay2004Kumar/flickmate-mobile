@@ -17,7 +17,7 @@ import { StaggerGroup, StaggerItem } from '@/components/ui/fade-in'
 import { useRemoveFromWatchlist, useWatchlist, type WatchlistMedia } from '@/hooks/use-watchlist'
 import { setWatched, useHydratedWatchedIds } from '@/hooks/use-watched-store'
 
-type SortKey = 'addedAt:desc' | 'addedAt:asc' | 'title:asc' | 'title:desc' | 'rating:desc' | 'rating:asc'
+type SortKey = 'addedAt:desc' | 'addedAt:asc' | 'title:asc' | 'title:desc'
 
 export function DesktopWatchlist() {
   const { status } = useSession()
@@ -78,7 +78,6 @@ export function DesktopWatchlist() {
     result.sort((a, b) => {
       let cmp = 0
       if (field === 'title') cmp = a.title.localeCompare(b.title)
-      else if (field === 'rating') cmp = a.voteAverage - b.voteAverage
       else cmp = new Date(a.addedAt).getTime() - new Date(b.addedAt).getTime()
       return order === 'desc' ? -cmp : cmp
     })
@@ -165,8 +164,6 @@ export function DesktopWatchlist() {
               <SelectItem value="addedAt:asc">Oldest Added</SelectItem>
               <SelectItem value="title:asc">Title A-Z</SelectItem>
               <SelectItem value="title:desc">Title Z-A</SelectItem>
-              <SelectItem value="rating:desc">Highest Rated</SelectItem>
-              <SelectItem value="rating:asc">Lowest Rated</SelectItem>
             </SelectContent>
           </Select>
         </div>

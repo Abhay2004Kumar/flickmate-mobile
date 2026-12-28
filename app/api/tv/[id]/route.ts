@@ -1,3 +1,4 @@
+import {visible} from '@/lib/access'
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 
@@ -23,7 +24,7 @@ interface Network {
 }
 
 const TMDB_API_KEY = process.env.TMDB_API_KEY
-const TMDB_BASE_URL = 'https://api.themoviedb.org/3'
+const TMDB_BASE_URL = 'https://api.tmdb.org/3'
 
 export async function GET(
   request: NextRequest,
@@ -49,7 +50,7 @@ export async function GET(
               'Accept': 'application/json',
               'User-Agent': 'FlickMate/1.0'
             },
-            signal: AbortSignal.timeout(10000)
+            signal: AbortSignal.timeout(6000)
           })
           return response
         } catch (error) {
@@ -111,7 +112,7 @@ export async function GET(
             orderBy: { createdAt: 'desc' },
             include: { user: { select: { name: true, username: true } } }
           },
-          reviews: {
+          reviews: {where:visible,
             take: 5,
             orderBy: { createdAt: 'desc' },
             include: { user: { select: { name: true, username: true } } }
@@ -169,7 +170,7 @@ export async function GET(
                 orderBy: { createdAt: 'desc' },
                 include: { user: { select: { name: true, username: true } } }
               },
-              reviews: {
+              reviews: {where:visible,
                 take: 5,
                 orderBy: { createdAt: 'desc' },
                 include: { user: { select: { name: true, username: true } } }
@@ -221,7 +222,7 @@ export async function GET(
       { 
         success: false, 
         error: 'Failed to fetch TV show details',
-        message: error instanceof Error ? error.message : 'Unknown error'
+        message:'Unable to load title details'
       },
       { status: 500 }
     )

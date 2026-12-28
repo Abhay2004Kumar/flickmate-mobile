@@ -1,5 +1,6 @@
 'use client'
 
+import {Verdict} from '@/components/verdict'
 import { useEffect, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { useSession, signIn } from 'next-auth/react'
@@ -12,7 +13,6 @@ import {
   Loader2,
   PlayCircle,
   Share2,
-  Star,
   Tv,
 } from 'lucide-react'
 import { useAddToWatchlist, useRemoveFromWatchlist, useWatchlist } from '@/hooks/use-watchlist'
@@ -163,15 +163,10 @@ export function MobileTvDetails() {
         <h1 className="text-2xl font-bold text-flickmate mb-1.5">{show.name}</h1>
 
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-flickmate-secondary mb-3">
-          {show.vote_average > 0 && (
-            <span className="flex items-center gap-1 text-flickmate-gold font-medium">
-              <Star className="w-3.5 h-3.5 fill-flickmate-gold" />
-              {show.vote_average.toFixed(1)}
-            </span>
-          )}
+
           {metaParts.map((part, i) => (
             <span key={i} className="flex items-center gap-2">
-              {i > 0 || show.vote_average > 0 ? <span className="text-flickmate-muted">&bull;</span> : null}
+              {i > 0 ? <span className="text-flickmate-muted">&bull;</span> : null}
               {part}
             </span>
           ))}
@@ -286,7 +281,8 @@ export function MobileTvDetails() {
 
         {/* Reviews & Ratings */}
         <div className="mb-8">
-          <Reviews tvShowId={String(show.id)} contentType="tv" contentTitle={show.name} />
+          <Verdict mediaKey={"tv:"+show.id} />
+          <Reviews mediaKey={"tv:"+show.id} contentTitle={show.name} />
         </div>
       </div>
 

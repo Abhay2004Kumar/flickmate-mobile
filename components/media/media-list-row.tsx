@@ -1,8 +1,10 @@
 'use client'
 
+import {PosterVerdict} from '@/components/verdict'
+import {keyFor} from '@/lib/catalog'
 import Image from 'next/image'
 import Link from 'next/link'
-import { Film, Heart, Play, Star, Trash2, Tv } from 'lucide-react'
+import { Film, Heart, Play, Trash2, Tv } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import type { NormalizedMedia } from '@/lib/media'
 
@@ -51,10 +53,7 @@ export function MediaListRow({ media, watched, onToggleWatched, onRemove, remove
         <p className="hidden sm:block text-sm text-flickmate-secondary line-clamp-2 mt-2">{media.overview}</p>
 
         <div className="flex items-center justify-between mt-3">
-          <div className="flex items-center gap-1 text-flickmate-gold text-sm">
-            <Star className="w-4 h-4 fill-flickmate-gold" />
-            {media.voteAverage.toFixed(1)}
-          </div>
+          <PosterVerdict mediaKey={keyFor(media)} />
 
           <div className="flex gap-1.5">
             <Button asChild size="sm" variant="outline" className="border-flickmate text-flickmate-secondary hover:text-flickmate btn-touch">

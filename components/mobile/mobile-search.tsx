@@ -111,7 +111,7 @@ export function MobileSearchContent() {
               <h2 className="text-sm font-bold text-flickmate mb-3">People</h2>
               <div className="grid grid-cols-4 gap-3">
                 {people.map((person) => (
-                  <div key={person.id} className="text-center">
+                  <a href={"/person/"+person.id} key={person.id} className="text-center">
                     <div className="w-full aspect-square rounded-full overflow-hidden bg-flickmate-tertiary relative mb-1.5">
                       {person.profileUrl ? (
                         <Image src={person.profileUrl} alt={person.name} fill sizes="80px" className="object-cover" />
@@ -122,7 +122,7 @@ export function MobileSearchContent() {
                       )}
                     </div>
                     <p className="text-[11px] text-flickmate truncate">{person.name}</p>
-                  </div>
+                  </a>
                 ))}
               </div>
             </div>

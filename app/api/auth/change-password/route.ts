@@ -1,3 +1,5 @@
+import {prisma} from '@/lib/prisma'
+import bcrypt from 'bcryptjs'
 import { NextRequest, NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth/next'
 import { authOptions } from '@/lib/auth'
@@ -30,14 +32,9 @@ export async function PUT(request: NextRequest) {
       )
     }
 
-    // TODO: Implement actual password change logic
-    // This would typically involve:
-    // 1. Verify the current password against the database
-    // 2. Hash the new password
-    // 3. Update the user's password in the database
-    console.log('Password change requested for user:', session.user.id)
-
-    // For now, just simulate success
+    const user=await prisma.user.findUnique({where:{id:session.user.id},select:{password:true}})
+    if(!user?.password||typeof currentPassword!=='string'||typeof newPassword!=='string'||Buffer.byteLength(newPassword)>72||!await bcrypt.compare(currentPassword,user.password))return NextResponse.json({success:false,error:'Check the password or use your sign-in provider.'},{status:400})
+    await prisma.user.update({where:{id:session.user.id},data:{password:await bcrypt.hash(newPassword,12)}})
     return NextResponse.json({
       success: true,
       message: 'Password changed successfully'

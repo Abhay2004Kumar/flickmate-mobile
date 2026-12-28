@@ -2,6 +2,9 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import { useSession, signOut } from 'next-auth/react'
+import {useQueryClient} from '@tanstack/react-query'
+import {genreList} from '@/lib/discovery'
+import {toast} from 'sonner'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -12,19 +15,15 @@ import { Switch } from '@/components/ui/switch'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from '@/components/ui/dialog'
 import { 
   Settings, 
   User, 
   Shield, 
   Bell, 
   Palette, 
-  Trash2,
   LogOut,
   Save,
   ArrowLeft,
-  Camera,
-  AlertTriangle,
   Moon,
   Sun,
   Smartphone
@@ -39,6 +38,7 @@ interface UserSettings {
     avatar: string
   }
   preferences: {
+    favoriteGenres:string[]
     language: string
     region: string
     timezone: string
@@ -78,6 +78,7 @@ const languages = [
 ]
 
 const regions = [
+  {value:"IN",label:"India"},
   { value: 'US', label: 'United States' },
   { value: 'GB', label: 'United Kingdom' },
   { value: 'CA', label: 'Canada' },
@@ -93,12 +94,10 @@ const regions = [
 export default function SettingsPage() {
   const { data: session, status } = useSession()
   const router = useRouter()
+  const client=useQueryClient()
   const [settings, setSettings] = useState<UserSettings | null>(null)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
-  const [showDeleteDialog, setShowDeleteDialog] = useState(false)
-  const [deleteConfirmation, setDeleteConfirmation] = useState('')
-
   const loadSettings = useCallback(async () => {
     try {
       const response = await fetch('/api/settings')
@@ -108,49 +107,14 @@ export default function SettingsPage() {
         setSettings(data.data)
       } else {
         console.error('Failed to load settings:', data.error)
-        // Fallback to default settings if API fails
-        const defaultSettings: UserSettings = {
-          profile: {
-            name: session?.user?.name || 'User',
-            email: session?.user?.email || 'user@example.com',
-            bio: '',
-            location: '',
-            avatar: session?.user?.image || ''
-          },
-          preferences: {
-            language: 'en',
-            region: 'US',
-            timezone: 'America/New_York',
-            theme: 'dark',
-            autoplay: true,
-            notifications: true,
-            emailNotifications: false,
-            maturityFilter: false,
-            preferredQuality: 'hd'
-          },
-          privacy: {
-            profileVisibility: 'public',
-            watchlistVisibility: 'public',
-            showWatchHistory: true,
-            allowRecommendations: true
-          },
-          notifications: {
-            newReleases: true,
-            watchlistUpdates: true,
-            friendActivity: false,
-            systemUpdates: true,
-            emailDigest: false,
-            pushNotifications: true
-          }
-        }
-        setSettings(defaultSettings)
+setSettings(null)
       }
     } catch (error) {
       console.error('Failed to load settings:', error)
     } finally {
       setLoading(false)
     }
-  }, [session])
+  }, [])
 
   useEffect(() => {
     if (status === 'unauthenticated') {
@@ -180,13 +144,13 @@ export default function SettingsPage() {
 
       if (data.success) {
         // Show success message
-        alert('Settings saved successfully!')
+        toast.success('Settings saved');client.invalidateQueries()
       } else {
         throw new Error(data.error || 'Failed to save settings')
       }
     } catch (error) {
       console.error('Failed to save settings:', error)
-      alert('Failed to save settings. Please try again.')
+      toast.error('Unable to save settings. Please try again.')
     } finally {
       setSaving(false)
     }
@@ -203,7 +167,7 @@ export default function SettingsPage() {
     })
   }
 
-  const updatePreferences = (field: string, value: string | boolean) => {
+  const updatePreferences = (field: string, value: string | boolean | string[]) => {
     if (!settings) return
     setSettings({
       ...settings,
@@ -236,25 +200,10 @@ export default function SettingsPage() {
     })
   }
 
-  const deleteAccount = async () => {
-    if (deleteConfirmation !== 'DELETE') {
-      alert('Please type DELETE to confirm')
-      return
-    }
-    
-    try {
-      // TODO: Implement account deletion API
-      console.log('Deleting account')
-      await signOut({ callbackUrl: '/' })
-    } catch (error) {
-      console.error('Failed to delete account:', error)
-    }
-  }
-
   if (loading) {
     return (
       <div className="min-h-screen bg-flickmate">
-        <div className="container mx-auto px-4 py-8">
+        <div className="frame account-page">
           <div className="animate-pulse">
             <div className="h-16 bg-flickmate-tertiary rounded-lg mb-8"></div>
             <div className="grid lg:grid-cols-4 gap-8">
@@ -283,20 +232,20 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="container mx-auto px-4 py-8">
-        <div className="flex items-center justify-between mb-8">
-          <div className="flex items-center">
-            <Settings className="w-8 h-8 mr-3 text-flickmate-red" />
+    <div className="frame account-page">
+        <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
+          <div>
+            <div className="kicker">Account</div>
             <h1 className="text-4xl font-bold text-flickmate">Settings</h1>
           </div>
-          <Button onClick={saveSettings} disabled={saving} className="bg-green-600 hover:bg-green-700 text-white">
+          <Button onClick={saveSettings} disabled={saving} className="bg-primary hover:bg-primary/80 text-white">
             <Save className="w-4 h-4 mr-2" />
             {saving ? 'Saving...' : 'Save Changes'}
           </Button>
         </div>
 
         <Tabs defaultValue="profile" className="tabs-flickmate space-y-6">
-          <TabsList className="grid w-full grid-cols-4 max-w-2xl">
+          <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4 max-w-2xl h-auto">
             <TabsTrigger value="profile">
               <User className="w-4 h-4 mr-2" />
               Profile
@@ -322,7 +271,7 @@ export default function SettingsPage() {
                 <CardTitle className="settings-title-flickmate">Profile Information</CardTitle>
               </CardHeader>
               <CardContent className="space-y-6">
-                <div className="flex items-center gap-6">
+                <div className="flex items-center gap-6 max-sm:flex-col">
                   <div className="relative">
                     <Avatar className="w-24 h-24 border-4 border-flickmate-red/50">
                       <AvatarImage src={settings.profile.avatar} alt={settings.profile.name} />
@@ -330,14 +279,9 @@ export default function SettingsPage() {
                         {settings.profile.name.charAt(0).toUpperCase()}
                       </AvatarFallback>
                     </Avatar>
-                    <Button
-                      size="sm"
-                      className="absolute -bottom-1 -right-1 rounded-full w-8 h-8 p-0"
-                    >
-                      <Camera className="w-4 h-4" />
-                    </Button>
+
                   </div>
-                  <div className="flex-1 space-y-4">
+                  <div className="flex-1 w-full min-w-0 space-y-4">
                     <div className="grid md:grid-cols-2 gap-4">
                       <div>
                         <Label htmlFor="name" className="form-label-flickmate">Full Name</Label>
@@ -354,7 +298,7 @@ export default function SettingsPage() {
                           id="email"
                           type="email"
                           value={settings.profile.email}
-                          onChange={(e) => updateProfile('email', e.target.value)}
+                          readOnly
                           className="input-flickmate"
                         />
                       </div>
@@ -388,7 +332,7 @@ export default function SettingsPage() {
           <TabsContent value="preferences" className="space-y-6">
             <Card className="bg-black/30 border-white/20 backdrop-blur-md">
               <CardHeader>
-                <CardTitle className="text-white">General Preferences</CardTitle>
+                <CardTitle className="text-white">Favorite genres</CardTitle><div className="actions mt-3">{Object.values(genreList).map(g=>{const list=settings.preferences.favoriteGenres||[],active=list.includes(g);return <button key={g} className="chip" aria-pressed={active} onClick={()=>updatePreferences("favoriteGenres",active?list.filter(v=>v!==g):[...list,g])}>{g}</button>})}</div>
               </CardHeader>
               <CardContent className="space-y-6">
                 <div className="grid md:grid-cols-2 gap-6">
@@ -496,7 +440,7 @@ export default function SettingsPage() {
           <TabsContent value="privacy" className="space-y-6">
             <Card className="bg-black/30 border-white/20 backdrop-blur-md">
               <CardHeader>
-                <CardTitle className="text-white">Privacy Settings</CardTitle>
+                <CardTitle className="text-white">Privacy Settings</CardTitle><p className='subtitle text-sm'>Friends are people you follow who follow you back. Public posts, reviews and shared collections remain visible under your display name.</p>
               </CardHeader>
               <CardContent className="space-y-6">
                 <div className="grid md:grid-cols-2 gap-6">
@@ -624,77 +568,7 @@ export default function SettingsPage() {
               </CardContent>
             </Card>
 
-            {/* Danger Zone */}
-            <Card className="bg-red-900/20 border-red-500/20 backdrop-blur-md">
-              <CardHeader>
-                <CardTitle className="text-red-400 flex items-center">
-                  <AlertTriangle className="w-5 h-5 mr-2" />
-                  Danger Zone
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <Label className="text-white">Sign out of all devices</Label>
-                    <p className="text-sm text-gray-400">Sign out of your account on all other devices</p>
-                  </div>
-                  <Button variant="outline" className="border-red-500/20 text-red-400 hover:bg-red-500/10">
-                    <LogOut className="w-4 h-4 mr-2" />
-                    Sign Out All
-                  </Button>
-                </div>
-
-                <div className="flex items-center justify-between">
-                  <div>
-                    <Label className="text-white">Delete account</Label>
-                    <p className="text-sm text-gray-400">Permanently delete your account and all data</p>
-                  </div>
-                  <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
-                    <DialogTrigger asChild>
-                      <Button variant="outline" className="border-red-500/20 text-red-400 hover:bg-red-500/10">
-                        <Trash2 className="w-4 h-4 mr-2" />
-                        Delete Account
-                      </Button>
-                    </DialogTrigger>
-                    <DialogContent className="bg-slate-900 border-red-500/20">
-                      <DialogHeader>
-                        <DialogTitle className="text-red-400 flex items-center">
-                          <AlertTriangle className="w-5 h-5 mr-2" />
-                          Delete Account
-                        </DialogTitle>
-                      </DialogHeader>
-                      <div className="space-y-4">
-                        <p className="text-gray-300">
-                          This action cannot be undone. This will permanently delete your account and remove all your data from our servers.
-                        </p>
-                        <div>
-                          <Label className="text-white">Type <strong>DELETE</strong> to confirm:</Label>
-                          <Input
-                            value={deleteConfirmation}
-                            onChange={(e) => setDeleteConfirmation(e.target.value)}
-                            className="bg-black/20 border-white/20 text-white"
-                            placeholder="DELETE"
-                          />
-                        </div>
-                      </div>
-                      <DialogFooter>
-                        <Button variant="outline" onClick={() => setShowDeleteDialog(false)} className="border-white/20 text-white hover:bg-white/10">
-                          Cancel
-                        </Button>
-                        <Button 
-                          onClick={deleteAccount}
-                          disabled={deleteConfirmation !== 'DELETE'}
-                          className="bg-red-600 hover:bg-red-700"
-                        >
-                          Delete Account
-                        </Button>
-                      </DialogFooter>
-                    </DialogContent>
-                  </Dialog>
-                </div>
-              </CardContent>
-            </Card>
-          </TabsContent>
+            <div className="actions"><Button variant="outline" onClick={()=>signOut({callbackUrl:"/"})}><LogOut/>Sign out</Button><a href="/contact">Contact support about account deletion</a></div></TabsContent>
         </Tabs>
       </div>
   )

@@ -6,7 +6,7 @@
 
 export async function register() {
   // Only run on server side
-  if (process.env.NEXT_RUNTIME === 'nodejs') {
+  if (process.env.NEXT_RUNTIME === 'nodejs' && process.env.DISABLE_EMAIL_WORKER !== '1') {
     console.log('🎯 Instrumentation: Starting FlickMate background services...')
     
     try {

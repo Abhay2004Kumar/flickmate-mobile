@@ -1,6 +1,6 @@
 // TMDB API Configuration and Helper Functions
 const TMDB_API_KEY = process.env.TMDB_API_KEY
-const TMDB_BASE_URL = 'https://api.themoviedb.org/3'
+const TMDB_BASE_URL = 'https://api.tmdb.org/3'
 const TMDB_IMAGE_BASE_URL = 'https://image.tmdb.org/t/p'
 
 // Image size options
@@ -69,8 +69,8 @@ export const tmdbRequest = async (endpoint: string, params?: TMDBParams) => {
           'Accept': 'application/json',
           'User-Agent': 'FlickMate/1.0'
         },
-        // 10 second timeout
-        signal: AbortSignal.timeout(10000)
+        next: { revalidate: 1800 },
+        signal: AbortSignal.timeout(6000)
       })
       
       if (!response.ok) {

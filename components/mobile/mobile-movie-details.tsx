@@ -1,5 +1,6 @@
 'use client'
 
+import {Verdict} from '@/components/verdict'
 import { useEffect, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { useSession, signIn } from 'next-auth/react'
@@ -13,7 +14,6 @@ import {
   Loader2,
   PlayCircle,
   Share2,
-  Star,
 } from 'lucide-react'
 import { useAddToWatchlist, useRemoveFromWatchlist, useWatchlist } from '@/hooks/use-watchlist'
 import { useIsWatched } from '@/hooks/use-watched-store'
@@ -173,15 +173,10 @@ export function MobileMovieDetails() {
         <h1 className="text-2xl font-bold text-flickmate mb-1.5">{movie.title}</h1>
 
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-flickmate-secondary mb-3">
-          {movie.vote_average > 0 && (
-            <span className="flex items-center gap-1 text-flickmate-gold font-medium">
-              <Star className="w-3.5 h-3.5 fill-flickmate-gold" />
-              {movie.vote_average.toFixed(1)}
-            </span>
-          )}
+
           {metaParts.map((part, i) => (
             <span key={i} className="flex items-center gap-2">
-              {i > 0 || movie.vote_average > 0 ? <span className="text-flickmate-muted">&bull;</span> : null}
+              {i > 0 ? <span className="text-flickmate-muted">&bull;</span> : null}
               {part}
             </span>
           ))}
@@ -303,7 +298,8 @@ export function MobileMovieDetails() {
 
         {/* Reviews & Ratings */}
         <div className="mb-8">
-          <Reviews movieId={String(movie.id)} contentType="movie" contentTitle={movie.title} />
+          <Verdict mediaKey={"movie:"+movie.id} />
+          <Reviews mediaKey={"movie:"+movie.id} contentTitle={movie.title} />
         </div>
       </div>
 

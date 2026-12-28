@@ -1,5 +1,6 @@
 'use client'
 
+import {Verdict} from '@/components/verdict'
 import { useState, useEffect, useCallback } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
@@ -10,7 +11,6 @@ import { Reviews } from '@/components/reviews'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { 
-  Star, 
   Calendar, 
   Clock, 
   Users, 
@@ -657,13 +657,8 @@ export function DesktopMovieDetails() {
                     <div className="absolute inset-0 bg-flickmate-red/20 blur-3xl scale-110 -z-10 opacity-60 group-hover:opacity-80 transition-opacity duration-500"></div>
                     <div className="absolute -inset-4 bg-flickmate-red/10 blur-2xl rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 -z-20"></div>
                     
-                    {/* Floating rating badge */}
-                    {movie.vote_average && (
-                      <div className="absolute -top-4 -right-4 bg-yellow-500 text-black px-3 py-2 rounded-xl shadow-lg font-bold text-sm backdrop-blur-sm flat">
-                        <Star className="w-4 h-4 inline mr-1 fill-current" />
-                        {movie.vote_average.toFixed(1)}
-                      </div>
-                    )}
+
+
                   </div>
                 </div>
 
@@ -697,13 +692,7 @@ export function DesktopMovieDetails() {
                         <Clock className="w-3 h-3 sm:w-4 sm:h-4 md:w-5 md:h-5 mr-2 text-flickmate-red group-hover:text-flickmate-red transition-colors duration-300" />
                         <span className="text-xs sm:text-sm md:text-base font-medium group-hover:text-flickmate transition-colors duration-300">{formatRuntime(movie.runtime)}</span>
                       </div>
-                      {movie.vote_average && (
-                        <div className="group flex items-center bg-flickmate-tertiary hover:bg-flickmate-border border border-flickmate hover:border-yellow-400 backdrop-blur-sm rounded-2xl px-3 sm:px-4 md:px-5 py-2 sm:py-2.5 md:py-3 transition-all duration-300 shadow-lg flat">
-                          <Star className="w-3 h-3 sm:w-4 sm:h-4 md:w-5 md:h-5 mr-2 text-yellow-400 fill-current group-hover:text-yellow-300 transition-colors duration-300" />
-                          <span className="text-xs sm:text-sm md:text-base font-semibold group-hover:text-flickmate transition-colors duration-300">{movie.vote_average.toFixed(1)}</span>
-                          <span className="text-xs ml-1 text-flickmate-text-muted hidden sm:inline group-hover:text-flickmate-text-secondary transition-colors duration-300">TMDb</span>
-                        </div>
-                      )}
+
                     </div>
 
                     {/* Genres */}
@@ -995,11 +984,8 @@ export function DesktopMovieDetails() {
               </Card>
 
               {/* Reviews Section */}
-              <Reviews 
-                movieId={id as string} 
-                contentType="movie" 
-                contentTitle={movie.title}
-              />
+              <Verdict mediaKey={"movie:"+movie.id} />
+          <Reviews mediaKey={"movie:"+movie.id} contentTitle={movie.title} />
               </div>
 
             {/* Sidebar */}
@@ -1023,12 +1009,7 @@ export function DesktopMovieDetails() {
                       <span className="text-flickmate-text-muted block text-sm">Runtime</span>
                       <span className="text-flickmate">{formatRuntime(movie.runtime)}</span>
                     </div>
-                    {movie.vote_average && (
-                      <div>
-                        <span className="text-flickmate-text-muted block text-sm">Rating</span>
-                        <span className="text-flickmate">{movie.vote_average.toFixed(1)}/10</span>
-                      </div>
-                    )}
+
                     {movie.budget && movie.budget > 0 && (
                       <div>
                         <span className="text-flickmate-text-muted block text-sm">Budget</span>

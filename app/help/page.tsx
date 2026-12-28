@@ -12,7 +12,7 @@ import {
   Book, 
   Users, 
   Settings, 
-  Star,
+  Gauge,
   MessageCircle
 } from 'lucide-react'
 
@@ -43,17 +43,17 @@ const helpCategories = [
   },
   {
     id: 'reviews-ratings',
-    title: 'Reviews & Ratings',
-    icon: Star,
-    description: 'Everything about reviewing and rating content',
+    title: 'Reviews & Verdicts',
+    icon: Gauge,
+    description: 'Write reviews and choose a verdict',
     articles: [
       {
         title: 'Writing Your First Review',
         content: 'Step-by-step guide to writing helpful and engaging reviews for movies and TV shows.'
       },
       {
-        title: 'Rating System Explained',
-        content: 'Understand our 5-star rating system and how your ratings help improve recommendations.'
+        title: 'How the FlickMate Meter works',
+        content: 'Choose Masterpiece, Worth Watching, Casual Watch or Skip. The meter shows the share of votes for each choice. A tie for first appears as Mixed. You can change your vote at any time.'
       },
       {
         title: 'Review Guidelines',
@@ -125,7 +125,7 @@ const helpCategories = [
       },
       {
         title: 'Privacy Settings',
-        content: 'Control who can see your reviews, ratings, and activity with privacy options.'
+        content: 'Reviews and their verdict badges are public. Manage profile and watchlist visibility in Settings.'
       },
       {
         title: 'Changing Your Password',

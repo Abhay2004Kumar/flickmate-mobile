@@ -1,42 +1,26 @@
-import { NextRequest, NextResponse } from 'next/server'
-import { getServerSession } from 'next-auth/next'
-import { authOptions } from '@/lib/auth'
-
-export async function PUT(request: NextRequest) {
-  try {
-    const session = await getServerSession(authOptions)
-    
-    if (!session || !session.user) {
-      return NextResponse.json(
-        { success: false, error: 'Unauthorized' },
-        { status: 401 }
-      )
-    }
-
-    const { searchParams } = new URL(request.url)
-    const movieId = searchParams.get('movieId')
-    const body = await request.json()
-    const { watched } = body
-
-    if (!movieId) {
-      return NextResponse.json(
-        { success: false, error: 'Movie ID is required' },
-        { status: 400 }
-      )
-    }
-
-    // TODO: Implement actual database update
-    console.log('Updating watchlist item:', { movieId, watched, userId: session.user.id })
-
-    return NextResponse.json({
-      success: true,
-      message: 'Watchlist item updated successfully'
-    })
-  } catch (error) {
-    console.error('Update watchlist item error:', error)
-    return NextResponse.json(
-      { success: false, error: 'Failed to update watchlist item' },
-      { status: 500 }
+import { z } from 'zod'
+import { states, setStatus } from '@/lib/library'
+import { viewer, guarded, mediaKey, fail } from '@/lib/access'
+export async function PUT(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  return guarded(async () => {
+    const userId = await viewer()
+    if (!userId) return fail('Unauthorized', 401)
+    const { id } = await params,
+      query = new URL(req.url).searchParams
+    const { watched, state, type } = z
+      .object({
+        watched: z.boolean().optional(),
+        state: z.enum(states).optional(),
+        type: z.enum(['movie', 'tv']).optional(),
+      })
+      .parse(await req.json())
+    if (!state && watched === undefined) return fail('Choose a status')
+    const key = mediaKey.parse(
+      (type || (query.has('tvShowId') ? 'tv' : 'movie')) +
+        ':' +
+        (query.get('movieId') || query.get('tvShowId') || id),
     )
-  }
+    await setStatus(userId, key, state || (watched ? 'watched' : 'want'))
+    return Response.json({ success: true })
+  })
 }

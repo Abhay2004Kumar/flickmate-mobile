@@ -1,10 +1,12 @@
 'use client'
 
+import {PosterVerdict} from '@/components/verdict'
+import {keyFor} from '@/lib/catalog'
 import { useRouter } from 'next/navigation'
 import { useSession } from 'next-auth/react'
 import { motion, useReducedMotion } from 'framer-motion'
 import Image from 'next/image'
-import { Bookmark, Loader2, Star } from 'lucide-react'
+import { Bookmark, Loader2 } from 'lucide-react'
 import type { NormalizedMedia } from '@/lib/media'
 import { useAddToWatchlist, useRemoveFromWatchlist, useWatchlist } from '@/hooks/use-watchlist'
 
@@ -59,12 +61,7 @@ export function MobileMovieCard({ media, priority, className = '' }: MobileMovie
           </div>
         )}
 
-        {media.voteAverage > 0 && (
-          <div className="absolute top-1.5 left-1.5 flex items-center gap-0.5 bg-black/70 backdrop-blur-sm rounded px-1.5 py-0.5 text-[11px] font-medium text-flickmate-gold">
-            <Star className="w-2.5 h-2.5 fill-flickmate-gold text-flickmate-gold" />
-            {media.voteAverage.toFixed(1)}
-          </div>
-        )}
+        <div className="mobile-cover"><PosterVerdict mediaKey={keyFor(media)} /></div>
 
         {status === 'authenticated' && (
           <button

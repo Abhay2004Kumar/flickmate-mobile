@@ -147,8 +147,6 @@ export function BadgeProgressWidget({ className = '' }: BadgeProgressWidgetProps
                     if (response.ok) {
                       // Refresh the data
                       await fetchUserProgress()
-                      // Show a success message
-                      console.log('Badges checked and refreshed')
                     }
                   } catch (error) {
                     console.error('Error checking badges:', error)

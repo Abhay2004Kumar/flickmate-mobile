@@ -1,51 +1,33 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { stripe } from '@/lib/stripe'
+import { stripeServer } from '@/lib/stripe'
+import {
+  donationsEnabled,
+  unavailableDonation,
+  donationInput,
+  donationMetadata,
+  invalidDonation,
+  paymentFailure,
+} from '@/lib/donation'
 
+// Retained for clients using the original card form.
 export async function POST(req: NextRequest) {
+  const parsed = donationInput.safeParse(await req.json().catch(() => null))
+  if (!parsed.success) return invalidDonation()
+  if (!donationsEnabled()) return unavailableDonation()
+  const data = parsed.data
   try {
-    const { amount, currency = 'inr', type, donorEmail, donorName } = await req.json()
-
-    // Validate amount (amount is in paisa, so 5000 paisa = ₹50)
-    if (!amount || amount < 5000) { // Minimum ₹50 (5000 paisa)
-      return NextResponse.json(
-        { error: 'Invalid amount. Minimum amount is ₹50' },
-        { status: 400 }
-      )
-    }
-
-    // Validate email
-    if (!donorEmail || !donorEmail.includes('@')) {
-      return NextResponse.json(
-        { error: 'Valid email address is required' },
-        { status: 400 }
-      )
-    }
-
-    // Create payment intent
-    const paymentIntent = await stripe.paymentIntents.create({
-      amount,
-      currency,
-      automatic_payment_methods: {
-        enabled: true,
-      },
-      metadata: {
-        type,
-        platform: 'FlickMate',
-        donorEmail,
-        donorName: donorName || 'Anonymous',
-        donationAmount: `₹${amount / 100}`,
-      },
-      receipt_email: donorEmail, // Stripe will send receipt to this email
+    const intent = await stripeServer().paymentIntents.create({
+      amount: data.amount,
+      currency: 'inr',
+      payment_method_types: ['card'],
+      metadata: donationMetadata(data),
+      receipt_email: data.donorEmail,
     })
-
-    return NextResponse.json({
-      clientSecret: paymentIntent.client_secret,
-    })
-  } catch (error) {
-    console.error('Error creating payment intent:', error)
     return NextResponse.json(
-      { error: 'Failed to create payment intent' },
-      { status: 500 }
+      { clientSecret: intent.client_secret },
+      { headers: { 'Cache-Control': 'no-store' } },
     )
+  } catch (error) {
+    return paymentFailure(error)
   }
 }
