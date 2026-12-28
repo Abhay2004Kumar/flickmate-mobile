@@ -1,5 +1,19 @@
+import { Link, Pager, useApp, useData, useLibrary } from './core'
+import { LibraryActions, Remind } from './library'
+import { Verdict, Reviews } from './reviews'
+import { Credits, Personal, Refine } from './explore'
 import { useRef, useState } from 'react'
-import { ImageBackground, Linking, Pressable, ScrollView, Text, TextInput, View } from 'react-native'
+import {
+  Image,
+  StyleSheet,
+  Linking,
+  Pressable,
+  ScrollView,
+  type ScrollViewInstance,
+  Text,
+  TextInput,
+  View,
+} from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
 import Feather from '@expo/vector-icons/Feather'
 import { animeGenres, duration, genresFor, shelves, territories } from '../web/lib/catalog'
@@ -7,10 +21,14 @@ import { useApi, type Feature, type Title, type Page } from './api'
 import { bg, Button, Chips, Gallery, Pending, styles as s, type Open } from './ui'
 
 function Shelf({ name, open }: { name: string; open: Open }) {
+  const { go } = useApp()
   const query = useApi<Page>('/api/catalog?name=' + name)
   return (
     <View style={{ gap: 13 }}>
-      <Text style={s.section}>{shelves[name]}</Text>
+      <View style={[s.row, { justifyContent: 'space-between' }]}>
+        <Text style={s.section}>{shelves[name]}</Text>
+        <Link label="See all" active press={() => go('Shelf', name)} />
+      </View>
       {query.data ? <Gallery rail items={query.data.items} open={open} /> : <Pending query={query} />}
     </View>
   )
@@ -18,10 +36,10 @@ function Shelf({ name, open }: { name: string; open: Open }) {
 function Banner({ item, children }: { item: Title; children?: React.ReactNode }) {
   const uri = item.backdropUrl || item.posterUrl
   return (
-    <ImageBackground
-      source={uri ? { uri } : undefined}
+    <View
       style={{ minHeight: 360, justifyContent: 'flex-end', backgroundColor: '#181820' }}
     >
+      {!!uri && <Image source={{uri}} resizeMode="cover" style={StyleSheet.absoluteFill} />}
       <LinearGradient
         colors={['transparent', '#090a0e77', bg]}
         style={{ padding: 20, paddingTop: 152, gap: 10 }}
@@ -33,7 +51,34 @@ function Banner({ item, children }: { item: Title; children?: React.ReactNode })
         </Text>
         {children}
       </LinearGradient>
-    </ImageBackground>
+    </View>
+  )
+}
+function Spotlight({ item, open }: { item: Title; open: Open }) {
+  const saved = useLibrary(item)
+  const full = useApi<Feature>('/api/catalog?name=title&type=' + item.mediaType + '&id=' + item.id)
+  return (
+    <Banner item={item}>
+      <Text style={s.body} numberOfLines={3}>
+        {item.overview}
+      </Text>
+      <View style={[s.row, { flexWrap: 'wrap' }]}>
+        {!!full.data?.trailer && (
+          <Button
+            label="Trailer"
+            icon="play"
+            press={() => void Linking.openURL('https://www.youtube.com/watch?v=' + full.data?.trailer)}
+          />
+        )}
+        <Button label="View details" hot icon="info" press={() => open(item)} />
+        <Button
+          label={saved.saved ? 'Saved' : 'Watchlist'}
+          icon={saved.saved ? 'check' : 'plus'}
+          press={saved.toggle}
+          disabled={!saved.ready}
+        />
+      </View>
+    </Banner>
   )
 }
 export function Home({ open }: { open: Open }) {
@@ -41,26 +86,23 @@ export function Home({ open }: { open: Open }) {
   const feature = query.data?.items.find((m) => m.backdropUrl)
   return (
     <ScrollView>
-      {feature ? (
-        <Banner item={feature}>
-          <View style={{ alignSelf: 'flex-start', marginTop: 6 }}>
-            <Button label="View details" hot icon="info" press={() => open(feature)} />
-          </View>
-        </Banner>
-      ) : (
-        !query.data && <Pending query={query} />
-      )}
+      {feature ? <Spotlight item={feature} open={open} /> : !query.data && <Pending query={query} />}
       <View style={[s.content, { gap: 26 }]}>
+        <Personal />
         {query.data && (
           <>
             <Text style={s.section}>Trending this week</Text>
             <Gallery rail items={query.data.items} open={open} />
           </>
         )}
+        <Shelf name="india" open={open} />
         <Shelf name="new" open={open} />
         <Shelf name="tv" open={open} />
         <Shelf name="anime" open={open} />
-        <Text style={s.note}>This product uses the TMDB API but is not endorsed or certified by TMDB.</Text>
+        <Shelf name="gems" open={open} />
+        <Shelf name="soon" open={open} />
+        <Shelf name="top" open={open} />
+        <Text style={s.note}></Text>
       </View>
     </ScrollView>
   )
@@ -86,15 +128,19 @@ const moods = [
   'Curious',
 ]
 
-export function Browse({ anime, open }: { anime: boolean; open: Open }) {
-  const scroll = useRef<ScrollView>(null)
+export function Browse({ anime, open, initial }: { initial?: string; anime: boolean; open: Open }) {
+  const { go } = useApp()
+  const scroll = useRef<ScrollViewInstance>(null)
   const [input, setInput] = useState('')
   const [term, setTerm] = useState('')
   const [format, setFormat] = useState('All')
   const [genre, setGenre] = useState(genres[0])
   const [year, setYear] = useState(years[0])
   const [page, setPage] = useState(1)
-  const [mode, setMode] = useState('Titles')
+  const [mode, setMode] = useState(initial || (anime ? 'Titles' : 'Moods'))
+  const [fields, setFields] = useState<Record<string, string>>({}),
+    [region, setRegion] = useState('IN'),
+    [history, H] = useState<string[]>([])
   const [selected, setSelected] = useState<string[]>([])
   const [request, setRequest] = useState<string | null>(null)
   const discover = mode === 'Moods'
@@ -111,12 +157,38 @@ export function Browse({ anime, open }: { anime: boolean; open: Open }) {
     .join('&')
   const path = anime ? '/api/catalog?name=anime&' : term ? '/api/search?' : '/api/catalog?name=week&'
   const list = useApi<Page>(discover ? null : path + 'page=' + page + (params ? '&' + params : ''))
-  const picks = useApi<{ data: { recommendations: Title[] } }>(
-    discover && request ? '/api/recommendations' : null,
-    request || undefined,
-  )
+  const picks = useApi<{
+    data: { recommendations: Title[]; filters: Record<string, unknown>; pages: number }
+  }>(discover && request ? '/api/recommendations' : null, request || undefined)
+  function suggest(position: number) {
+    const turns = position === 1 && input.trim() ? [...history, input.trim()].slice(-8) : history
+    const { actor, director, decade, hidden, gentler, ...criteria } = fields
+    const filters = {
+      ...(position > 1 ? picks.data?.data.filters : {}),
+      ...Object.fromEntries(Object.entries(criteria).filter(([, v]) => !!v)),
+      ...(hidden ? { hidden: true } : {}),
+      ...(gentler ? { gentler: true } : {}),
+    }
+    setPage(position)
+    H(turns)
+    setInput('')
+    setRequest(
+      JSON.stringify({
+        history: turns,
+        filters,
+        region,
+        page: position,
+        moods: selected,
+        userPreferences: {
+          favoriteActors: actor ? [actor] : [],
+          favoriteDirectors: director ? [director] : [],
+          preferredDecades: decade ? [decade] : [],
+        },
+      }),
+    )
+  }
   function apply() {
-    if (discover) setRequest(JSON.stringify({ moods: selected, history: input.trim() ? [input.trim()] : [] }))
+    if (discover) suggest(1)
     else {
       setTerm(input.trim())
       setPage(1)
@@ -133,6 +205,9 @@ export function Browse({ anime, open }: { anime: boolean; open: Open }) {
     setGenre(genres[0])
     setYear(years[0])
     setSelected([])
+    H([])
+    setFields({})
+    setRegion('IN')
     setPage(1)
     setRequest(null)
   }
@@ -146,9 +221,15 @@ export function Browse({ anime, open }: { anime: boolean; open: Open }) {
       </View>
       {!anime && (
         <Chips
-          options={['Titles', 'Moods']}
+          options={['Titles', 'Moods', 'Advanced', 'People']}
           selected={[mode]}
           pick={(v) => {
+            if (v === 'Advanced' || v === 'People')
+              return go(
+                v === 'Advanced' ? 'Browse' : 'Search',
+                undefined,
+                v === 'People' ? 'People' : undefined,
+              )
             setMode(v)
             reset()
           }}
@@ -165,6 +246,8 @@ export function Browse({ anime, open }: { anime: boolean; open: Open }) {
               setSelected(selected.includes(v) ? selected.filter((x) => x !== v) : [...selected, v])
             }}
           />
+          <Refine fields={fields} set={setFields} region={region} setRegion={setRegion} />
+          {history.length > 0 && <Text style={s.note}>{history.join(' → ')}</Text>}
         </>
       )}
       <View style={s.row}>
@@ -193,7 +276,10 @@ export function Browse({ anime, open }: { anime: boolean; open: Open }) {
       {discover ? (
         request ? (
           picks.data ? (
-            <Gallery items={picks.data.data.recommendations} open={open} />
+            <>
+              <Gallery items={picks.data.data.recommendations} open={open} />
+              <Pager page={page} set={suggest} more={picks.data.data.pages > page} />
+            </>
           ) : (
             <Pending query={picks} />
           )
@@ -265,7 +351,16 @@ export function Details({
   ready: boolean
   error: string
 }) {
-  const q = useApi<Feature>('/api/catalog?name=title&type=' + item.mediaType + '&id=' + item.id)
+  const { open, user } = useApp()
+  const pref = useData(user ? 'streaming?mode=settings' : null)
+  const q = useApi<Feature>(
+    '/api/catalog?name=title&type=' +
+      item.mediaType +
+      '&id=' +
+      item.id +
+      '&region=' +
+      (pref.data?.region || 'IN'),
+  )
   const m = q.data
   const [insight, show] = useState(false)
   const info = useApi<{ text: string }>(
@@ -294,8 +389,10 @@ export function Details({
         />
       </View>
       <ScrollView>
-        <Banner item={item} />
+        <Banner item={m || item} />
         <View style={[s.content, { paddingTop: 0 }]}>
+          <LibraryActions item={item} />
+          <Verdict item={item} />
           {!!error && <Text style={s.body}>{error}</Text>}
           {!m ? (
             <Pending query={q} />
@@ -333,6 +430,17 @@ export function Details({
                   press={() => void Linking.openURL(m.watchLink!)}
                 />
               )}
+              <Credits m={m} />
+              {!!m.releaseDate && m.releaseDate >= new Date().toISOString().slice(0, 10) && (
+                <Remind item={m} region={m.region} kind="premiere" />
+              )}
+            </>
+          )}
+          <Reviews item={item} />
+          {!!m?.similar.length && (
+            <>
+              <Text style={s.section}>{m.mediaType === 'tv' ? 'Similar TV shows' : 'Related movies'}</Text>
+              <Gallery rail items={m.similar} open={open} />
             </>
           )}
         </View>

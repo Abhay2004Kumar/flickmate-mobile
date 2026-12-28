@@ -1,3 +1,6 @@
+import { summarize, type Counts } from '../web/lib/verdict'
+import { api } from './api'
+import { useQueries } from '@tanstack/react-query'
 import {
   ActivityIndicator,
   Image,
@@ -145,8 +148,23 @@ export function Gallery({ items, open, rail = false }: { items: Title[]; open: O
   const size = rail
     ? Math.min(168, Math.round(width * 0.36))
     : Math.floor((available - 14 * (columns - 1)) / columns)
+  const keys = [...new Set(items.map(keyFor))]
+  const batches = Array.from({ length: Math.ceil(keys.length / 60) }, (_, i) =>
+    keys.slice(i * 60, i * 60 + 60).join(','),
+  )
+  const results = useQueries({
+    queries: batches.map((batch) => ({
+      queryKey: ['public', 'verdict?keys=' + batch],
+      queryFn: async ({ signal }: { signal: AbortSignal }) => {
+        const result = await fetch(api + '/api/verdict?keys=' + batch, { signal })
+        if (!result.ok) throw Error('Cannot load verdicts')
+        return (await result.json()) as Record<string, Counts>
+      },
+    })),
+  })
+  const votes: Record<string, Counts> = Object.assign({}, ...results.map((r) => r.data || {}))
   if (!items.length) return <Text style={styles.body}>No matches. Try another title or filter.</Text>
-  const cards = items.map((item) => (
+  const cards = [...new Map(items.map((item) => [keyFor(item), item])).values()].map((item) => (
     <Pressable
       accessibilityRole="button"
       key={keyFor(item)}
@@ -167,6 +185,11 @@ export function Gallery({ items, open, rail = false }: { items: Title[]; open: O
       <Text style={styles.note}>
         {[item.year, item.mediaType === 'movie' ? 'Movie' : 'Series'].filter(Boolean).join('  ·  ')}
       </Text>
+      {votes[keyFor(item)] && (
+        <Text style={{ fontSize: 12, color: '#5ad6ad', fontWeight: '700' }}>
+          {summarize(votes[keyFor(item)]).leader || 'Mixed'}
+        </Text>
+      )}
       {item.reason && (
         <Text style={styles.note} numberOfLines={3}>
           {item.reason}
