@@ -1,5 +1,9 @@
 import { useState } from 'react'
-import { View, Text } from 'react-native'
+import { Linking, Platform, View, Text } from 'react-native'
+import { isRunningInExpoGo } from 'expo'
+import { api } from './api'
+import Constants from 'expo-constants'
+import { googleDestination, signInLink, validateGoogleStart } from './google'
 import { Button, Chips, styles as s } from './ui'
 import {
   useApp,
@@ -17,13 +21,19 @@ import {
   format,
   selectOne,
 } from './core'
-import { territories } from '../web/lib/catalog'
+import { territories } from './models/catalog'
 
 import * as WebBrowser from 'expo-web-browser'
-import { MOVIE_GENRES, TV_GENRES } from '../web/lib/genres'
+import { MOVIE_GENRES, TV_GENRES } from './models/genres'
+if (Platform.OS === 'web' && typeof window !== 'undefined' && /[?&](proof|cancelled)=/.test(window.location.search)) {
+  WebBrowser.maybeCompleteAuthSession()
+}
+
 export function Auth() {
-  const [ticket, setTicket] = useState(''),
-    [pin, setPin] = useState('')
+  const runtime = Platform.OS === 'web' ? 'web' : isRunningInExpoGo() ? 'expo' : 'native'
+  const host = runtime === 'web' && typeof window !== 'undefined' ? window.location.origin : Constants.expoConfig?.hostUri
+  const returnTo = googleDestination(api, runtime, host)
+  const [signingIn, setSigningIn] = useState(false)
   const [join, set] = useState(false),
     [email, E] = useState(''),
     [password, P] = useState(''),
@@ -37,12 +47,29 @@ export function Auth() {
     try {
       let result
       if (google) {
-        const start = await send('auth/google/start', {})
-        if (!start) return
-        await WebBrowser.openBrowserAsync(start.url)
-        setTicket(start.ticket)
-        setPin('')
-        return
+        setSigningIn(true)
+        if (!returnTo) {
+          try {
+            await Linking.openURL(signInLink)
+          } catch {
+            notify('Install FlickMate to sign in with Google, or use email here.')
+          }
+          return
+        }
+        const start = await send('auth/google/start', { returnTo })
+        if (!start?.ticket) return
+        if (!validateGoogleStart(start.url, api)) {
+          notify('Google sign-in is temporarily unavailable. Please use email for now.')
+          return
+        }
+        const browser = await WebBrowser.openAuthSessionAsync(start.url, returnTo)
+        if (browser.type !== 'success') return
+        if (browser.url.split('?')[0] !== returnTo) throw new Error('Unexpected Google callback')
+        const params = new URL(browser.url).searchParams
+        if (params.has('cancelled')) return
+        const proof = params.get('proof')
+        if (!proof || proof.length !== 43) throw new Error('Missing response')
+        result = await send('auth/google/finish', { ticket: start.ticket, proof })
       } else
         result = await send(
           'auth/' + (join ? 'register' : 'login'),
@@ -51,34 +78,28 @@ export function Auth() {
       if (result) await login(result)
     } catch {
       notify('Could not complete sign-in on this device.')
+    } finally {
+      if (google) setSigningIn(false)
     }
   }
   return (
     <Page title={join ? 'Create account' : 'Welcome back'}>
-      {ticket !== '' && (
-        <Card>
-          <Field
-            label="Google sign-in code"
-            value={pin}
-            change={setPin}
-            keyboardType="number-pad"
-            maxLength={8}
-          />
-          <Button
-            label="Verify code"
-            hot
-            disabled={busy || pin.length !== 8}
-            press={async () => {
-              const data = await send('auth/google/finish', { ticket, pin })
-              setTicket('')
-              if (data) await login(data)
-            }}
-          />
-          <Link label="Cancel" press={() => setTicket('')} />
-        </Card>
-      )}
       <Text style={s.body}>Keep your reviews, verdicts and watchlist in sync across FlickMate.</Text>
       <Card>
+        {returnTo ? (
+          <Button label={signingIn ? 'Signing in…' : 'Continue with Google'} disabled={busy || signingIn || !config.data?.google} press={() => void submit(true)} />
+        ) : runtime === 'expo' ? (
+          <>
+            <Button label="Open FlickMate" disabled={busy || signingIn} press={() => void submit(true)} />
+            <Text style={s.note}>Google sign-in continues in the installed FlickMate app. Use email to stay in Expo Go.</Text>
+          </>
+        ) : (
+          <Text style={s.note}>To sign in with Google, open the installed FlickMate app.</Text>
+        )}
+        {config.error ? <Load q={config} /> : config.data && !config.data.google ? (
+          <Text style={s.note}>Google sign-in is currently unavailable. You can still use email.</Text>
+        ) : null}
+        <Text style={[s.note, { textAlign: 'center' }]}>or use email</Text>
         {join && (
           <>
             <Field label="Name" value={name} change={N} autoComplete="name" />
@@ -110,10 +131,7 @@ export function Auth() {
           </Row>
         )}
         <Check label="Show password" value={show} set={S} />
-        <Button label={join ? 'Create account' : 'Sign in'} hot disabled={busy} press={() => void submit()} />
-        {!!config.data?.google && !ticket && (
-          <Button label="Continue with Google" press={() => void submit(true)} />
-        )}
+        <Button label={join ? 'Create account' : 'Sign in'} hot disabled={busy || signingIn} press={() => void submit()} />
       </Card>
       <Link
         label={join ? 'Already a member? Sign in' : 'New to FlickMate? Create an account'}

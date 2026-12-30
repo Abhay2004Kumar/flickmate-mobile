@@ -18,9 +18,9 @@ import {
   Confirm,
   media,
 } from './core'
-import { keyFor } from '../web/lib/catalog'
+import { keyFor } from './models/catalog'
 import type { Title } from './api'
-import { choices, summarize, type Ballot } from '../web/lib/verdict'
+import { choices, summarize, type Ballot } from './models/verdict'
 export function Verdict({ item }: { item: Title }) {
   const key = keyFor(item),
     q = useData<Ballot>('verdict?key=' + key),

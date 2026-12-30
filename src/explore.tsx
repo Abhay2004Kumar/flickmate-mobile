@@ -1,4 +1,4 @@
-import { shelves } from '../web/lib/catalog'
+import { shelves } from './models/catalog'
 import { useState } from 'react'
 import { View, Text, Pressable, ScrollView, Image, Share } from 'react-native'
 import { Button, Chips, Gallery, red, styles as s } from './ui'
@@ -17,9 +17,9 @@ import {
   format,
   selectOne,
 } from './core'
-import { keyFor, territories } from '../web/lib/catalog'
+import { keyFor, territories } from './models/catalog'
 
-import { MOVIE_GENRES, TV_GENRES } from '../web/lib/genres'
+import { MOVIE_GENRES, TV_GENRES } from './models/genres'
 import { Remind } from './library'
 import { type Feature } from './api'
 export function Explore({ name, initial }: { name: string; initial?: string }) {

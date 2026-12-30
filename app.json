@@ -12,19 +12,33 @@
       "web"
     ],
     "android": {
-      "package": "app.flickmate.mobile"
+      "package": "app.flickmate.mobile",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive.png",
+        "backgroundColor": "#100E1B",
+        "monochromeImage": "./assets/monochrome.png"
+      }
     },
     "ios": {
       "bundleIdentifier": "app.flickmate.mobile",
       "supportsTablet": true
     },
     "web": {
-      "bundler": "metro"
+      "bundler": "metro",
+      "favicon": "./assets/icon.png"
     },
     "plugins": [
       "expo-font",
       "expo-secure-store",
-      "expo-web-browser"
-    ]
+      "expo-web-browser",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification.png",
+          "color": "#FF2546"
+        }
+      ]
+    ],
+    "icon": "./assets/icon.png"
   }
 }

@@ -1,3 +1,4 @@
+import { DeviceAlerts } from './notifications'
 import { useState } from 'react'
 import { View, Text, Pressable, Image } from 'react-native'
 import { Button, Chips, Gallery, Pending, styles as s } from './ui'
@@ -19,7 +20,7 @@ import {
   format,
   media,
 } from './core'
-import { keyFor } from '../web/lib/catalog'
+import { keyFor } from './models/catalog'
 import type { Title } from './api'
 import { useLibrary } from './core'
 const statuses: Record<string, string> = {
@@ -323,6 +324,7 @@ export function Reminders() {
     q = useData(user ? 'reminders' : null)
   return (
     <Page title="Notifications">
+      {!!user && <DeviceAlerts />}
       {!user ? (
         <SignIn />
       ) : (

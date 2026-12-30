@@ -1,3 +1,4 @@
+import { Failure, readResponse } from './http'
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react'
 import {
   View,
@@ -19,11 +20,11 @@ import {
   type UseQueryResult,
 } from '@tanstack/react-query'
 import * as SecureStore from 'expo-secure-store'
-import { api, type Title } from './api'
+import { api, validApi, type Title } from './api'
 import { Button, red, styles as s, Pending } from './ui'
 import { useWatchlist } from './watchlist'
 
-import { keyFor } from '../web/lib/catalog'
+import { keyFor } from './models/catalog'
 
 export type User = { id: string; name: string; username: string; email: string; image?: string; role: string }
 type Login = { token: string; user: User }
@@ -51,16 +52,8 @@ async function store(value?: string) {
   if (value) await SecureStore.setItemAsync(storage, value)
   else await SecureStore.deleteItemAsync(storage)
 }
-class Failure extends Error {
-  constructor(
-    message: string,
-    readonly status = 0,
-  ) {
-    super(message)
-  }
-}
 async function request(path: string, token?: string, method = 'GET', body?: unknown, signal?: AbortSignal) {
-  if (!__DEV__ && !api.startsWith('https://') && !/^http:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/.test(api))
+  if (!validApi)
     throw new Failure('Configure a secure HTTPS server for FlickMate.')
   const controller = new AbortController(),
     abort = () => controller.abort()
@@ -77,9 +70,7 @@ async function request(path: string, token?: string, method = 'GET', body?: unkn
       },
       body: body === undefined ? undefined : JSON.stringify(body),
     })
-    const json = await r.json()
-    if (!r.ok) throw new Failure(json.error || 'Unable to complete the request.', r.status)
-    return json
+    return await readResponse(r)
   } catch (e) {
     if (e instanceof Failure) throw e
     throw new Failure(
@@ -227,7 +218,7 @@ export function useTask() {
     working = useRef(false)
   async function send(path: string, body?: unknown, method = 'POST', success?: string) {
     if (working.current) return
-    if (!token && !/^(auth\/|contact|payments\/)/.test(path)) {
+    if (!token && !/^(auth\/|contact)/.test(path)) {
       go('Sign in')
       return
     }

@@ -10,13 +10,14 @@ import {
   Pressable,
   ScrollView,
   type ScrollViewInstance,
+  useWindowDimensions,
   Text,
   TextInput,
   View,
 } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
 import Feather from '@expo/vector-icons/Feather'
-import { animeGenres, duration, genresFor, shelves, territories } from '../web/lib/catalog'
+import { animeGenres, duration, genresFor, shelves, territories } from './models/catalog'
 import { useApi, type Feature, type Title, type Page } from './api'
 import { bg, Button, Chips, Gallery, Pending, styles as s, type Open } from './ui'
 
@@ -81,11 +82,27 @@ function Spotlight({ item, open }: { item: Title; open: Open }) {
     </Banner>
   )
 }
+const homeShelves = ['india', 'new', 'tv', 'anime', 'gems', 'soon', 'top']
 export function Home({ open }: { open: Open }) {
   const query = useApi<Page>('/api/catalog?name=week')
   const feature = query.data?.items.find((m) => m.backdropUrl)
+  const { height } = useWindowDimensions()
+  const [count, setCount] = useState(2)
+  const visible = Math.min(homeShelves.length, Math.max(count, Math.ceil(height / 500)))
+  const loadMore = () => {
+    if (visible < homeShelves.length) setCount(visible + 2)
+  }
   return (
-    <ScrollView>
+    <ScrollView
+      scrollEventThrottle={120}
+      onScroll={({ nativeEvent: { contentOffset, layoutMeasurement, contentSize } }) => {
+        if (contentOffset.y + layoutMeasurement.height * 1.6 >= contentSize.height) loadMore()
+      }}
+      onContentSizeChange={(_, h) => {
+        // Short results and empty shelves must still allow reaching the following rows.
+        if (query.data && h < height && h > 0) loadMore()
+      }}
+    >
       {feature ? <Spotlight item={feature} open={open} /> : !query.data && <Pending query={query} />}
       <View style={[s.content, { gap: 26 }]}>
         <Personal />
@@ -95,14 +112,9 @@ export function Home({ open }: { open: Open }) {
             <Gallery rail items={query.data.items} open={open} />
           </>
         )}
-        <Shelf name="india" open={open} />
-        <Shelf name="new" open={open} />
-        <Shelf name="tv" open={open} />
-        <Shelf name="anime" open={open} />
-        <Shelf name="gems" open={open} />
-        <Shelf name="soon" open={open} />
-        <Shelf name="top" open={open} />
-        <Text style={s.note}></Text>
+        {homeShelves.slice(0, visible).map((name) => (
+          <Shelf key={name} name={name} open={open} />
+        ))}
       </View>
     </ScrollView>
   )
@@ -391,6 +403,7 @@ export function Details({
       <ScrollView>
         <Banner item={m || item} />
         <View style={[s.content, { paddingTop: 0 }]}>
+          {!!item.reason && <Text style={s.body}>{item.reason}</Text>}
           <LibraryActions item={item} />
           <Verdict item={item} />
           {!!error && <Text style={s.body}>{error}</Text>}

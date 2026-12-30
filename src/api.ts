@@ -1,13 +1,25 @@
+import { readResponse } from './http'
 import { useEffect, useState } from 'react'
 import { Platform } from 'react-native'
-import type { NormalizedMedia } from '../web/lib/media'
-export type { Feature } from '../web/lib/catalog'
+import Constants from 'expo-constants'
+import * as Device from 'expo-device'
+import type { NormalizedMedia } from './models/media'
+export type { Feature } from './models/catalog'
 export type Title = NormalizedMedia & { reason?: string }
 export type Page = { items: Title[]; pages: number }
 const configured = process.env.EXPO_PUBLIC_API_URL?.trim().replace(/^(https?:\/\/)\s+/i, '$1')
-export const api = (
-  configured || (Platform.OS === 'android' ? 'http://10.0.2.2:4000' : 'http://localhost:4000')
-).replace(/\/+$/, '')
+function localApi() {
+  const host = Constants.expoConfig?.hostUri?.split(':')[0]
+  // A physical Android device using adb reverse reaches the API on its own loopback.
+  if (Platform.OS === 'android' && Device.isDevice && (!host || host === '127.0.0.1' || host === 'localhost'))
+    return 'http://127.0.0.1:4100'
+  // Expo Go on a physical device needs Metro's LAN address. Never send credentials to a tunnel host.
+  if (host && /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)[\d.]+$/.test(host))
+    return 'http://' + host + ':4100'
+  return Platform.OS === 'android' ? 'http://10.0.2.2:4100' : 'http://localhost:4100'
+}
+
+export const api = (configured || (__DEV__ ? localApi() : '')).replace(/\/+$/, '')
 
 function validBaseUrl(value: string) {
   try {
@@ -25,7 +37,7 @@ function validBaseUrl(value: string) {
     return false
   }
 }
-const validApi = validBaseUrl(api)
+export const validApi = validBaseUrl(api) && (__DEV__ || api.startsWith('https://'))
 
 export function useApi<T>(path: string | null, body?: string) {
   const [attempt, setAttempt] = useState(0)
@@ -41,11 +53,11 @@ export function useApi<T>(path: string | null, body?: string) {
       try {
         const res = await fetch(api + path, {
           signal: abort.signal,
-          ...(body && { method: 'POST', headers: { 'Content-Type': 'application/json' }, body }),
+          headers: { Accept: 'application/json', ...(body ? { 'Content-Type': 'application/json' } : {}) },
+          ...(body && { method: 'POST', body }),
         })
         connected = true
-        const json = await res.json()
-        if (!res.ok) throw new Error(json.error || 'Service unavailable')
+        const json = await readResponse(res)
         if (active) setResult({ key, data: json })
       } catch (e) {
         if (active)

@@ -10,7 +10,9 @@
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
     "export:android": "expo export --platform android",
-    "export:ios": "expo export --platform ios"
+    "export:ios": "expo export --platform ios",
+    "test": "node --experimental-transform-types --test tests/mobile.test.mjs",
+    "test:api": "node --env-file=.env tests/run-api.mjs"
   },
   "dependencies": {
     "@expo/metro-runtime": "~58.0.19",

@@ -1,7 +1,7 @@
 import Svg, { Path } from 'react-native-svg'
 import Feather from '@expo/vector-icons/Feather'
 import { Text, View } from 'react-native'
-import { summarize, choices, type Counts, type Choice } from '../web/lib/verdict'
+import { summarize, choices, type Counts, type Choice } from './models/verdict'
 import { styles as s } from './ui'
 export const tones: Record<Choice, string> = {
   Masterpiece: '#c0a0ff',

@@ -548,14 +548,14 @@ export function Quiz({ id }: { id: string }) {
             )}
             {quiz.questions.map((item: any, i: number) => (
               <Card key={i}>
-                <Text style={s.eyebrow}>QUESTION {i + 1}</Text>
+                <Text style={s.eyebrow}>QUESTION {i + 1} OF {quiz.questions.length}</Text>
                 <Text style={s.label}>{item.question}</Text>
                 {item.options.map((v: string, j: number) => (
                   <Pressable
                     key={j}
                     accessibilityRole="radio"
                     accessibilityState={{ checked: answers[i] === j }}
-                    disabled={!!result}
+                    disabled={busy || !!result}
                     style={{
                       borderRadius: 10,
                       padding: 12,

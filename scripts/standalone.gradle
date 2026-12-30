@@ -1,0 +1,10 @@
+// Produce an unsigned release for separate signing with the private FlickMate key.
+gradle.beforeProject { p ->
+    if (p.path == ':app') {
+        p.pluginManager.withPlugin('com.android.application') {
+            p.androidComponents.finalizeDsl { android ->
+                android.buildTypes.release.signingConfig = null
+            }
+        }
+    }
+}

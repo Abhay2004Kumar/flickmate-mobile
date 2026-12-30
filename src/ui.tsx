@@ -1,5 +1,6 @@
-import { summarize, type Counts } from '../web/lib/verdict'
-import { api } from './api'
+import { readResponse } from './http'
+import { summarize, type Counts } from './models/verdict'
+import { api, validApi } from './api'
 import { useQueries } from '@tanstack/react-query'
 import {
   ActivityIndicator,
@@ -12,7 +13,7 @@ import {
   useWindowDimensions,
 } from 'react-native'
 import Feather from '@expo/vector-icons/Feather'
-import { keyFor } from '../web/lib/catalog'
+import { keyFor } from './models/catalog'
 import type { Title } from './api'
 
 export const red = '#ff2546'
@@ -156,9 +157,12 @@ export function Gallery({ items, open, rail = false }: { items: Title[]; open: O
     queries: batches.map((batch) => ({
       queryKey: ['public', 'verdict?keys=' + batch],
       queryFn: async ({ signal }: { signal: AbortSignal }) => {
-        const result = await fetch(api + '/api/verdict?keys=' + batch, { signal })
-        if (!result.ok) throw Error('Cannot load verdicts')
-        return (await result.json()) as Record<string, Counts>
+        if (!validApi) return {}
+        const result = await fetch(api + '/api/verdict?keys=' + batch, {
+          signal,
+          headers: { Accept: 'application/json' },
+        })
+        return (await readResponse(result)) as Record<string, Counts>
       },
     })),
   })

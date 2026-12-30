@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { useEffect, useRef, useState } from 'react'
-import { keyFor } from '../web/lib/catalog'
+import { keyFor } from './models/catalog'
 import type { Title } from './api'
 const storageKey = 'flickmate.watchlist.v1'
 

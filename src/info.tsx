@@ -1,80 +1,85 @@
 import { useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { api } from './api'
+import { readResponse } from './http'
 import { View, Text } from 'react-native'
-import { Button, Chips, styles as s } from './ui'
-import { useApp, useData, useTask, Card, Field, Link, Page, Load } from './core'
+import { Button, styles as s } from './ui'
+import { useApp, useTask, Card, Field, Link, Page } from './core'
 
 import { helpCategories, privacySections, termsSections } from './content'
-import * as WebBrowser from 'expo-web-browser'
+import { contactProgress, savedMessage } from './models/contact'
+
+function ContactReceipt({ receipt }: { receipt: string }) {
+  const status = useQuery({
+    queryKey: ['contact-receipt', receipt],
+    queryFn: async ({ signal, client, queryKey }) => {
+      const controller = new AbortController()
+      const cancel = () => controller.abort()
+      const timer = setTimeout(cancel, 8000)
+      signal.addEventListener('abort', cancel)
+      try {
+        const response = await fetch(api + '/api/contact/status', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ receipt }),
+          signal: controller.signal,
+        })
+        const result = await readResponse(response)
+        const checks = (client.getQueryState(queryKey)?.dataUpdateCount ?? 0) + 1
+        return contactProgress(result.status, checks)
+      } finally {
+        clearTimeout(timer)
+        signal.removeEventListener('abort', cancel)
+      }
+    },
+    refetchInterval: ({ state }) => state.status === 'success' && state.data?.poll ? 2500 : false,
+    retry: false,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+    refetchOnMount: false,
+    networkMode: 'always',
+    gcTime: 0,
+  })
+  const message = status.isError ? savedMessage : status.data?.message ?? contactProgress('queued', 0).message
+  return (
+    <Text accessibilityLiveRegion="polite" style={s.body}>
+      {message}
+    </Text>
+  )
+}
+
 export function Info({ name }: { name: string }) {
   const { user, go, notify } = useApp(),
     { send, busy } = useTask()
   const [email, E] = useState(user?.email || ''),
     [who, W] = useState(user?.name || ''),
-    [amount, A] = useState('100'),
     [subject, S] = useState(''),
     [message, M] = useState(''),
     [query, Q] = useState(''),
     [active, T] = useState('')
-  const support = name === 'Support us',
-    config = useData(support ? 'payments/config' : null)
+  const [receipt, setReceipt] = useState('')
   const sections: any[] =
     name === 'Help' ? helpCategories : name === 'Privacy' ? privacySections : termsSections
   async function submit() {
-    if (!support) {
-      if (
-        await send('contact', { name: who, email, subject, message }, 'POST', 'Message sent to FlickMate.')
-      ) {
-        M('')
-        S('')
-      }
-      return
+    setReceipt('')
+    const result = await send('contact', { name: who, email, subject, message })
+    if (result?.queued) {
+      if (result.receipt) setReceipt(result.receipt)
+      else notify(savedMessage)
+      M('')
+      S('')
     }
-    const checkout = await send('payments/checkout', {
-      amount: Number(amount) * 100,
-      donorEmail: email,
-      donorName: who,
-    })
-    if (checkout?.url && checkout.url.startsWith('https://checkout.stripe.com/'))
-      try {
-        await WebBrowser.openBrowserAsync(checkout.url)
-      } catch {
-        notify('Could not open Stripe Checkout.')
-      }
   }
   return (
     <Page title={name}>
-      {support || name === 'Contact' ? (
+      {name === 'Contact' ? (
         <Card>
-          {support && (
-            <>
-              <Text style={s.section}>Support FlickMate</Text>
-              <Text style={s.body}>
-                Help cover hosting and keep the community running. Choose a one-time contribution.
-              </Text>
-              <Chips options={['50', '100', '250', '500', '1000']} selected={[amount]} pick={A} />
-              <Field label="Amount in ₹" keyboardType="number-pad" value={amount} change={A} />
-              {config.data?.test && <Text style={s.eyebrow}>STRIPE TEST MODE</Text>}
-              {config.data && !config.data.enabled && (
-                <Text style={s.body}>Donations are currently unavailable.</Text>
-              )}
-            </>
-          )}
           <Field label="Name" value={who} change={W} />
           <Field label="Email" value={email} change={E} autoCapitalize="none" keyboardType="email-address" />
-          {!support && (
-            <>
-              <Field label="Subject" value={subject} change={S} />
-              <Field label="Message" multi value={message} change={M} />
-            </>
-          )}
-          <Button
-            label={support ? 'Donate' : 'Send message'}
-            icon={support ? 'heart' : 'send'}
-            hot
-            disabled={busy || (support && !config.data?.enabled)}
-            press={submit}
-          />
-          {support && config.error && <Load q={config} />}
+          <Field label="Subject" value={subject} change={S} />
+          <Field label="Message" multi value={message} change={M} />
+          <Button label="Send message" icon="send" hot disabled={busy} press={submit} />
+          {!!receipt && <ContactReceipt receipt={receipt} />}
         </Card>
       ) : (
         <>

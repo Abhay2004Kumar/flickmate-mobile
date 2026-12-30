@@ -1,3 +1,4 @@
+import { useNotificationLinks } from './src/notifications'
 import { useContext, useEffect, useState } from 'react'
 import {
   BackHandler,
@@ -39,7 +40,6 @@ const sections: Record<string, IconName> = {
   Upcoming: 'calendar',
   Profile: 'user',
   Settings: 'settings',
-  'Support us': 'heart',
   Help: 'help-circle',
   Contact: 'mail',
   Privacy: 'lock',
@@ -98,6 +98,7 @@ function Screen({ route }: { route: Route }) {
   }
 }
 function Shell() {
+  useNotificationLinks()
   const { user, go, back } = useApp(),
     { route, depth, reset, stack } = useContext(Nav),
     [menu, M] = useState(false)

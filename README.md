@@ -1,49 +1,50 @@
 # FlickMate mobile
 
-A React Native app using Expo SDK 58 and TypeScript. The interface is native. Express handles account data, the catalog and community activity.
+React Native and Expo frontend for the sibling flickmate-go API. The app contains screens, view models, display helpers, API requests and device storage. It has no Next.js checkout, Prisma client or server credentials.
 
-## What is available
+## Development
 
-- Home, shelf pages, advanced discovery, mood follow-ups, anime, movie and series filters, search and filmographies
-- Title details, trailers, spoiler-free insights, streaming, cast, crew, seasons, community verdicts, reviews, comments and reports
-- Watchlist, favorites, watched history, progress, collections, personalized picks and release reminders
-- Profiles, privacy settings, followers, discussions, polls, quizzes, badges and leaderboards
-- Support, contact, help, terms and privacy. Stripe Checkout and Google sign-in open the system browser.
+1. Set EXPO_PUBLIC_API_URL=https://flickmate-go.onrender.com in .env to use Render. To use a local API instead, leave it empty and start the Go server as described in its README.
+2. Install dependencies with `npm ci` on a fresh checkout. Use Node 22.18 or newer.
+3. Run `npm start -- --go --lan --port 8082` with an Expo client compatible with SDK 58. The browser preview is available at http://localhost:8082.
 
-Guests keep a separate local watchlist in AsyncStorage. Signed-in members use the server library. Native sessions use Expo SecureStore and are scoped to the API origin. Browser preview sessions last for the current page. Google-only web users need the backend Google callback configured. A password account created here can sign in through the mobile API. The original web login remains Google-only.
+For local API development, leave EXPO_PUBLIC_API_URL blank. Expo Go uses Metro's private IPv4 address and port 4100. A local Android emulator falls back to 10.0.2.2 and other local clients to localhost. On a phone, keep both devices on the same trusted Wi-Fi network and set LISTEN_ADDR=0.0.0.0:4100 on the Go server. Restart Metro after changing the environment. For tunnels, a different port or hosted development, explicitly set the API origin without a trailing /api.
 
-### Configuration
+For a release, set EXPO_PUBLIC_API_URL to the HTTPS origin of the deployed Go service. EXPO_PUBLIC_WEB_URL is optional for title sharing. Expo public variables are visible to anyone with the app. Never include API keys or database credentials.
 
-Follow the backend README for MongoDB, Google OAuth, Stripe, Gemini and SMTP. Set `EXPO_PUBLIC_WEB_URL` to the public FlickMate web origin to include web links when sharing titles. In-app reminders are available through the bell. This build does not deliver background push notifications. For release builds use a reachable HTTPS API and test the provider redirects and secure storage on a device.
+Native bearer sessions use Expo SecureStore scoped to the API origin. Browser previews only retain tokens in memory. The guest watchlist uses AsyncStorage. Signed-in lists, reviews and votes live on the server.
 
+## Verification
 
-## Start
+Run `npm test` for the mobile unit tests. With EXPO_PUBLIC_API_URL set, `npm run test:api` checks public responses, input validation and access controls against that origin. It uses no member session and creates no test content. Use the isolated MongoDB integration suite in flickmate-go for account and community writes.
 
-1. Start the separate `flickmate-backend` project with a TMDB key and check its `/health` endpoint.
-2. Use Node 22.18 or newer and run `npm ci` at this repository root on a fresh checkout.
-3. Run `npm start` for Expo. Use `npm run android` with an Android emulator, `npm run ios` with a simulator on macOS, or `npm run web` for the browser preview. Use an Expo client compatible with SDK 58.
+Run `npm run typecheck`, `npm run export:android` and `npm run export:ios`. See the Go project's docs/migration.md for the features available during migration.
 
-| Client | Default backend |
-| --- | --- |
-| Android emulator | http://10.0.2.2:4000 |
-| iOS simulator and web | http://localhost:4000 |
-| Physical phone | Set EXPO_PUBLIC_API_URL to a reachable backend origin |
+## Hosted mobile testing
 
-For a phone on a trusted local network, set the backend HOST to the computer's LAN address, then set `EXPO_PUBLIC_API_URL=http://192.168.1.20:4000` in this clone's root `.env` using the actual address. Restart Expo after changes. Use HTTPS for deployed builds. Public Expo variables ship with the app. Keep all provider and database credentials on the server.
+For Google sign-in with Render, install the FlickMate Android build. In Expo Go, tap the person icon and **Open FlickMate**. The installed app opens your profile if signed in or offers **Continue with Google**. The session stays in FlickMate. Expo Go and the web preview can use email sign-in. The hosted server accepts only the native return address `flickmate://auth/google`.
 
-## Expo Go on a physical phone
+The Android debug APK still needs Metro. For Render, forward only port 8082 with `adb -d reverse tcp:8082 tcp:8082`. Configure the HTTPS origin in the release build environment too. The ignored .env is local to this computer. Google must authorize https://flickmate-go.onrender.com/api/auth/google/callback and Render must use that exact GOOGLE_REDIRECT_URI. Sign in to the hosted account and enable device alerts under Notifications. Native sessions and notification registrations are scoped to each backend.
 
-Connect the PC and phone to the same trusted Wi-Fi. The API needs to be reachable from the phone as well as from this PC. For example, if the PC's private IPv4 address is `192.168.1.10`, use these settings in the two separate local environment files.
+## USB debugging on Android
 
-| Project | Local setting |
-| --- | --- |
-| flickmate-backend | `DEV_LAN_HOST=192.168.1.10` with the default loopback HOST |
-| flickmate-mobile | `EXPO_PUBLIC_API_URL=http://192.168.1.10:4000` |
+For a phone connected to the development computer with USB debugging authorized, leave EXPO_PUBLIC_API_URL empty. Start Metro on port 8082 and the Go API on port 4100. With the SDK-compatible Expo Go installed, run these commands from Android platform-tools.
 
-Run `npm run dev` in the backend. Open `http://192.168.1.10:4000/health` in the phone browser. If it cannot connect, check the current PC address, Wi-Fi client isolation and the private-network firewall rules for Node. After changing the address, restart the backend and use `npm start -- --clear` in the mobile project. Reopen the project in Expo Go. Use an HTTPS API origin for release builds.
+```sh
+adb -d reverse tcp:8082 tcp:8082
+adb -d reverse tcp:4100 tcp:4100
+adb -d reverse tcp:3000 tcp:3000
+adb -d shell am start -a android.intent.action.VIEW -d exp://127.0.0.1:8082 -p host.exp.exponent
+```
 
-## Checks and source
+To open an installed native debug APK use `adb -d shell am start -n app.flickmate.mobile/.MainActivity` in place of the last line. If the cable is reconnected, repeat the commands. When Metro reports a loopback host on a physical Android phone, the app uses the forwarded API port. For this USB-only workflow the backend can bind to 127.0.0.1. A LAN session uses the Metro LAN address instead.
 
-Run `npm run typecheck` and `npx expo export --platform all`. These produce JS and asset bundles. Native release binaries require platform builds and signing. Replace the initial app identifiers in `app.json` before store registration.
+## Google and Android builds
 
-The `mobile` branch includes the entire original checkout under `web/`. It uses the cloned catalog types, genre labels and pure helpers. No Next.js server is required. The original `main` commit is `54df34b` and there are no Git remotes.
+Use the person icon and Continue with Google. The native browser returns directly to flickmate://auth/google. For local USB testing use the Google web client registered for http://localhost:3000/api/auth/callback/google and forward port 3000 for the Go callback. When using `scripts/start-local.ps1`, set EXPO_PUBLIC_API_URL=http://127.0.0.1:3000 because that launcher serves the API and callback on the same port. The debug APK uses port 8082 when built with `npx expo run:android --port 8082`. Expo Go and the native APK have separate session stores. Signing in again on first launch is expected.
+
+## Release notifications
+
+For Android place the Firebase client file in google-services.json or set GOOGLE_SERVICES_JSON to its path. Register app.flickmate.mobile in the same project configured on the Go server. Android uses direct FCM delivery when available. For Expo push delivery on iOS or Android, set EXPO_PUBLIC_EAS_PROJECT_ID and configure the appropriate APNs or FCM credentials. Follow the [Expo setup guide](https://docs.expo.dev/push-notifications/push-notifications-setup/) to build and install a native app. Rebuild after changing plugins or Firebase settings. Keep push access tokens and provider credentials on the Go server.
+
+On a physical device, sign in and open Notifications. Enable release alerts, grant permission and save a reminder for a confirmed release. Verify receipt with the app in the foreground and background, tap to open Notifications, then disable alerts and check that delivery stops. The control is hidden in Expo Go and browser previews and when the API disables push.
