@@ -49,12 +49,54 @@ export function Community({ initial }: { initial?: string }) {
       <Chips options={tabs} selected={[tab]} pick={T} />
       {tab === 'Collections' ? (
         <Collections />
-      ) : tab === 'Following' && !user ? (
-        <SignIn />
+      ) : tab === 'Following' ? (
+        user ? (
+          <FollowingFeed userId={user.id} />
+        ) : (
+          <SignIn />
+        )
       ) : (
         <Feed key={tab} tab={tab} />
       )}
     </Page>
+  )
+}
+function FollowingFeed({ userId }: { userId: string }) {
+  const [page, set] = useState(1)
+  const { send, busy } = useTask()
+  const profiles = useData('social?mode=following&id=' + userId + '&page=' + page)
+  return (
+    <>
+      <Text style={s.section}>People you follow</Text>
+      <Load q={profiles}>
+        {(rows: any[]) => (
+          <>
+            {!rows.length ? (
+              <Text style={s.note}>You are not following anyone yet.</Text>
+            ) : (
+              rows.map((member) => (
+                <Card key={member.id}>
+                  <Row>
+                    <View style={{ flex: 1 }}>
+                      <Byline user={member} />
+                    </View>
+                    <Button
+                      label="Unfollow"
+                      icon="user-check"
+                      disabled={busy}
+                      press={() => void send('social', { followingId: member.id, follow: false })}
+                    />
+                  </Row>
+                </Card>
+              ))
+            )}
+            <Pager page={page} more={rows.length === 12} set={set} />
+          </>
+        )}
+      </Load>
+      <Text style={s.section}>Reviews from following</Text>
+      <Feed tab="Following" />
+    </>
   )
 }
 export function Member({ id }: { id: string }) {
@@ -173,7 +215,13 @@ function Feed({ tab, id }: { tab: string; id?: string }) {
             : path.startsWith('social') && rows.length === 12
           return (
             <>
-              {!rows.length && <Text style={s.body}>Nothing to show here yet.</Text>}
+              {!rows.length && (
+                <Text style={s.body}>
+                  {tab === 'Following' && !id
+                    ? 'No reviews from people you follow yet.'
+                    : 'Nothing to show here yet.'}
+                </Text>
+              )}
               {['Watched', 'Watchlist'].includes(tab) ? (
                 <Gallery items={rows} open={open} />
               ) : (

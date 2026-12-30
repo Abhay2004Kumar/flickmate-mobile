@@ -29,6 +29,7 @@ const statuses: Record<string, string> = {
   watched: 'Watched',
   dropped: 'Dropped',
 }
+const watchlistFilters = ['All', 'Want to watch', 'Watching', 'Dropped']
 export function LibraryActions({ item }: { item: Title }) {
   const { user, go } = useApp(),
     { change } = useLibrary(item)
@@ -121,7 +122,7 @@ export function Library() {
         <>
           <Field label="Search your library" value={query} change={Q} placeholder="Title" />
           {user && tab === 'Watchlist' && (
-            <Chips options={['All', ...Object.values(statuses)]} selected={[filter]} pick={F} />
+            <Chips options={watchlistFilters} selected={[filter]} pick={F} />
           )}
           <Chips options={['All titles', 'Movies', 'TV shows']} selected={[type]} pick={Y} />
           <Chips options={['Newest', 'Release year', 'A–Z']} selected={[sort]} pick={A} />
