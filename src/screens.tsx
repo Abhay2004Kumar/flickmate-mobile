@@ -1,8 +1,8 @@
-import { Link, Pager, useApp, useData, useLibrary } from './core'
+import { BootContext, Link, Pager, useApp, useData, useLibrary } from './core'
 import { LibraryActions, Remind } from './library'
 import { Verdict, Reviews } from './reviews'
 import { Credits, Personal, Refine } from './explore'
-import { useRef, useState } from 'react'
+import { useContext, useEffect, useRef, useState } from 'react'
 import {
   Image,
   StyleSheet,
@@ -20,6 +20,7 @@ import Feather from '@expo/vector-icons/Feather'
 import { animeGenres, duration, genresFor, shelves, territories } from './models/catalog'
 import { useApi, type Feature, type Title, type Page } from './api'
 import { bg, Button, Chips, Gallery, Pending, styles as s, type Open } from './ui'
+import { HomeSkeleton, ShelfSkeleton } from './launch'
 
 function Shelf({ name, open }: { name: string; open: Open }) {
   const { go } = useApp()
@@ -30,7 +31,13 @@ function Shelf({ name, open }: { name: string; open: Open }) {
         <Text style={s.section}>{shelves[name]}</Text>
         <Link label="See all" active press={() => go('Shelf', name)} />
       </View>
-      {query.data ? <Gallery rail items={query.data.items} open={open} /> : <Pending query={query} />}
+      {query.data ? (
+        <Gallery rail items={query.data.items} open={open} />
+      ) : query.error ? (
+        <Pending query={query} />
+      ) : (
+        <ShelfSkeleton />
+      )}
     </View>
   )
 }
@@ -84,7 +91,11 @@ function Spotlight({ item, open }: { item: Title; open: Open }) {
 }
 const homeShelves = ['india', 'new', 'tv', 'anime', 'gems', 'soon', 'top']
 export function Home({ open }: { open: Open }) {
+  const { markHomeReady } = useContext(BootContext)
   const query = useApi<Page>('/api/catalog?name=week')
+  useEffect(() => {
+    if (query.data || query.error) markHomeReady()
+  }, [query.data, query.error, markHomeReady])
   const feature = query.data?.items.find((m) => m.backdropUrl)
   const { height } = useWindowDimensions()
   const [count, setCount] = useState(2)
@@ -103,7 +114,13 @@ export function Home({ open }: { open: Open }) {
         if (query.data && h < height && h > 0) loadMore()
       }}
     >
-      {feature ? <Spotlight item={feature} open={open} /> : !query.data && <Pending query={query} />}
+      {feature ? (
+        <Spotlight item={feature} open={open} />
+      ) : query.error ? (
+        <Pending query={query} />
+      ) : !query.data ? (
+        <HomeSkeleton />
+      ) : null}
       <View style={[s.content, { gap: 26 }]}>
         <Personal />
         {query.data && (

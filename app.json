@@ -6,6 +6,12 @@
     "userInterfaceStyle": "dark",
     "orientation": "portrait",
     "scheme": "flickmate",
+    "backgroundColor": "#090a0e",
+    "splash": {
+      "image": "./assets/icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#090a0e"
+    },
     "platforms": [
       "android",
       "ios",
@@ -13,6 +19,7 @@
     ],
     "android": {
       "package": "app.flickmate.mobile",
+      "backgroundColor": "#090a0e",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive.png",
         "backgroundColor": "#100E1B",
@@ -21,6 +28,7 @@
     },
     "ios": {
       "bundleIdentifier": "app.flickmate.mobile",
+      "backgroundColor": "#090a0e",
       "supportsTablet": true
     },
     "web": {

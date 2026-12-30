@@ -253,13 +253,13 @@ export default function App() {
   return (
     <SafeAreaProvider style={{ backgroundColor: bg }}>
       <StatusBar barStyle="light-content" />
-      <SafeAreaView
-        style={{ flex: 1, backgroundColor: bg, width: '100%', alignSelf: 'center', maxWidth: 900 }}
-      >
-        <Root>
+      <Root>
+        <SafeAreaView
+          style={{ flex: 1, backgroundColor: bg, width: '100%', alignSelf: 'center', maxWidth: 900 }}
+        >
           <Shell />
-        </Root>
-      </SafeAreaView>
+        </SafeAreaView>
+      </Root>
     </SafeAreaProvider>
   )
 }

@@ -1,5 +1,5 @@
 import { Failure, readResponse } from './http'
-import React, { createContext, useContext, useState, useEffect, useRef } from 'react'
+import React, { createContext, useCallback, useContext, useState, useEffect, useRef } from 'react'
 import {
   View,
   Text,
@@ -23,8 +23,11 @@ import * as SecureStore from 'expo-secure-store'
 import { api, validApi, type Title } from './api'
 import { Button, red, styles as s, Pending } from './ui'
 import { useWatchlist } from './watchlist'
+import { LaunchScreen } from './launch'
 
 import { keyFor } from './models/catalog'
+
+export const BootContext = createContext<{ markHomeReady: () => void }>({ markHomeReady: () => {} })
 
 export type User = { id: string; name: string; username: string; email: string; image?: string; role: string }
 type Login = { token: string; user: User }
@@ -90,8 +93,12 @@ export function Root({ children }: { children: React.ReactNode }) {
   )
   const [auth, setAuth] = useState<Login>(),
     [ready, setReady] = useState(false),
+    [homeReady, setHomeReady] = useState(false),
+    [launchDone, setLaunchDone] = useState(false),
     [error, setError] = useState(''),
     [attempt, retry] = useState(0)
+  const markHomeReady = useCallback(() => setHomeReady(true), [])
+  const finishLaunch = useCallback(() => setLaunchDone(true), [])
   const [stack, setStack] = useState<Route[]>([{ name: 'Home' }])
   const [message, notify] = useState('')
   const guest = useWatchlist()
@@ -146,21 +153,21 @@ export function Root({ children }: { children: React.ReactNode }) {
             reset: (name) => setStack([{ name }]),
           }}
         >
-          {ready ? (
-            children
-          ) : (
-            <View style={{ flex: 1, justifyContent: 'center' }}>
-              <Pending
-                query={{
-                  error,
-                  retry: () => {
-                    setError('')
-                    retry((n) => n + 1)
-                  },
-                }}
-              />
-              {!!error && <Button label="Continue as guest" press={() => void login()} />}
-            </View>
+          <BootContext.Provider value={{ markHomeReady }}>
+            {ready ? children : null}
+          </BootContext.Provider>
+          {!launchDone && (
+            <LaunchScreen
+              ready={ready}
+              homeReady={homeReady}
+              error={error}
+              onRetry={() => {
+                setError('')
+                retry((n) => n + 1)
+              }}
+              onGuest={() => void login()}
+              onDone={finishLaunch}
+            />
           )}
           {!!message && (
             <Pressable
